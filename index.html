@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-CA" data-build="f0e76968f56d">
+<html lang="en-CA" data-build="4727e9beacae">
 <head>
 <title>Shoulder Check: Manitoba driving quiz</title>
 <meta charset="utf-8">
@@ -2595,7 +2595,8 @@ Views.board = v => {
     on('#bj', () => namer(draw)); on('#bn', () => namer(draw)); on('#ba', () => { asked = false; draw(); load(); });
     on('#bl', () => { openOvl('<div class="dlg" role="dialog" aria-label="Leave the leaderboard?"><h2>Leave the leaderboard?</h2><p>Your name and km come off the board. Everything else in the game stays.</p><button class="btn full" data-x>Stay</button><button class="btn r full" id="ly">Leave</button></div>'); $('#ly', ovl).onclick = async () => { tap(); const b2 = $('#ly', ovl); b2.disabled = true; let ok = false; try { ok = (await post('leave', BOARD.me())).ok; } catch (e) {} if (!ok) { b2.textContent = 'Can\'t do that offline'; return; } S0.bd = null; flush(); closeOvl(true); await BOARD.sync(); draw(); }; });
   };
-  const load = async () => { await BOARD.sync(); asked = true; draw(); };
+  /* the quiet refresh leaves the page alone unless something changed, so it never pulls a button out from under a thumb */
+  const face = () => JSON.stringify([BOARD.ok, BOARD.d && { ...BOARD.d, at: 0 }, S0.bd && [S0.bd.name, S0.bd.down]]), load = async () => { const was = asked && face(); await BOARD.sync(); asked = true; if (was !== face()) draw(); };
   $$('.seg button', v).forEach(x => x.onclick = () => { tap(); BOARD.tab = x.dataset.t; draw(); }); draw(); load(); const t = setInterval(() => { if (!document.hidden && ovl.hidden) load(); }, 45e3); return () => clearInterval(t);
 };
 /* keep up without being asked: when the game opens, comes back, or finds internet again */
