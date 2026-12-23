@@ -8,15 +8,15 @@ import base64, hashlib, json, os, re, shutil, subprocess, sys
 R = os.path.dirname(os.path.abspath(__file__)) + '/'; S = R + 'src/'; F = R + 'fonts/node_modules/'
 rd = lambda f: open(S + f, encoding='utf-8').read()
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
-VER = json.loads(rd('version.json')); SITE_URL = os.environ.get('SITE_URL', '').strip(); LIVE = 'https://checkshoulder7-svg.github.io/shoulder-check/'
+VER = json.loads(rd('version.json')); SITE_URL = os.environ.get('SITE_URL', '').strip(); LIVE = 'https://checkshoulder7-svg.github.io/shoulder-check/'; SCORES = 'https://scores.shoulder-check.workers.dev/'
 face = lambda name, path, weight: f"@font-face{{font-family:{name};src:url(data:font/woff2;base64,{b64(F + path)}) format('woff2');font-weight:{weight};font-display:block}}\n"
 # Display is one heavy cut on purpose, whatever weight the CSS asks for. Overpass is only for road signs and licence plates.
 fonts = face('Display', '@fontsource/red-hat-display/files/red-hat-display-latin-800-normal.woff2', '100 900') + face('UI', '@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2', '300 700') + face('Overpass', '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2', '100 900')
 PARTS = ['signs.js', 'bank_c5.js', 'bank_m6.js', 'bank_air.js', 'bank_pro.js', 'bank_road.js', 'soft.js', 'art.js', 'rear.js', 'scene.js', 'marks.js', 'audio.js', 'core.js', 'fx.js', 'pics.js', 'views.js', 'mock.js', 'drills.js', 'boot.js']
 # kind: 'page' (one file), 'web' (the website), 'app' (inside the Android file)
 def script(kind):
-    p = PARTS[:-1] + {'web': ['web.js'], 'app': ['app.js']}.get(kind, []) + PARTS[-1:]
-    s = f"const VER = {json.dumps(VER)};\n" + '\n'.join(f"/* ==== {f} ==== */\n{rd(f)}" for f in p).replace('@SITE@', LIVE); assert '</script' not in s.lower(); return s
+    p = PARTS[:-1] + {'web': ['board.js', 'web.js'], 'app': ['board.js', 'app.js']}.get(kind, []) + PARTS[-1:]
+    s = f"const VER = {json.dumps(VER)};\n" + '\n'.join(f"/* ==== {f} ==== */\n{rd(f)}" for f in p).replace('@SITE@', LIVE).replace('@API@', SCORES); assert '</script' not in s.lower(); return s
 def styles(kind):
     c = rd('style.css') + (rd('web.css') if kind == 'web' else '')
     # vh fallback for phone browsers that don't know dvh
@@ -84,7 +84,7 @@ def page(kind, build=''):
 </html>
 """
 def expose(html):
-    t = html.replace("  go('home'); if (window.scStarted) scStarted();\n};", "  go('home'); window.__t={get S(){return S0},get cur(){return cur},Q,POOL,SIGNS,TOPICS,TRACKS,go,Snd,FX,parkSim,parkStep,parkHit,parkGrade,carPts,CAR,ask,THEMES,STOPS,rollBox,VEHICLES,TOPPERS,GOALS,goalsNow,toCode,fromCode,FIRST,sideView,first,TASKS,ORDER,COUPLE,pickSet,dayNo,streakTick,streakNow,save,flush,ready,VER,PROP,ICON,Scene};\n};"); assert t != html; return t
+    t = html.replace("  go('home'); if (window.scStarted) scStarted();\n};", "  go('home'); window.__t={get S(){return S0},get cur(){return cur},Q,POOL,SIGNS,TOPICS,TRACKS,go,Snd,FX,parkSim,parkStep,parkHit,parkGrade,carPts,CAR,ask,THEMES,STOPS,rollBox,BOARD,weekNo,thisWeek,drive,VEHICLES,TOPPERS,GOALS,goalsNow,toCode,fromCode,FIRST,sideView,first,TASKS,ORDER,COUPLE,pickSet,dayNo,streakTick,streakNow,save,flush,ready,VER,PROP,ICON,Scene};\n};"); assert t != html; return t
 def put(path, text): os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'w', encoding='utf-8').write(text)
 def site(out, web_html, hook=lambda h: h):
     """Writes one copy of the website. The build stamp is a fingerprint of everything in it, so any change makes a new version."""

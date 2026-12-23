@@ -12,9 +12,10 @@ It works on iPhone, Android and computers. Open the link on a phone and it shows
 - 107 road signs
 - Road test drills: shoulder checks, parallel parking, who goes first, walk-around
 - A 2,256 km road trip from Winnipeg to Churchill, one right answer at a time
+- A leaderboard that starts over every Monday
 
 This is an unofficial study game. It isn't made or approved by Manitoba Public Insurance. Questions are written from MPI's public handbooks. Always go by MPI's own handbooks and advice.
 
-Nothing you do in the game is sent anywhere. Your progress stays on your phone.
+Your progress stays on your phone. If you join the leaderboard, the driver name you pick, your vehicle and your km go to a small server so other players can see them. Nothing else is sent, and you can leave at any time, which deletes them.
 
 The lettering is Red Hat Display, Red Hat Text and Overpass, all under the SIL Open Font License (see `fonts`).

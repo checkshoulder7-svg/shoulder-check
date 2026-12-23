@@ -33,6 +33,15 @@ No `apple-mobile-web-app-status-bar-style` on purpose. `#sbar` (first thing in t
 3. Run `./apk/build_apk.sh`. It puts the Android file in `site/Shoulder-Check.apk`. The owner wants it kept online for now. It has to be signed with the same `key.jks` as before, or it won't install over the version people have.
 4. Push the source to `main` and everything in `site/` to the `gh-pages` branch. GitHub Pages serves that branch. It can take a few minutes to show.
 
+## Leaderboard
+- Screen: `src/board.js` (website and Android file only; the single page doesn't have it). Server: `server/worker.js` with `names.js` (what a name may be), `words.js` (encoded word list, edit it with `words.mjs`) and `schema.sql`.
+- It runs in the owner's Cloudflare account (free plan): Worker `scores` at https://scores.shoulder-check.workers.dev, D1 database `shoulder-check`, bindings DB, AI and the secret SALT. Claude reaches it through the Cloudflare connector.
+- The owner's rule: people type their own name, with limits for inappropriate stuff. A name goes through the word list, then Cloudflare's `clef-2` decision model (blocked at .75). If the model can't be reached, the list decides alone. Three reports from different drivers, or one if the model agrees at .35, take a name down and the driver picks another.
+- Weeks start on Monday, Manitoba time. The phone counts km for the week, the server adds at most what could really have been driven since the last visit. Last week's first gets a gold toolbox, second and third chrome, the rest of the top half tin.
+- To remove somebody by hand: `DELETE FROM players WHERE name = '...'`. To stop a name coming back, add its `fold` to `banned`.
+- To put a new server online: push it to `main`, upload `server/loader.js` as Worker `loader` with the DB binding, open https://loader.shoulder-check.workers.dev/?sha=COMMIT, then upload Worker `scores` with the files from table `src` and `keep_bindings: ["secret_text"]`. Delete the loader and the table afterwards.
+- Checks: `node --no-warnings tests/scores.mjs` (the rules), `board_ui.py` and `board_shapes.py` (the screen, run `./up.sh` first).
+
 ## Pace
 1 km per right answer, 2 from the 8th in a row, blitz 1 km per 2 right. 2,256 km to Churchill, about 240 rounds. `tests/pace.js` simulates it. Tin toolbox every 8 stars.
 

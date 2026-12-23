@@ -12,7 +12,7 @@ const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset(
 const BOXAT = 8; /* stars for a tin toolbox */
 /* ---- saving ---- */
 const KEY = 'shoulder-check-1';
-const fresh = () => ({ v: 1, tv: 2, nuts: 0, km: 0, streak: 0, last: 0, heater: 0, q: {}, recent: [], mocks: {}, best: {}, own: { rust: 1 }, tops: {}, car: 'rust', top: '', stars: 0, box: { tin: 0, chrome: 0, gold: 0 }, stop: 0, goals: { d: 0, l: [] }, set: { sfx: true, music: true, buzz: true }, track: '', seen: {}, right: 0, rounds: 0 });
+const fresh = () => ({ v: 1, tv: 2, nuts: 0, km: 0, streak: 0, last: 0, heater: 0, q: {}, recent: [], mocks: {}, best: {}, own: { rust: 1 }, tops: {}, car: 'rust', top: '', stars: 0, box: { tin: 0, chrome: 0, gold: 0 }, stop: 0, goals: { d: 0, l: [] }, set: { sfx: true, music: true, buzz: true }, track: '', seen: {}, right: 0, rounds: 0, wk: { n: 0, km: 0, p: null, o: 0 }, bd: null });
 /* A save can come from a code someone else sent, so every value is rebuilt as the type it should be. */
 const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !== 1) return f; const num = (v, max = 1e8) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0)), ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, id = k => /^[\w:.-]{1,40}$/.test(k), has = (t, k) => Object.prototype.hasOwnProperty.call(t, k);
   for (const k of ['nuts', 'km', 'streak', 'last', 'right', 'rounds']) f[k] = num(o[k]); f.heater = num(o.heater, 2); f.stars = num(o.stars, BOXAT - 1); f.stop = num(o.stop, STOPS.length - 1); if (o.tv !== 2) Object.assign(f, oldTrip(f.km));
@@ -20,6 +20,8 @@ const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !
   for (const [k, l] of Object.entries(ob(o.mocks))) if (has(TRACKS, k) && Array.isArray(l)) f.mocks[k] = l.slice(-20).map(m => ({ s: num(ob(m).s, 100), p: ob(m).p ? 1 : 0, d: num(ob(m).d) })); for (const [k, n] of Object.entries(ob(o.best)).slice(0, 60)) if (id(k)) f.best[k] = num(n); for (const [k, n] of Object.entries(ob(o.seen)).slice(0, 60)) if (id(k)) f.seen[k] = num(n);
   for (const k in ob(o.own)) if (has(VEHICLES, k) && o.own[k]) f.own[k] = 1; for (const k in ob(o.tops)) if (has(TOPPERS, k) && o.tops[k]) f.tops[k] = 1; for (const k in f.box) f.box[k] = num(ob(o.box)[k], 999); for (const k in f.set) f.set[k] = ob(o.set)[k] !== false;
   if (f.own[o.car]) f.car = o.car; if (f.tops[o.top]) f.top = o.top; if (typeof o.track === 'string' && has(TRACKS, o.track)) f.track = o.track;
+  const w = ob(o.wk), b = ob(o.bd), tx = (x, r) => typeof x === 'string' && r.test(x); f.wk = { n: num(w.n, 1e5), km: num(w.km), p: Array.isArray(w.p) ? [num(w.p[0], 1e5), num(w.p[1])] : null, o: Math.max(-2, Math.min(2, Math.round(Number(w.o)) || 0)) };
+  if (tx(b.id, /^[a-z0-9]{6,16}$/) && tx(b.key, /^[a-z0-9]{16,40}$/)) f.bd = { id: b.id, key: b.key, name: String(b.name || '').replace(/[<>&"]/g, '').slice(0, 16), rank: num(b.rank), wk: num(b.wk, 1e5), won: ob(b.won).box ? { rank: num(b.won.rank), of: num(b.won.of), km: num(b.won.km), box: has(f.box, b.won.box) ? b.won.box : 'tin' } : null };
   const g = ob(o.goals); if (Array.isArray(g.l) && g.l.length === 3 && g.l.every(x => has(GOALS, ob(x).k))) f.goals = { d: num(g.d), l: g.l.map(x => ({ k: x.k, n: GOALS[x.k].n, g: num(x.g, GOALS[x.k].n), c: x.c ? 1 : 0 })), all: g.all ? 1 : 0 }; return f; };
 let S0 = fresh(), canStore = false;
 let saveT = 0;
@@ -107,6 +109,10 @@ const STOPS = [
   { n: 'Churchill', km: 2256, th: 'north', box: 'gold', car: 'tund', say: 'You took the train. Everyone does. Watch for bears.' },
 ];
 const kmFor = combo => combo >= 8 ? 2 : 1;
+/* km driven this week, for the leaderboard. Weeks start on Monday, Manitoba time, like the server's. */
+const weekNo = () => { let d; try { const p = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Winnipeg', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value; d = Date.UTC(+p.year, p.month - 1, +p.day) / 864e5; } catch (e) { d = dayNo(); } return Math.floor((d + 3) / 7) + (S0.wk.o || 0); };
+const thisWeek = (n = weekNo()) => { const w = S0.wk; if (n !== w.n) S0.wk = { n, km: 0, p: n > w.n && w.n && w.km ? [w.n, w.km] : null, o: w.o }; return S0.wk; };
+const drive = km => { S0.km += km; thisWeek().km += km; };
 /* The first version of the trip was 8,000 km and much faster. Anyone partway along it keeps the town they'd reached. */
 const OLDKM = [0, 250, 600, 1100, 1700, 2400, 3200, 4200, 5300, 6600, 8000], OLDTOWN = ['Winnipeg', 'Portage la Prairie', 'Brandon', 'Gimli', 'Riding Mountain', 'Dauphin', 'Swan River', 'The Pas', 'Flin Flon', 'Thompson', 'Churchill'];
 const oldTrip = km => { let i = 0; while (i < 10 && km >= OLDKM[i + 1]) i++; const at = k => STOPS.findIndex(p => p.n === OLDTOWN[k]); let far = 0; for (let k = 0; k <= i; k++) far = Math.max(far, at(k)); return { km: STOPS[far].km, stop: far }; };

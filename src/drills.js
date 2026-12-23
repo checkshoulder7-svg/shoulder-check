@@ -198,7 +198,7 @@ const listHtml = (t, l) => (l = l.map(x => x.replace(/\.$/, ''))).length ? `<h2 
 Views.drill = (v, { id, k = 'road' }) => {
   const my = token, alive = () => token === my, D = DRILLS.find(d => d.id === (id === 'couple' ? 'order' : id)), ui = drillShell(v, { title: id === 'couple' ? 'Couple and uncouple' : D.n }), host = ui.host; Snd.music(false);
   const quit = () => { tap(); openOvl(`<div class="dlg" role="dialog"><h2>Stop here?</h2><p>This drill won't count if you leave now.</p><button class="btn full" data-x>Keep going</button><button class="btn w full" id="qx">Leave</button></div>`); $('#qx').onclick = () => { tap(); go('track', k); }; }; $('#dq', v).onclick = quit; const esc = e => { if (e.key === 'Escape' && ovl.hidden) quit(); }; addEventListener('keydown', esc);
-  const end = (stars, big, unit, o = {}) => { if (!alive()) return; S0.best[id] = Math.max(S0.best[id] || 0, stars); goalHit('drill'); const km = 3 + stars * 4; S0.km += km; go('result', { o: { mode: 'drill', id, k }, R: { stars, big, unit, km, ok: 4 + stars * 4, miss: [], ...o } }); };
+  const end = (stars, big, unit, o = {}) => { if (!alive()) return; S0.best[id] = Math.max(S0.best[id] || 0, stars); goalHit('drill'); const km = 3 + stars * 4; drive(km); go('result', { o: { mode: 'drill', id, k }, R: { stars, big, unit, km, ok: 4 + stars * 4, miss: [], ...o } }); };
   const st = (c, n) => c === n ? 3 : c >= n * .75 ? 2 : c >= n * .45 ? 1 : 0;
   (async () => {
     if (id === 'shoulder') { const r = await shoulder(host, { n: 10 }, alive, ui); if (r && alive()) end(st(r.clean, r.n), r.clean, `clean of ${r.n}`, { html: listHtml('What Gander wrote down', r.errs) }); }
