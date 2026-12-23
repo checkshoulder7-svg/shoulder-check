@@ -62,6 +62,7 @@ cat > $A/smali/app/shouldercheck/quiz/MainActivity.smali <<'M'
 .class public Lapp/shouldercheck/quiz/MainActivity;
 .super Landroid/app/Activity;
 .source "MainActivity.java"
+.implements Ljava/lang/Runnable;
 
 # The whole game is one page in assets/index.html. This class only shows it.
 .field private web:Landroid/webkit/WebView;
@@ -103,15 +104,64 @@ cat > $A/smali/app/shouldercheck/quiz/MainActivity.smali <<'M'
     return-void
 .end method
 
-# Fills the whole screen. A swipe from the edge brings the phone's bars back for a moment.
+# Fills the whole screen, camera cutout included. Android can forget this while the app is in the background, so it is set again every time the app comes back.
 .method private fill()V
-    .registers 3
+    .registers 6
+    invoke-virtual {p0}, Lapp/shouldercheck/quiz/MainActivity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object v1
+    sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v3, 0x1c
+    if-lt v2, v3, :old
+    invoke-virtual {v0}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
+    move-result-object v3
+    const/4 v4, 0x1
+    iput v4, v3, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
+    const/16 v4, 0x1e
+    if-lt v2, v4, :set
+    const/4 v4, 0x3
+    iput v4, v3, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
+    :set
+    invoke-virtual {v0, v3}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
+    const/16 v3, 0x1e
+    if-lt v2, v3, :old
+    const/4 v3, 0x0
+    invoke-virtual {v0, v3}, Landroid/view/Window;->setDecorFitsSystemWindows(Z)V
+    invoke-virtual {v0}, Landroid/view/Window;->getInsetsController()Landroid/view/WindowInsetsController;
+    move-result-object v3
+    if-eqz v3, :done
+    const/4 v4, 0x2
+    invoke-interface {v3, v4}, Landroid/view/WindowInsetsController;->setSystemBarsBehavior(I)V
+    invoke-static {}, Landroid/view/WindowInsets$Type;->systemBars()I
+    move-result v4
+    invoke-interface {v3, v4}, Landroid/view/WindowInsetsController;->hide(I)V
+    goto :done
+    :old
+    const/16 v2, 0x1706
+    invoke-virtual {v1, v2}, Landroid/view/View;->setSystemUiVisibility(I)V
+    :done
+    invoke-virtual {v1}, Landroid/view/View;->requestApplyInsets()V
+    invoke-virtual {v1}, Landroid/view/View;->requestLayout()V
+    return-void
+.end method
+
+# Once now, and once more after the phone's own switching animation has finished.
+.method private refill()V
+    .registers 5
+    invoke-direct {p0}, Lapp/shouldercheck/quiz/MainActivity;->fill()V
     invoke-virtual {p0}, Lapp/shouldercheck/quiz/MainActivity;->getWindow()Landroid/view/Window;
     move-result-object v0
     invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
     move-result-object v0
-    const/16 v1, 0x1706
-    invoke-virtual {v0, v1}, Landroid/view/View;->setSystemUiVisibility(I)V
+    const-wide/16 v1, 0x190
+    invoke-virtual {v0, p0, v1, v2}, Landroid/view/View;->postDelayed(Ljava/lang/Runnable;J)Z
+    return-void
+.end method
+
+.method public run()V
+    .registers 1
+    invoke-direct {p0}, Lapp/shouldercheck/quiz/MainActivity;->fill()V
     return-void
 .end method
 
@@ -119,7 +169,7 @@ cat > $A/smali/app/shouldercheck/quiz/MainActivity.smali <<'M'
     .registers 2
     invoke-super {p0, p1}, Landroid/app/Activity;->onWindowFocusChanged(Z)V
     if-eqz p1, :away
-    invoke-direct {p0}, Lapp/shouldercheck/quiz/MainActivity;->fill()V
+    invoke-direct {p0}, Lapp/shouldercheck/quiz/MainActivity;->refill()V
     :away
     return-void
 .end method
@@ -137,6 +187,7 @@ cat > $A/smali/app/shouldercheck/quiz/MainActivity.smali <<'M'
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
     iget-object v0, p0, Lapp/shouldercheck/quiz/MainActivity;->web:Landroid/webkit/WebView;
     invoke-virtual {v0}, Landroid/webkit/WebView;->onResume()V
+    invoke-direct {p0}, Lapp/shouldercheck/quiz/MainActivity;->refill()V
     return-void
 .end method
 

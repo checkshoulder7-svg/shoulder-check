@@ -70,3 +70,5 @@ if (canSave) {
 }
 if (navigator.storage && navigator.storage.persist) addEventListener('click', () => navigator.storage.persist().catch(() => {}), { once: true });
 setTimeout(() => { if (isPhone && !asApp() && !S0.seen.inst && cur === 'home' && ovl.hidden) installCard(); }, 1300);
+/* Installed on Android, coming back from the recent apps can leave a strip beside the camera. Asking for the whole screen again gives the browser a reason to redo it. */
+if (isDroid) document.addEventListener('visibilitychange', () => { const m = $('meta[name=viewport]'); if (document.hidden || !m || !asApp()) return; const c = 'width=device-width,initial-scale=1,viewport-fit='; setTimeout(() => { m.content = c + 'auto'; setTimeout(() => { m.content = c + 'cover'; }, 60); }, 250); });
