@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-CA" data-n="5">
+<html lang="en-CA" data-n="6">
 <head>
 <title>Shoulder Check: Manitoba driving quiz</title>
 <meta charset="utf-8">
@@ -214,6 +214,30 @@ svg{display:block}.ic{width:24px;height:24px;flex:none;overflow:visible}
 .gc::before{content:"";position:absolute;left:10px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--rc,#0000)}
 .gc .veh{width:86px}.gc .top{width:84px;height:56px}.gc.on{background:#36417a;box-shadow:inset 0 0 0 2.500px var(--amber)}
 .gc.off .veh,.gc.off .top{filter:brightness(0);opacity:.36}.gc.off{color:var(--ink2)}.gc .pr{display:flex;align-items:center;gap:5px;font:700 14.500px/1 UI,sans-serif;color:var(--ink)}.gc .pr .ic{width:18px;height:18px}
+/* leaderboard */
+.bd{min-height:100%;max-width:640px;margin:0 auto;padding:0 max(20px,var(--sr)) calc(26px + var(--foot)) max(20px,var(--sl))}
+.bhead{padding:calc(64px + var(--st)) 2px 14px}.bhead h1{font-size:clamp(27px,7.600vw,38px);letter-spacing:-.6px}.bhead p{font:500 15.500px/1.35 UI,sans-serif;color:#c8cfe8;margin-top:3px;min-height:21px}
+.v-board{background:radial-gradient(130% 300px at 50% 330px,#e58a6638,#0000 70%),linear-gradient(#0f1427,#2a2a5a 150px,#5d3f6d 270px,#141a30 440px) no-repeat;background-attachment:local}
+.seg{display:flex;gap:4px;padding:4px;border-radius:15px;background:#0f1427a6}.seg button{flex:1;min-height:44px;border-radius:12px;text-align:center;font:700 15px/1 UI,sans-serif;color:#c3cae4;transition:background .15s,color .15s}.seg [aria-selected=true]{background:var(--ink);color:var(--dark)}
+.pod{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:7px;align-items:end;margin:18px 0 0}
+.ps button{display:block;width:100%;text-align:center}.ps button{transition:transform .2s var(--spring)}.ps button:active{transform:translateY(3px)}
+.ps .veh{display:block;width:min(100%,104px);margin:0 auto -7px;position:relative;z-index:1}.ps.p1 .veh{width:min(100%,124px)}
+.pb{display:flex;flex-direction:column;align-items:center;padding:12px 5px 11px;border-radius:14px 14px 0 0;background:var(--card2);box-shadow:inset 0 4px 0 #3b477f}
+.pb i{font:26px/1 Display,UI,sans-serif;color:#cfd6ef}.pb b{font:700 14px/1.18 UI,sans-serif;margin-top:6px;max-width:100%;overflow-wrap:anywhere}.pb em{font:500 13.500px/1.2 UI,sans-serif;color:#c3cae4;margin-top:auto;padding-top:5px;font-variant-numeric:tabular-nums}
+.p1 .pb{min-height:136px;background:var(--amber);box-shadow:inset 0 4px 0 #ffd9a0;color:var(--dark)}.p1 .pb i{font-size:34px;color:var(--dark)}.p1 .pb em{color:#5b3a1c}.p1 .pb b{font-size:15px}
+.p2 .pb{min-height:114px}.p3 .pb{min-height:100px}.pb.none{color:#98a1c2;background:#1a2140;box-shadow:inset 0 4px 0 #2b3562}.p1 .pb.none i{color:#98a1c2}.ps .mine .pb b::after{content:" (you)"}
+.rows{border-radius:0 0 18px 18px;overflow:hidden}.pod~.rows:not(:empty){border-top:4px solid var(--card2)}
+.lr{display:grid;grid-template-columns:34px 54px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:6px 6px 6px 4px;border-top:1px solid var(--line);transition:transform .2s var(--spring)}.lr:first-child{border-top:0}.lr:active{transform:translateX(5px)}
+.lr .rk{font:700 15px/1 UI,sans-serif;color:var(--ink2);text-align:center;font-variant-numeric:tabular-nums}.lr .veh{width:54px}.lr .vshade{display:none}.lr b{font:700 16px/1.2 UI,sans-serif;overflow-wrap:anywhere}.lr em{font:600 15px/1 UI,sans-serif;color:#dfe4f6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr.mine{border-radius:14px;background:var(--amber);color:var(--dark);border-top-color:#0000}.lr.mine .rk,.lr.mine em{color:#5b3a1c}.lr.mine+.lr{border-top-color:#0000}
+.gap{height:26px;margin:2px 0;background:radial-gradient(circle,#59638f 2.500px,#0000 3px) 50%/14px 26px repeat-x;width:48px;margin-left:auto;margin-right:auto}
+.stand{margin:14px 2px 12px;font:600 15.500px/1.4 UI,sans-serif;color:var(--ink);text-align:center}.bnote{margin:14px 0 0;padding:12px 15px;border-radius:15px;background:#0f1427a6;font:500 15px/1.42 UI,sans-serif;color:#dfe3f2}.bnote .lk{display:block}
+.joinp{margin-top:14px}.joinp h2{font-size:21px}.joinp p{font:500 15.500px/1.42 UI,sans-serif;color:#dfe3f2;margin:4px 0 14px}.pod+.joinp{margin-top:0;border-radius:0 0 20px 20px;background:var(--card2)}
+.got.lb{width:100%;text-align:left}.got.lb b{color:var(--amber);font-weight:700}.cup{overflow:visible}.got .cup{width:32px;height:32px}
+.won{text-align:center}.won .cup{width:96px;height:96px;margin:2px auto 10px}.who{text-align:center}.who .veh{width:190px;margin:0 auto 6px}.who .lk{margin-top:8px;color:var(--ink2);font-weight:500;font-size:14.500px}.thx{margin:12px 0 0!important;font-size:14.500px;color:var(--ink2)!important}
+.plt{display:block;position:relative;margin:4px 0 0;padding:11px 12px 13px;border-radius:14px;background:#f7f1e3;box-shadow:inset 0 0 0 3px #1f2a5c,0 6px 14px #0a0d1c59;text-align:center;color:#1f2a5c}.plt::before,.plt::after{content:"";position:absolute;top:11px;width:8px;height:8px;border-radius:50%;background:#8e99b5}.plt::before{left:15px}.plt::after{right:15px}
+.plt small{display:block;font:800 13px/1 Overpass,sans-serif;letter-spacing:.3px;color:#c4552b}.plt input{display:block;width:100%;border:0;outline:0;background:none;text-align:center;font:800 clamp(22px,7.200vw,29px)/1.25 Overpass,sans-serif;color:#1f2a5c;padding:4px 0 0;min-height:46px;-webkit-user-select:text;user-select:text;border-radius:0}.plt input::placeholder{color:#1f2a5c66}.plt:focus-within{box-shadow:inset 0 0 0 3px #1f2a5c,0 0 0 3px var(--amber)}.plt.no{animation:shake .4s}
+#ne{min-height:22px;margin:9px 0 0;font:600 15px/1.4 UI,sans-serif;color:var(--rose);text-align:center}.namer form .btn{margin-top:4px}
 /* the road trip */
 .trip{position:relative;padding-bottom:var(--foot);max-width:900px;margin:0 auto;background:linear-gradient(#0000 calc(100% - 160px),var(--g0) 0)}
 .ttop{position:sticky;top:0;z-index:12;padding:calc(62px + var(--st)) max(22px,var(--sr)) 26px max(22px,var(--sl));margin-bottom:calc(-146px - var(--st));height:calc(146px + var(--st));background:linear-gradient(var(--deep) calc(100% - 30px),#0f142700);pointer-events:none}
@@ -269,7 +293,7 @@ svg{display:block}.ic{width:24px;height:24px;flex:none;overflow:visible}
 @media(min-width:700px){#hud{padding-left:max(26px,var(--sl))}.fields>*{max-width:900px;margin-left:auto!important;margin-right:auto!important}.next,.leg1{left:max(26px,calc(50% - 450px),var(--sl))}.leg1{right:max(26px,calc(50% - 450px))}.hero{height:calc(clamp(300px,50vh,460px) + var(--st))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}.tile:nth-child(2){border-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.keep{max-width:460px!important;margin-left:max(0px,calc(50% - 450px))!important}.wrap{max-width:760px;margin:0 auto}.play,.res,.mk,.dr{border:solid #ffffff12;border-width:0 1px}body.solo{background:var(--deep)}#nav button{flex-direction:row;gap:10px;font-size:14.500px}}
 @media(min-width:800px){.thead{padding-left:max(calc(50% - 370px),var(--sl));padding-right:max(calc(50% - 360px),var(--sr))}.thead .art{right:max(calc(50% - 360px),var(--sr))}.gname,.ttop{left:max(calc(50% - 360px),var(--sl))}}
 /* small phones */
-@media(max-width:379px){.brand{font-size:16px}#hud{padding-left:18px;gap:0}.chip{padding:0 7px;font-size:15px}.fields{padding-left:18px;padding-right:18px}.tile{column-gap:12px;grid-template-columns:56px minmax(0,1fr) auto}.tile .art{width:56px}.tile .mb{gap:9px}.hero .bub{font-size:13.500px;padding:9px 11px}.keep span{font-size:14px}}
+@media(max-width:379px){#nav{gap:0;padding-left:4px;padding-right:4px}#nav button{font-size:12.500px;flex:1 1 auto}.brand{font-size:16px}#hud{padding-left:18px;gap:0}.chip{padding:0 7px;font-size:15px}.fields{padding-left:18px;padding-right:18px}.tile{column-gap:12px;grid-template-columns:56px minmax(0,1fr) auto}.tile .art{width:56px}.tile .mb{gap:9px}.hero .bub{font-size:13.500px;padding:9px 11px}.keep span{font-size:14px}}
 @media(max-width:345px){.brand{display:none}.qt{font-size:18.500px}.opt{font-size:15px}.btn{font-size:16.500px}.thead .art{width:140px}.thead .art .veh{width:146px}.gauge{width:128px}.pedals{width:104px}.wheelbox{gap:8px}.key{font-size:13px}}
 .qs{font-size:13.500px;padding-left:3px;padding-right:3px}@media(max-width:359px){.qs{font-size:12px;letter-spacing:-.2px;padding-left:1px;padding-right:1px}}
 @media(max-height:620px){.swheel{width:min(36vw,20vh);width:min(36vw,20dvh)}.pedals{gap:6px}.pedal{min-height:46px}.key{min-height:50px}.dr .say{min-height:64px;padding-top:7px;padding-bottom:8px}.dr .say .gander{width:48px;height:48px}.dr .say p{font-size:15px}.dr .say small{font-size:13.500px}.pstage{height:calc(152px + var(--st))}.pstage.pic{height:calc(188px + var(--st))}.opt{min-height:47px;margin-bottom:7px;padding-top:6px;padding-bottom:9px}.qa{padding-top:9px}.qt{margin-bottom:9px;font-size:18px}.hero .bub{bottom:84px}}
@@ -321,7 +345,7 @@ svg{display:block}.ic{width:24px;height:24px;flex:none;overflow:visible}
 <noscript><p style="padding:24px;font:18px sans-serif">This game needs JavaScript. Open the file in Chrome, Safari, Edge or Firefox.</p></noscript></div>
 <script type="text/plain" id="game">
 {
-const VER = {"n": 5, "d": "December 23, 2026", "news": "New look. Same goose."};
+const VER = {"n": 6, "d": "December 23, 2026", "news": "There's a leaderboard. Go win it."};
 /* ==== signs.js ==== */
 /* Road signs, drawn from scratch as SVG. Each entry: name, category, picture, look-alikes used as wrong answers. */
 const SG = { ink:'#1f1b1c', yel:'#ffdb1f', org:'#ffa62b', lime:'#d6e648', red:'#ea3a3f', grn:'#009a62', wht:'#ffffff', brn:'#604a39', blu:'#0a67ad' };
@@ -1401,6 +1425,8 @@ const ICON = {
   gear: `<svg class="ic ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7H13M19 7H20M4 17H5M11 17H20"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg>`,
   book: `<svg class="ic ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v14c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2v-14C17 4.500 14 5 12 6.500zm0 0v14"/></svg>`,
   map: `<svg class="ic ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20.500C3.500 17 3 14.500 7 13s13-1 11-4.500S9 7 9 3.500"/><circle cx="17.500" cy="19" r="2"/></svg>`,
+  board: `<svg class="ic ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20.500V4.500h6v16M3 20.500v-9.500h6M15 20.500v-6h6v6M2 20.500h20"/></svg>`,
+  cup: r => { const [a, b, c] = r === 1 ? ['#ffc23d', '#e08a2c', '#5a3216'] : r === 2 ? ['#d5dced', '#93a0c4', '#2a3154'] : r === 3 ? ['#eda36b', '#b8683a', '#4a2415'] : ['#59638f', '#3a4577', '#fff3e2']; return `<svg class="ic cup" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3H15L18 13H13Z" fill="#ff7f73"/><path d="M24 3H17L14 13H19Z" fill="#7fd0c0"/><circle cx="16" cy="20" r="10" fill="${b}"/><circle cx="16" cy="19.200" r="8.600" fill="${a}"/><text x="16" y="23.200" text-anchor="middle" font-family="Display,sans-serif" font-size="${r > 99 ? 8 : 11.500}" fill="${c}">${r}</text></svg>`; },
   garage: `<svg class="ic ln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.500V9.500l9-5.500 9 5.500v11M7 20.500v-7.500h10v7.500M7 16.700h10"/></svg>`,
   check: `<svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 16L12 23 25 7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   cross: `<svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M7 7L23 23M23 7L7 23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`,
@@ -1757,7 +1783,7 @@ const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset(
 const BOXAT = 8; /* stars for a tin toolbox */
 /* ---- saving ---- */
 const KEY = 'shoulder-check-1';
-const fresh = () => ({ v: 1, tv: 2, nuts: 0, km: 0, streak: 0, last: 0, heater: 0, q: {}, recent: [], mocks: {}, best: {}, own: { rust: 1 }, tops: {}, car: 'rust', top: '', stars: 0, box: { tin: 0, chrome: 0, gold: 0 }, stop: 0, goals: { d: 0, l: [] }, set: { sfx: true, music: true, buzz: true }, track: '', seen: {}, right: 0, rounds: 0 });
+const fresh = () => ({ v: 1, tv: 2, nuts: 0, km: 0, streak: 0, last: 0, heater: 0, q: {}, recent: [], mocks: {}, best: {}, own: { rust: 1 }, tops: {}, car: 'rust', top: '', stars: 0, box: { tin: 0, chrome: 0, gold: 0 }, stop: 0, goals: { d: 0, l: [] }, set: { sfx: true, music: true, buzz: true }, track: '', seen: {}, right: 0, rounds: 0, wk: { n: 0, km: 0, p: null, o: 0 }, bd: null });
 /* A save can come from a code someone else sent, so every value is rebuilt as the type it should be. */
 const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !== 1) return f; const num = (v, max = 1e8) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0)), ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, id = k => /^[\w:.-]{1,40}$/.test(k), has = (t, k) => Object.prototype.hasOwnProperty.call(t, k);
   for (const k of ['nuts', 'km', 'streak', 'last', 'right', 'rounds']) f[k] = num(o[k]); f.heater = num(o.heater, 2); f.stars = num(o.stars, BOXAT - 1); f.stop = num(o.stop, STOPS.length - 1); if (o.tv !== 2) Object.assign(f, oldTrip(f.km));
@@ -1765,6 +1791,8 @@ const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !
   for (const [k, l] of Object.entries(ob(o.mocks))) if (has(TRACKS, k) && Array.isArray(l)) f.mocks[k] = l.slice(-20).map(m => ({ s: num(ob(m).s, 100), p: ob(m).p ? 1 : 0, d: num(ob(m).d) })); for (const [k, n] of Object.entries(ob(o.best)).slice(0, 60)) if (id(k)) f.best[k] = num(n); for (const [k, n] of Object.entries(ob(o.seen)).slice(0, 60)) if (id(k)) f.seen[k] = num(n);
   for (const k in ob(o.own)) if (has(VEHICLES, k) && o.own[k]) f.own[k] = 1; for (const k in ob(o.tops)) if (has(TOPPERS, k) && o.tops[k]) f.tops[k] = 1; for (const k in f.box) f.box[k] = num(ob(o.box)[k], 999); for (const k in f.set) f.set[k] = ob(o.set)[k] !== false;
   if (f.own[o.car]) f.car = o.car; if (f.tops[o.top]) f.top = o.top; if (typeof o.track === 'string' && has(TRACKS, o.track)) f.track = o.track;
+  const w = ob(o.wk), b = ob(o.bd), tx = (x, r) => typeof x === 'string' && r.test(x); f.wk = { n: num(w.n, 1e5), km: num(w.km), p: Array.isArray(w.p) ? [num(w.p[0], 1e5), num(w.p[1])] : null, o: Math.max(-2, Math.min(2, Math.round(Number(w.o)) || 0)) };
+  if (tx(b.id, /^[a-z0-9]{6,16}$/) && tx(b.key, /^[a-z0-9]{16,40}$/)) f.bd = { id: b.id, key: b.key, name: String(b.name || '').replace(/[<>&"]/g, '').slice(0, 16), rank: num(b.rank), wk: num(b.wk, 1e5), won: ob(b.won).box ? { rank: num(b.won.rank), of: num(b.won.of), km: num(b.won.km), box: has(f.box, b.won.box) ? b.won.box : 'tin' } : null };
   const g = ob(o.goals); if (Array.isArray(g.l) && g.l.length === 3 && g.l.every(x => has(GOALS, ob(x).k))) f.goals = { d: num(g.d), l: g.l.map(x => ({ k: x.k, n: GOALS[x.k].n, g: num(x.g, GOALS[x.k].n), c: x.c ? 1 : 0 })), all: g.all ? 1 : 0 }; return f; };
 let S0 = fresh(), canStore = false;
 let saveT = 0;
@@ -1852,6 +1880,10 @@ const STOPS = [
   { n: 'Churchill', km: 2256, th: 'north', box: 'gold', car: 'tund', say: 'You took the train. Everyone does. Watch for bears.' },
 ];
 const kmFor = combo => combo >= 8 ? 2 : 1;
+/* km driven this week, for the leaderboard. Weeks start on Monday, Manitoba time, like the server's. */
+const weekNo = () => { let d; try { const p = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Winnipeg', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value; d = Date.UTC(+p.year, p.month - 1, +p.day) / 864e5; } catch (e) { d = dayNo(); } return Math.floor((d + 3) / 7) + (S0.wk.o || 0); };
+const thisWeek = (n = weekNo()) => { const w = S0.wk; if (n !== w.n) S0.wk = { n, km: 0, p: n > w.n && w.n && w.km ? [w.n, w.km] : null, o: w.o }; return S0.wk; };
+const drive = km => { S0.km += km; thisWeek().km += km; };
 /* The first version of the trip was 8,000 km and much faster. Anyone partway along it keeps the town they'd reached. */
 const OLDKM = [0, 250, 600, 1100, 1700, 2400, 3200, 4200, 5300, 6600, 8000], OLDTOWN = ['Winnipeg', 'Portage la Prairie', 'Brandon', 'Gimli', 'Riding Mountain', 'Dauphin', 'Swan River', 'The Pas', 'Flin Flon', 'Thompson', 'Churchill'];
 const oldTrip = km => { let i = 0; while (i < 10 && km >= OLDKM[i + 1]) i++; const at = k => STOPS.findIndex(p => p.n === OLDTOWN[k]); let far = 0; for (let k = 0; k <= i; k++) far = Math.max(far, at(k)); return { km: STOPS[far].km, stop: far }; };
@@ -1981,6 +2013,7 @@ const lineSvg = k => {
 /* Screens. go('name', argument) swaps what is on the page. */
 let view, hud, nav, ovl, leave = null, cur = '', token = 0, curArg = null;
 const WEB = { view() {}, home() {}, set: () => '', setOn() {} }; /* filled in by web.js in the website version */
+const BOARD = { on: false, dot: false, home() {}, round() {}, bye() {} }; /* filled in by board.js where there's a leaderboard */
 const Views = {};
 const wipe = async () => { if (calm()) return; const w = el('<div class="wipe"><i></i><i></i></div>'); document.body.append(w); Snd.play('whoosh'); setTimeout(() => w.remove(), 700); await wait(290); };
 const topEdge = () => { if (hud) hud.classList.toggle('solid', view.scrollTop > 24); };
@@ -1998,7 +2031,7 @@ const drawHud = () => {
 };
 const drawNav = n => {
   const on = n === 'track' ? 'home' : n, bx = S0.box.tin + S0.box.chrome + S0.box.gold;
-  nav.innerHTML = [['home', 'Study', ICON.book], ['trip', 'Road trip', ICON.map], ['garage', 'Garage', ICON.garage]].map(([k, t, i]) => `<button data-go="${k}" ${on === k ? 'aria-current="page"' : ''}><i class="nv">${i}${k === 'garage' && bx ? '<span class="dot"></span>' : ''}</i><span>${t}</span></button>`).join('');
+  nav.innerHTML = [['home', 'Study', ICON.book], ['trip', 'Road trip', ICON.map], ...(BOARD.on ? [['board', 'Leaderboard', ICON.board]] : []), ['garage', 'Garage', ICON.garage]].map(([k, t, i]) => `<button data-go="${k}" ${on === k ? 'aria-current="page"' : ''}><i class="nv">${i}${k === 'garage' && bx || k === 'board' && BOARD.dot ? '<span class="dot"></span>' : ''}</i><span>${t}</span></button>`).join('');
   $$('button', nav).forEach(b => b.onclick = () => { tap(); go(b.dataset.go); });
 };
 const tap = () => { Snd.init(); Snd.play('tap'); buzz(8); if (cur !== 'mock' && cur !== 'drill') Snd.music(true); };
@@ -2031,7 +2064,7 @@ Views.home = v => {
   let n = 0; const honk = () => { Snd.init(); n % 2 ? Snd.play('honk', 1 + rnd(3)) : Snd.horn(VEHICLES[S0.car].horn); s.hop = 1; const g2 = $('.rider', rig); g2.classList.add('honk'); setTimeout(() => g2.classList.remove('honk'), 420); buzz([20, 40, 20]); $('.bub', v).textContent = ['HONK!', 'That\'s one general error.', 'Do that on the road test. See what happens.', 'I can do this all day.'][n++ % 4]; };
   rig.onclick = honk; rig.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); honk(); } };
   if ($('#kd', v)) $('#kd', v).onclick = async () => { tap(); if (last === 'road') { go('track', last); return; } s.boost(1.6); Snd.play('rev'); await wait(calm() ? 0 : 240); await wipe(); go('play', { k: last, mode: 'drive' }); };
-  $$('.tile', v).forEach(b => b.onclick = () => { tap(); go('track', b.dataset.k); }); $$('.boxbtn', v).forEach(b => b.onclick = () => { if (b.disabled) return; tap(); unbox(b.dataset.b, () => go('home', null, { keep: 1 })); }); $('#abt', v).onclick = () => { tap(); about(); };
+  $$('.tile', v).forEach(b => b.onclick = () => { tap(); go('track', b.dataset.k); }); $$('.boxbtn', v).forEach(b => b.onclick = () => { if (b.disabled) return; tap(); unbox(b.dataset.b, () => go('home', null, { keep: 1 })); }); $('#abt', v).onclick = () => { tap(); about(); }; BOARD.home(v);
   return () => s.destroy();
 };
 
@@ -2081,7 +2114,7 @@ Views.play = (v, o) => {
     const r = bs[i].getBoundingClientRect(); if (ok) { FX.burst(r.left + 34, r.top + r.height / 2, { n: 14, s: 'spark', c: ['#ffbf69', '#fff3e2', '#7fd0c0'], v: 420, up: 60, r: 4, life: .5 }); sc.boost(1 + Math.min(1, R.combo * .06)); gooseDo(gz, 'yes', 900); } else { sc.brake(); gooseDo(gz, 'honk', 800); say('HONK!', 'honk'); st.animate && !calm() && st.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(6px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], { duration: 280 }); } return ok; };
   const next = (a, ok, label) => new Promise(res => { const w = el(`<div class="why ${ok ? 'y' : 'n'}">${bust(ok ? 'yes' : 'honk')}<b>${ok ? pick(['Right', 'Got it', 'Yes', 'Nailed it']) : 'Not quite'}</b>${ok && kmNow ? `<u>+${kmNow} km</u>` : ''}<p>${a.e}</p><cite>${a.q.ref}</cite></div>`); setTimeout(() => { if (!alive()) return; qa.append(w); const b = el(`<button class="btn full">${label}</button>`); ft.append(b); b.onclick = () => { tap(); keyH = null; res(); }; keyH = e => { if (e.key === 'Enter' && document.activeElement !== b && ovl.hidden) { e.preventDefault(); b.click(); } }; b.focus({ preventScroll: true }); setTimeout(() => w.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }), 60); }, 230); });
   const kd = e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape' && ovl.hidden) quit(); else if (keyH) keyH(e); }; addEventListener('keydown', kd);
-  const score = (a, ok) => { R.n++; mark(a.q.id, ok); if (ok) { R.ok++; R.combo++; R.top = Math.max(R.top, R.combo); const km = kmNow = blitz ? +(R.ok % 2 === 0) : kmFor(R.combo); R.km += km; S0.km += km; goalHit('right'); goalHit('combo', R.combo); if (a.q.sg) goalHit('signs'); Snd.play('right', R.combo - 1); buzz(14); if (km && blitz) { const f = el(`<div class="kmup ol">+${km} km</div>`); st.append(f); setTimeout(() => f.remove(), 950); } if (R.combo % 4 === 1 && !blitz) say(pick(YAY)); if (blitz) R.pts = (R.pts || 0) + 1; } else { if (R.combo >= 3 && !blitz) Snd.play('lost'); R.combo = 0; Snd.play('wrong'); buzz([40, 50, 60]); Snd.intensity(0); if (!R.miss.some(m => m.q === a.q)) R.miss.push({ q: a.q }); } comboPop(); save(); };
+  const score = (a, ok) => { R.n++; mark(a.q.id, ok); if (ok) { R.ok++; R.combo++; R.top = Math.max(R.top, R.combo); const km = kmNow = blitz ? +(R.ok % 2 === 0) : kmFor(R.combo); R.km += km; drive(km); goalHit('right'); goalHit('combo', R.combo); if (a.q.sg) goalHit('signs'); Snd.play('right', R.combo - 1); buzz(14); if (km && blitz) { const f = el(`<div class="kmup ol">+${km} km</div>`); st.append(f); setTimeout(() => f.remove(), 950); } if (R.combo % 4 === 1 && !blitz) say(pick(YAY)); if (blitz) R.pts = (R.pts || 0) + 1; } else { if (R.combo >= 3 && !blitz) Snd.play('lost'); R.combo = 0; Snd.play('wrong'); buzz([40, 50, 60]); Snd.intensity(0); if (!R.miss.some(m => m.q === a.q)) R.miss.push({ q: a.q }); } comboPop(); save(); };
   (async () => {
     if (!S0.seen.play) { S0.seen.play = 1; say('Eyes on the road.', '', 2200); }
     if (blitz) {
@@ -2123,7 +2156,7 @@ Views.result = (v, { o, R, of }) => {
     if (!stars) Snd.play('fail'); else if (stars === 3) { FX.rain(); setTimeout(() => Snd.play('fanfare'), 140); } if (!alive()) return; await Promise.all([cnt('t1', dr ? R.big : R.ok, 450), cnt('t2', R.km, 700), cnt('t3', nuts, 700), wait(150).then(() => { const b = $('.town i', v); if (b) b.style.setProperty('--w', b.dataset.w); })]); if (!alive()) return;
     const ex = $('#ex', v), add = (ic, h) => { ex.append(el(`<div class="got">${ic}<span>${h}</span></div>`)); Snd.play('item', 1); buzz(12); };
     if (gift) { add(toolbox('tin'), 'Gander left you a toolbox. Open it!'); await wait(330); }
-    if (stk) { add(ICON.flame, stk.n === 1 ? 'Day 1 of your streak. Come back tomorrow to keep it going.' : `Day ${stk.n} of your streak${stk.used ? '. Your block heater saved it.' : ''}`); await wait(330); } for (const g of goals) { if (!alive()) return; add(ICON.nut, `Goal done: ${g}. +${GOALN} lug nuts`); await wait(330); } for (const p of arrived) { if (!alive()) return; add(ICON.map, `You reached ${p.n}! ${p.box ? cap(p.box) + ' toolbox' : ''}${p.nuts ? ` and ${p.nuts} lug nuts` : ''}${p.car ? ` and the ${VEHICLES[p.car].n}` : ''}`); Snd.play('fanfare'); FX.rain(); await wait(500); }
+    if (stk) { add(ICON.flame, stk.n === 1 ? 'Day 1 of your streak. Come back tomorrow to keep it going.' : `Day ${stk.n} of your streak${stk.used ? '. Your block heater saved it.' : ''}`); await wait(330); } for (const g of goals) { if (!alive()) return; add(ICON.nut, `Goal done: ${g}. +${GOALN} lug nuts`); await wait(330); } for (const p of arrived) { if (!alive()) return; add(ICON.map, `You reached ${p.n}! ${p.box ? cap(p.box) + ' toolbox' : ''}${p.nuts ? ` and ${p.nuts} lug nuts` : ''}${p.car ? ` and the ${VEHICLES[p.car].n}` : ''}`); Snd.play('fanfare'); FX.rain(); await wait(500); } BOARD.round(ex, alive);
     const pips = $$('.pips i', v); let c = s0; for (let i = 0; i < stars; i++) { if (!alive()) return; await wait(170); if (c >= BOXAT) { pips.forEach(p => p.classList.remove('on')); c = 0; } pips[c].classList.add('on'); c++; Snd.play('coin', i); if (c >= BOXAT) { $('.meter .tbox', v).animate && $('.meter .tbox', v).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.300) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 420 }); Snd.play('latch'); } }
   })();
   return () => sc.destroy();
@@ -2199,7 +2232,7 @@ const settings = () => {
   openOvl(`<div class="dlg" role="dialog" aria-label="Settings"><h2>Settings</h2>${sw('sfx', 'Sounds')}${sw('music', 'Music')}${navigator.vibrate ? sw('buzz', 'Vibration') : ''}${canFull() ? `<button class="sw" role="switch" aria-checked="${!!document.fullscreenElement}" id="fs">Full screen<i></i></button>` : ''}${WEB.set()}<button class="btn w full sm" id="mv">Move progress to another phone</button><button class="btn w full sm" id="ab">Where the questions come from</button><button class="btn r full sm" id="rs">Erase my progress</button><button class="btn full" data-x>Close</button><p class="ver">Version ${VER.n}, ${VER.d}</p></div>`); WEB.setOn();
   if ($('#fs', ovl)) $('#fs', ovl).onclick = async () => { tap(); const b = $('#fs', ovl); try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {} b.setAttribute('aria-checked', !!document.fullscreenElement); };
   $$('.sw[data-s]', ovl).forEach(b => b.onclick = () => { const k = b.dataset.s, n = !S0.set[k]; S0.set[k] = n; b.setAttribute('aria-checked', n); Snd.init(); if (k !== 'buzz') Snd.set(k, n); flush(); tap(); if (k === 'buzz' && n) buzz(40); });
-  $('#mv').onclick = () => { tap(); mover(); }; $('#ab').onclick = () => { tap(); about(); }; $('#rs').onclick = () => { tap(); openOvl(`<div class="dlg" role="dialog"><h2>Erase everything?</h2><p>Your answers, vehicles, lug nuts and streak will be gone for good.</p><button class="btn full" data-x>Keep my progress</button><button class="btn r full" id="ye">Erase it all</button></div>`); $('#ye').onclick = () => { const s = S0.set; S0 = fresh(); S0.set = s; flush(); Snd.play('flat'); go('home'); }; };
+  $('#mv').onclick = () => { tap(); mover(); }; $('#ab').onclick = () => { tap(); about(); }; $('#rs').onclick = () => { tap(); openOvl(`<div class="dlg" role="dialog"><h2>Erase everything?</h2><p>Your answers, vehicles, lug nuts and streak will be gone for good.</p><button class="btn full" data-x>Keep my progress</button><button class="btn r full" id="ye">Erase it all</button></div>`); $('#ye').onclick = () => { BOARD.bye(); const s = S0.set; S0 = fresh(); S0.set = s; flush(); Snd.play('flat'); go('home'); }; };
 };
 const mover = () => {
   openOvl(`<div class="dlg" role="dialog" aria-label="Move your progress"><h2>Move your progress</h2><p>Copy this code and paste it into the game on your other phone.</p><textarea id="c1" readonly aria-label="Your progress code">${toCode()}</textarea><button class="btn full sm" id="cp">Copy code</button><h3>Have a code?</h3><textarea id="c2" placeholder="Paste it here" aria-label="Paste a progress code"></textarea><p id="cm" role="status" style="margin:8px 0 0"></p><button class="btn g full sm" id="ld">Load progress</button><button class="btn w full sm" data-x>Close</button></div>`);
@@ -2227,7 +2260,7 @@ Views.mock = (v, k) => {
   return () => clearInterval(clock);
 };
 Views.mockres = (v, { k, rows, used, sp, n }) => {
-  const s = rows.filter(r => r.ok).length, p = s >= sp.pass, t = TRACKS[k], l = S0.mocks[k] = S0.mocks[k] || [], first = p && !l.some(x => x.p); rows.forEach(r => mark(r.a.q.id, r.ok)); l.push({ s, p: p ? 1 : 0, d: dayNo() }); if (l.length > 20) l.shift(); const box = p ? (first ? 'gold' : 'chrome') : s >= sp.pass * .6 ? 'tin' : ''; if (box) S0.box[box]++; const km = s; S0.km += km; S0.nuts += s; S0.rounds++; goalHit('mock'); goalHit('rounds'); goalHit('right', s); while (S0.stop < STOPS.length - 1 && S0.km >= STOPS[S0.stop + 1].km) { S0.stop++; const q = STOPS[S0.stop]; if (q.box) S0.box[q.box]++; if (q.nuts) S0.nuts += q.nuts; if (q.car) S0.own[q.car] = 1; } streakTick(); fresh_ = []; flush();
+  const s = rows.filter(r => r.ok).length, p = s >= sp.pass, t = TRACKS[k], l = S0.mocks[k] = S0.mocks[k] || [], first = p && !l.some(x => x.p); rows.forEach(r => mark(r.a.q.id, r.ok)); l.push({ s, p: p ? 1 : 0, d: dayNo() }); if (l.length > 20) l.shift(); const box = p ? (first ? 'gold' : 'chrome') : s >= sp.pass * .6 ? 'tin' : ''; if (box) S0.box[box]++; const km = s; drive(km); S0.nuts += s; S0.rounds++; goalHit('mock'); goalHit('rounds'); goalHit('right', s); while (S0.stop < STOPS.length - 1 && S0.km >= STOPS[S0.stop + 1].km) { S0.stop++; const q = STOPS[S0.stop]; if (q.box) S0.box[q.box]++; if (q.nuts) S0.nuts += q.nuts; if (q.car) S0.own[q.car] = 1; } streakTick(); fresh_ = []; flush();
   const by = {}; rows.forEach(r => { const key = r.a.q.sg ? (/^c[1-4]$/.test(k) ? 'Truck signs' : 'Road signs') : r.a.q.tn; (by[key] = by[key] || [0, 0])[1]++; if (r.ok) by[key][0]++; }); const bad = rows.filter(r => !r.ok), mins = Math.max(1, Math.round(used / 60));
   const near = sp.pass - s, msg = p ? (l.filter(x => x.p).length >= 3 ? 'That\'s at least three passes. You\'re ready to book it.' : 'Pass two or three more before you book the real one.') : near <= 3 ? `So close. ${near} more right and you\'ve got it.` : 'Go over what you missed, do a few quick drives, then try again.';
   v.innerHTML = `<div class="res"><header class="stage rstage"><h1 class="ol" data-focus tabindex="-1">${p ? 'You passed!' : 'Not this time'}</h1><div class="plate"><b>${s}/${n}</b></div><div class="rig">${rearSvg(S0.car, S0.top)}</div></header><main class="in" style="padding-top:14px"><div class="tally"><div><b>${s}/${n}</b>right</div><div><b>${sp.pass}</b>needed</div><div><b>${mins}</b>${mins === 1 ? 'minute' : 'minutes'}</div></div><div class="why ${p ? 'y' : 'n'}" style="margin-bottom:12px"><p>${msg}</p></div>${box ? `<div class="got">${toolbox(box)}<span>${cap(box)} toolbox earned${first ? ' for your first pass' : ''}, plus ${s * 2} lug nuts and ${km} km.</span></div>` : ''}${bad.length ? `<h2 class="sec">What you missed</h2>${bad.map(r => { const q = r.a.q, ok = r.a.opts.find(o => o.ok), ch = r.a.opts[r.i]; const nm = o => o ? (o.sg ? cap(SIGNS[o.sg].n) : o.t) : 'No answer'; return `<div class="miss">${q.sg ? signSvg(q.sg) : ''}<div><b>${r.a.text}</b><s>${r.a.find ? 'You picked: ' : 'You said: '}${nm(ch)}</s><p>${r.a.find ? 'It\'s this one' : nm(ok)}</p><span>${r.a.e}</span></div></div>`; }).join('')}` : ''}${Object.keys(by).length > 1 ? `<h2 class="sec">By topic</h2>${Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([a, b]) => `<div class="topic" style="min-height:0"><span>${a}</span><em>${b[0]}/${b[1]}</em><span class="mb"><i style="--w:${Math.round(b[0] / b[1] * 100)}%"></i></span></div>`).join('')}` : ''}</main><footer class="rfoot"><button class="btn w" id="dn">Done</button><button class="btn" id="ag">${box ? 'Open toolbox' : 'Try again'}</button></footer></div>`;
@@ -2437,7 +2470,7 @@ const listHtml = (t, l) => (l = l.map(x => x.replace(/\.$/, ''))).length ? `<h2 
 Views.drill = (v, { id, k = 'road' }) => {
   const my = token, alive = () => token === my, D = DRILLS.find(d => d.id === (id === 'couple' ? 'order' : id)), ui = drillShell(v, { title: id === 'couple' ? 'Couple and uncouple' : D.n }), host = ui.host; Snd.music(false);
   const quit = () => { tap(); openOvl(`<div class="dlg" role="dialog"><h2>Stop here?</h2><p>This drill won't count if you leave now.</p><button class="btn full" data-x>Keep going</button><button class="btn w full" id="qx">Leave</button></div>`); $('#qx').onclick = () => { tap(); go('track', k); }; }; $('#dq', v).onclick = quit; const esc = e => { if (e.key === 'Escape' && ovl.hidden) quit(); }; addEventListener('keydown', esc);
-  const end = (stars, big, unit, o = {}) => { if (!alive()) return; S0.best[id] = Math.max(S0.best[id] || 0, stars); goalHit('drill'); const km = 3 + stars * 4; S0.km += km; go('result', { o: { mode: 'drill', id, k }, R: { stars, big, unit, km, ok: 4 + stars * 4, miss: [], ...o } }); };
+  const end = (stars, big, unit, o = {}) => { if (!alive()) return; S0.best[id] = Math.max(S0.best[id] || 0, stars); goalHit('drill'); const km = 3 + stars * 4; drive(km); go('result', { o: { mode: 'drill', id, k }, R: { stars, big, unit, km, ok: 4 + stars * 4, miss: [], ...o } }); };
   const st = (c, n) => c === n ? 3 : c >= n * .75 ? 2 : c >= n * .45 ? 1 : 0;
   (async () => {
     if (id === 'shoulder') { const r = await shoulder(host, { n: 10 }, alive, ui); if (r && alive()) end(st(r.clean, r.n), r.clean, `clean of ${r.n}`, { html: listHtml('What Gander wrote down', r.errs) }); }
@@ -2453,6 +2486,102 @@ Views.drill = (v, { id, k = 'road' }) => {
   })();
   return () => removeEventListener('keydown', esc);
 };
+
+/* ==== board.js ==== */
+/* The leaderboard. The server (server/worker.js) gets a driver's picked name, vehicle and km, and nothing at all from anyone who hasn't joined. */
+const API = 'https://scores.shoulder-check.workers.dev/', BKEEP = 'shoulder-check-board', BGONE = 'shoulder-check-bye';
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
+const post = async (path, b) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { return await (await fetch(API + path, { method: 'POST', body: JSON.stringify(b), signal: c.signal })).json(); } finally { clearTimeout(t); } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const drivers = n => `${fmt(n)} ${n === 1 ? 'driver' : 'drivers'}`;
+const WHYNOT = { rude: 'Nice try. Pick another name.', taken: 'Someone already has that name.', mine: 'That one\'s spoken for. Pick another.', chars: 'Use letters, numbers and spaces.', short: 'Use at least two letters.', long: 'Keep it to 14 characters.', digits: 'That\'s a lot of numbers. Use four or fewer.', busy: 'Too fast. Wait a moment, then try again.' };
+const NONET = 'Can\'t reach the leaderboard right now. Check your internet and try again.';
+Object.assign(BOARD, {
+  on: true, tab: 'week', at: 0, going: null, d: store(BKEEP), ok: true,
+  me: () => S0.bd && { id: S0.bd.id, key: S0.bd.key },
+  mine: () => { const w = thisWeek(); return { ...BOARD.me(), km: S0.km, wk: w.n, wkm: w.km, ...(w.p ? { prev: { wk: w.p[0], km: w.p[1] } } : {}), car: S0.car, top: S0.top }; },
+  /* what came back from the server: the boards, and sometimes news about this driver */
+  take(r) {
+    const old = BOARD.d && BOARD.d.wk === r.wk ? BOARD.d.week : null; BOARD.d = r; BOARD.at = Date.now(); BOARD.ok = true; store(BKEEP, { ...r, key: undefined, at: BOARD.at }); if (r.wk !== weekNo()) { S0.wk.o = Math.max(-2, Math.min(2, r.wk - (weekNo() - (S0.wk.o || 0)))); thisWeek(); }
+    const b = S0.bd; if (!b || !r.id) return; if (b.name !== r.name && r.down) b.down = 1; b.name = r.name; if (!r.down) b.down = 0;
+    if (r.last && r.last.km >= 10) { const { rank, of } = r.last, box = of >= 3 ? rank === 1 ? 'gold' : rank <= 3 ? 'chrome' : rank <= Math.ceil(of / 2) ? 'tin' : '' : of === 2 && rank === 1 ? 'tin' : ''; if (box) { S0.box[box]++; b.won = { ...r.last, box }; } }
+    const now = r.week.rank || 0, was = b.wk === r.wk ? b.rank : 0; BOARD.moved = was && now ? was - now : 0;
+    /* ahead of you now, and not ahead of you last time */
+    const by = BOARD.moved === -1 && old ? r.week.top.filter(x => x.id !== r.id && x.km > r.week.km && !old.top.some(y => y.id === x.id && y.km > old.km)) : []; BOARD.by = by.length === 1 ? by[0].name : ''; b.rank = now; b.wk = r.wk; save();
+  },
+  /* sends what's been driven and brings back the boards. Null means it couldn't get through. */
+  sync() {
+    return BOARD.going = BOARD.going || (async () => {
+      try {
+        const bye = store(BGONE); if (bye) { await post('leave', bye); store(BGONE, null); }
+        let r = S0.bd ? await post('sync', BOARD.mine()) : await post('look', {}); if (r.err === 'gone') { S0.bd = null; save(); r = await post('look', {}); }
+        if (!r.ok) throw new Error(r.err); BOARD.take(r); return r;
+      } catch (e) { BOARD.ok = false; return null; } finally { BOARD.going = null; }
+    })();
+  },
+  /* one line about where you stand */
+  line(b = BOARD.d && BOARD.d.week) {
+    if (!b || !b.rank) return ''; const two = b.top[1]; if (b.rank === 1) return b.n > 1 && two && two.km < b.km ? `You're 1st this week, ${fmt(b.km - two.km)} km ahead of ${esc(two.name)}.` : 'You\'re 1st this week.';
+    return `You're ${ord(b.rank)} this week${b.up ? `, ${fmt(b.up.km - b.km)} km behind ${esc(b.up.name)}` : ''}.`;
+  },
+  /* front page: last week's prize, or who went past while you were away */
+  home(v) {
+    const b = S0.bd; if (!b) return; const hi = () => cur === 'home' && ovl.hidden;
+    const news = () => { if (!hi()) return; if (b.won) { const w = b.won; b.won = null; flush(); drawHud(); drawNav('home'); Snd.play('fanfare'); FX.rain(); openOvl(`<div class="dlg won" role="dialog" aria-label="Last week's result">${ICON.cup(w.rank)}<h2>You finished ${ord(w.rank)} last week</h2><p>${fmt(w.km)} km, out of ${drivers(w.of)}. Gander left you a ${w.box} toolbox.</p><button class="btn full" id="wo">Open it</button><button class="btn w full" data-x>Later</button></div>`); $('#wo', ovl).onclick = () => { tap(); unbox(w.box, () => go('home', null, { keep: 1 })); }; return; }
+      const m = BOARD.moved; BOARD.moved = 0; if (m < 0) { const s = $('.bub', view); if (s) { s.textContent = m === -1 ? `${BOARD.by || 'Somebody'} passed you. Rude.` : `${-m} drivers passed you. Rude.`; } BOARD.dot = true; drawNav('home'); } };
+    if (Date.now() - BOARD.at < 45e3) { setTimeout(news, 500); return; } setTimeout(() => BOARD.sync().then(r => r && news()), 700);
+  },
+  /* after a round: how it changed things */
+  async round(host, alive) {
+    if (!S0.bd) return; const was = S0.bd.wk === thisWeek().n ? S0.bd.rank : 0, r = await BOARD.sync(); if (!r || !alive() || !r.week.rank) return; const up = was && r.week.rank < was, l = BOARD.line();
+    BOARD.moved = 0; const x = el(`<button class="got lb">${ICON.cup(r.week.rank)}<span>${up ? `<b>You passed ${drivers(was - r.week.rank)}!</b> ` : ''}${l}</span></button>`); x.onclick = () => { tap(); go('board'); }; host.append(x); Snd.play(up ? 'fanfare' : 'item', 1); if (up) FX.burst(innerWidth / 2, innerHeight * .6, { n: 24, v: 420 });
+  },
+  bye() { const m = BOARD.me(); if (!m) return; S0.bd = null; BOARD.d = null; store(BKEEP, null); store(BGONE, m); BOARD.sync(); },
+});
+/* ---- picking a name: you type it onto a licence plate ---- */
+const namer = done => {
+  const b = S0.bd, first = !b;
+  openOvl(`<div class="dlg namer" role="dialog" aria-label="Your driver name"><h2>${first ? 'Pick a driver name' : b.down ? 'Pick a new name' : 'Change your name'}</h2><p>${b && b.down ? 'Other drivers reported your last name, so it came down. Your km are safe.' : 'Everyone who plays can see it, along with your vehicle and your km. Don\'t use your full name.'}</p><form><label class="plt"><small>Shoulder Check</small><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Your name" aria-label="Driver name" aria-describedby="ne" value="${b && !b.down ? esc(b.name) : ''}"></label><p id="ne" role="status"></p><button class="btn full" id="ng">${first ? 'Join the leaderboard' : 'Save'}</button></form><button class="btn w full" data-x>${first ? 'Not now' : 'Never mind'}</button></div>`);
+  const i = $('#nm', ovl), e = $('#ne', ovl), g = $('#ng', ovl), t = g.textContent, say = x => { e.textContent = x; Snd.play('bump'); buzz([30, 40, 30]); const p = $('.plt', ovl); p.classList.remove('no'); void p.offsetWidth; p.classList.add('no'); };
+  i.oninput = () => { e.textContent = ''; }; setTimeout(() => { if (i.isConnected) i.focus(); }, 80);
+  $('form', ovl).onsubmit = async ev => {
+    ev.preventDefault(); const n = i.value.trim(); if (!n) { say('Type a name first.'); return; } if (b && n === b.name) { closeOvl(); return; } Snd.init(); g.disabled = true; g.textContent = 'Checking'; let r; try { r = first ? await post('join', { ...BOARD.mine(), name: n }) : await post('name', { ...BOARD.me(), name: n }); } catch (x) { r = null; }
+    if (!i.isConnected) { if (r && r.ok && first) { S0.bd = { id: r.id, key: r.key, name: r.name }; BOARD.take(r); flush(); } return; } g.disabled = false; g.textContent = t; if (!r || !r.ok) { say(r && WHYNOT[r.err] || NONET); return; }
+    if (first) S0.bd = { id: r.id, key: r.key, name: r.name }; BOARD.take(r); flush(); i.blur(); closeOvl(true); Snd.play('fanfare'); FX.rain(); done && done();
+  };
+};
+/* ---- the screen ---- */
+const lbRow = (x, rank, mine) => `<button class="lr ${mine ? 'mine' : ''}" data-id="${esc(x.id)}"><span class="rk">${fmt(rank)}</span>${vehSvg(VEHICLES[x.car] ? x.car : 'rust')}<b>${esc(x.name)}</b><em>${fmt(x.km)} km</em></button>`;
+const podium = (l, mine) => `<div class="pod">${[1, 0, 2].map(i => { const x = l[i]; return `<div class="ps p${i + 1}">${x ? `<button data-id="${esc(x.id)}" class="${x.id === mine ? 'mine' : ''}" aria-label="${ord(i + 1)}, ${esc(x.name)}, ${fmt(x.km)} km">${vehSvg(VEHICLES[x.car] ? x.car : 'rust', TOPPERS[x.top] ? x.top : '')}<span class="pb"><i>${i + 1}</i><b>${esc(x.name)}</b><em>${fmt(x.km)} km</em></span></button>` : `<div class="pb none"><i>${i + 1}</i><b>Open spot</b></div>`}</div>`; }).join('')}</div>`;
+Views.board = v => {
+  const my = token, alive = () => token === my; BOARD.dot = false; let asked = false;
+  v.innerHTML = '<main class="bd"><header class="bhead"><h1 data-focus tabindex="-1">Leaderboard</h1><p id="bs"></p></header><div class="seg" role="tablist"><button role="tab" data-t="week">This week</button><button role="tab" data-t="ever">All time</button></div><div id="bb"></div></main>';
+  const find = id => { for (const k of [BOARD.tab]) for (const l of [BOARD.d[k].top, BOARD.d[k].near || []]) { const x = l.find(y => y.id === id); if (x) return x; } return null; };
+  const card = id => { const x = find(id), me = S0.bd && id === S0.bd.id; if (!x) return; tap(); if (me) { namer(draw); return; }
+    openOvl(`<div class="dlg who" role="dialog" aria-label="${esc(x.name)}">${vehSvg(VEHICLES[x.car] ? x.car : 'rust', TOPPERS[x.top] ? x.top : '')}<h2>${esc(x.name)}</h2><p>${fmt(x.km)} km ${BOARD.tab === 'week' ? 'this week' : 'in all'}. Drives the ${VEHICLES[x.car] ? VEHICLES[x.car].n : 'Rust Bucket'}.</p><button class="btn full" data-x>Close</button>${S0.bd ? '<button class="lk" id="rp">Report this name</button>' : ''}</div>`);
+    if ($('#rp', ovl)) $('#rp', ovl).onclick = async () => { tap(); const b = $('#rp', ovl); b.disabled = true; try { const r = await post('report', { ...BOARD.me(), who: id }); b.outerHTML = r.ok ? '<p class="thx">Thanks. If the name is bad, it comes down.</p>' : `<p class="thx">${NONET}</p>`; } catch (e) { b.outerHTML = `<p class="thx">${NONET}</p>`; } }; };
+  const draw = () => {
+    if (!alive()) return; const d = BOARD.d, b = d && d[BOARD.tab], me = S0.bd, box = $('#bb', v); $$('.seg button', v).forEach(x => x.setAttribute('aria-selected', x.dataset.t === BOARD.tab)); drawNav('board');
+    $('#bs', v).textContent = !d ? '' : BOARD.tab === 'week' ? d.left === 1 ? 'Last day. It starts over at midnight.' : `${d.left} days left. It starts over on Monday.` : 'Every km since they left Winnipeg.';
+    const off = asked && !BOARD.ok ? `<p class="bnote">${d ? `Can't get the newest scores right now. These are from ${new Date(BOARD.at || d.at).toLocaleString('en-CA', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(/\.$/, '')}.` : NONET}${me ? ' Your km still count, and go up when you\'re back online.' : ''}<button class="lk" id="ba">Try again</button></p>` : '';
+    const join = me && !me.down ? '' : `<section class="panel joinp"><h2>${me ? 'Pick a new name' : 'Get on the board'}</h2><p>${me ? 'Other drivers reported your last name, so it came down. Your km are safe.' : 'Every right answer is a km. Pick a driver name to put yours up.'}</p><button class="btn full" id="bj">Pick a name</button></section>`;
+    if (!d) { box.innerHTML = (off || '<p class="bnote">Getting the scores</p>') + join; } else {
+      const rank = i => { let r = i; while (r > 0 && b.top[r - 1].km === b.top[i].km) r--; return r + 1; }, mid = me && me.id, near = b.near ? `<p class="gap" aria-hidden="true"></p>${b.near.map(x => lbRow(x, 0, x.id === mid)).join('')}` : '';
+      box.innerHTML = off + podium(b.top, mid) + (me && me.down ? join : '') + (me ? '' : join) + (b.rank && BOARD.tab === 'week' ? `<p class="stand">${BOARD.line(b)}</p>` : me && !b.rank && BOARD.tab === 'week' ? '<p class="stand">You haven\'t driven yet this week. One right answer puts you on the board.</p>' : '') + `<div class="rows">${b.top.slice(3).map((x, i) => lbRow(x, rank(i + 3), x.id === mid)).join('')}${near}</div>${me ? `<p class="note">You drive as <b>${esc(me.name)}</b>.<br><button id="bn">Change my name</button> <button id="bl">Leave the leaderboard</button></p>` : ''}`;
+      /* neighbours further down: count out from your own rank */
+      if (b.near) { const rs = $$('.rows .gap~.lr', v), at = b.near.findIndex(x => x.id === mid); rs.forEach((r, i) => { let k = b.rank + (i - at); if (b.near[i].km === b.km) k = b.rank; $('.rk', r).textContent = fmt(k); }); }
+    }
+    $$('[data-id]', box).forEach(x => x.onclick = () => card(x.dataset.id)); const on = (id, f) => { const x = $(id, v); if (x) x.onclick = () => { tap(); f(); }; };
+    on('#bj', () => namer(draw)); on('#bn', () => namer(draw)); on('#ba', () => { asked = false; draw(); load(); });
+    on('#bl', () => { openOvl('<div class="dlg" role="dialog" aria-label="Leave the leaderboard?"><h2>Leave the leaderboard?</h2><p>Your name and km come off the board. Everything else in the game stays.</p><button class="btn full" data-x>Stay</button><button class="btn r full" id="ly">Leave</button></div>'); $('#ly', ovl).onclick = async () => { tap(); const b2 = $('#ly', ovl); b2.disabled = true; let ok = false; try { ok = (await post('leave', BOARD.me())).ok; } catch (e) {} if (!ok) { b2.textContent = 'Can\'t do that offline'; return; } S0.bd = null; flush(); closeOvl(true); await BOARD.sync(); draw(); }; });
+  };
+  const load = async () => { await BOARD.sync(); asked = true; draw(); };
+  $$('.seg button', v).forEach(x => x.onclick = () => { tap(); BOARD.tab = x.dataset.t; draw(); }); draw(); load(); const t = setInterval(() => { if (!document.hidden && ovl.hidden) load(); }, 45e3); return () => clearInterval(t);
+};
+/* keep up without being asked: when the game opens, comes back, or finds internet again */
+const catchUp = () => { if (S0.bd && !document.hidden && Date.now() - BOARD.at > 6e4 && !['play', 'mock', 'drill'].includes(cur)) BOARD.sync().then(r => { if (r && cur === 'home') BOARD.home(view); }); };
+document.addEventListener('visibilitychange', catchUp); addEventListener('online', catchUp);
 
 /* ==== app.js ==== */
 /* Only in the Android file: looks on the website for a newer version of the game and keeps it on the phone. The small loader at the end of the page starts the newest one it has, so the file itself never needs to be downloaded again. */
@@ -2497,7 +2626,7 @@ if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude
 
 }
 </script><script>(() => {
-  const K = 'shoulder-check-app', own = 5, $ = i => document.getElementById(i); let js = $('game').textContent;
+  const K = 'shoulder-check-app', own = 6, $ = i => document.getElementById(i); let js = $('game').textContent;
   try {
     const raw = localStorage.getItem(K) || '', i = raw.indexOf('\n'), v = parseInt(raw, 10) || 0;
     if (raw && v <= own) localStorage.removeItem(K);
