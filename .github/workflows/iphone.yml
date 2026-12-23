@@ -1,20 +1,47 @@
 name: iPhone check
-# Opens the game on a simulated iPhone. Runs only when the iphone-test branch changes.
+# Opens the game on a simulated iPhone the way a person would. Runs only when the iphone-test branch changes.
 on:
   push:
     branches: [iphone-test]
+concurrency: {group: iphone, cancel-in-progress: true}
 jobs:
-  scout:
+  look:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-26, macos-27]
+        os: [macos-26, macos-15]
+        site: [now]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
-      - name: What this Mac has
+      - uses: actions/checkout@v4
+      - name: Pick the newest iPhone here
         run: |
-          sw_vers; ls /Applications | grep -i xcode; xcodebuild -version
-          xcrun simctl list runtimes
-          xcrun simctl list devices available | grep -i "iphone\|--" | head -60
-          which xcodegen || true
+          sw_vers; ls /Applications | grep -i xcode || true; xcodebuild -version; xcrun simctl list runtimes
+          python3 - <<'P' >> "$GITHUB_ENV"
+          import json,subprocess
+          d=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
+          c=[]
+          for rt,l in d.items():
+              if 'iOS' not in rt: continue
+              v=tuple(int(x) for x in rt.split('iOS-')[1].split('-'))
+              for x in l:
+                  if x['name'].startswith('iPhone'): c.append((v,'Pro' in x['name'] and 'Max' not in x['name'],x['name'],x['udid']))
+          c.sort(); print('UDID='+c[-1][3]); print('PHONE='+c[-1][2]+' iOS '+'.'.join(map(str,c[-1][0])))
+          P
+      - run: echo "$PHONE"; which xcodegen || brew install xcodegen
+      - name: Start the phone and the website
+        run: |
+          mkdir -p /tmp/shots; echo "$PHONE" > /tmp/shots/phone.txt
+          nohup python3 iphone/serve.py "$PWD/iphone/site-${{ matrix.site }}" > /tmp/shots/server.log 2>&1 &
+          xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b | tail -2
+      - name: Use the game like a person
+        run: |
+          cd iphone && xcodegen generate && set -o pipefail
+          xcodebuild test -project Look.xcodeproj -scheme Look -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "TAP|NOT FOUND|SHOT|CONTROL|NO ICON|error:|Test Case|Testing|passed|failed" | head -200
+      - name: What the website saw
+        if: always()
+        run: cat /tmp/shots/server.log | sort | uniq -c | sort -rn | head -30; ls -la /tmp/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "shots-${{ matrix.os }}-${{ matrix.site }}", path: /tmp/shots}
