@@ -55,9 +55,11 @@
 /* dialogs */
 #ovl{background:#141d30d6}#ovl:has(.unbox){background:radial-gradient(circle at 50% 46%,#62adf5,#3573c8 58%,#2a5fae 74%)}.unbox p{width:fit-content;margin:0 auto;padding:11px 20px 10px;border:var(--bw) solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #1f283859;bottom:4px}.unbox,.zoom{outline:0}.unbox .rays,.unbox::before{top:36%}.unbox.show .bx{transform:translateY(clamp(84px,15.500dvh,138px)) scale(.6)}.prize .top{width:250px;height:138px}.prize{width:270px;margin-left:-135px}.dlg{border-radius:23px;padding:20px 18px 23px;box-shadow:inset 0 -7px 0 #c8d6e4,0 8px 0 #0a0f1c59}.dlg textarea{background:#f1f6fa;box-shadow:none}.zoom{filter:none}
 .sw{min-height:58px;border-top:2.500px solid #e3eaf2}
-.sw i{width:74px;height:38px;border:var(--bw) solid var(--ink);border-radius:19px;background:#c3ced9;box-shadow:none}.sw i::before{content:"Off";position:absolute;right:9px;top:0;font:400 14.500px/31px Display,sans-serif;letter-spacing:.3px}
-.sw i::after{left:4px;top:4px;width:23px;height:23px;border:3px solid var(--ink);border-radius:50%;box-shadow:none}
-.sw[aria-checked=true] i{background:#62da85;box-shadow:none}.sw[aria-checked=true] i::before{content:"On";right:auto;left:11px}.sw[aria-checked=true] i::after{transform:translateX(36px)}
+/* the circle is as tall as its slot, so their ink lines meet and there is no gap */
+.sw i{width:80px;height:40px;border-radius:20px;background:#c3ced9;box-shadow:inset 0 0 0 var(--bw) var(--ink)}
+.sw i::before{content:"Off";position:absolute;right:3px;top:0;width:37px;font:400 15px/40px Display,sans-serif;letter-spacing:.3px;text-align:center}
+.sw i::after{box-sizing:border-box;left:0;top:0;width:40px;height:40px;border:var(--bw) solid var(--ink);border-radius:50%;background:#fff;background-clip:padding-box;box-shadow:inset 0 -4px 0 #cbd8e5}
+.sw[aria-checked=true] i{background:#62da85;box-shadow:inset 0 0 0 var(--bw) var(--ink)}.sw[aria-checked=true] i::before{content:"On";right:auto;left:3px}.sw[aria-checked=true] i::after{transform:translateX(40px)}
 .prize small{border:3px solid var(--ink);box-shadow:none;padding:7px 12px 5px}.prize .nic .ic{filter:none}
 /* garage and road trip */
 .gc{padding:8px 5px 13px;border-radius:17px;background:#fff;box-shadow:inset 0 -6px 0 var(--rc,#c8d6e4),0 4px 0 #1f283829}.gc.on{background:#ffe27a;outline:3.500px solid var(--ink);outline-offset:-1px;box-shadow:inset 0 -6px 0 var(--rc,#c8d6e4),0 4px 0 #1f283829}

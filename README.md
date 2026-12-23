@@ -6,6 +6,8 @@ A free study game for Manitoba driving tests. Gander, a goose with a clipboard, 
 
 It works on iPhone, Android and computers. Open the link on a phone and it shows how to put the game on your Home screen. After the first open it works without internet, and it updates itself.
 
+**Android app file:** [Shoulder-Check.apk](https://checkshoulder7-svg.github.io/shoulder-check/Shoulder-Check.apk), if you would rather install it that way. It has to be downloaded again for each new version. The link above updates itself.
+
 - Practice questions and timed practice tests for Class 5, motorcycle, Class 1 to 4 and air brakes
 - 107 road signs
 - Road test drills: shoulder checks, parallel parking, who goes first, walk-around

@@ -20,12 +20,13 @@ No `apple-mobile-web-app-status-bar-style` on purpose. `#sbar` (first thing in t
 - Big outlined words use a real text stroke (`-webkit-text-stroke` + `paint-order`) inside `@supports(color:light-dark(...))`; older browsers get the text-shadow version.
 - Anything standing on the ground is planted: the front page sign's posts are drawn in `scene.js` before the grass, question signs get a `tuft()`.
 - Road trip map: one road (`roadX`/`swing` in views.js), two towns to a side, rails from Gillam to Churchill. Never go back to one road piece per town; the joins showed.
-- Checks, run from `tests/` after a build (`./run.sh NAME.py`, needs Playwright with Chrome): `layout`, `every_screen`, `whole_map`, `screen_shapes`, `random_taps`, `saving`, `old_saves`, `toolboxes`, `train`. For the website version run `./up.sh` first: `install_cards`, `updates`, `never_too_wide`, `nothing_moves`, `safari_engine` (needs WebKitWebDriver).
+- Checks, run from `tests/` after a build (`./run.sh NAME.py`, needs Playwright with Chrome): `layout`, `every_screen`, `whole_map`, `screen_shapes`, `random_taps`, `saving`, `old_saves`, `toolboxes`, `train`, `switches`. For the website version run `./up.sh` first: `install_cards`, `updates`, `never_too_wide`, `nothing_moves`, `safari_engine` (needs WebKitWebDriver).
 
 ## Putting an update online
 1. Change the game in `src/`, then raise `n` in `src/version.json` with a new date and a short `news` line.
 2. Build with `SITE_URL` set (above) and run the checks that fit.
-3. Push the source to `main` and everything in `site/` to the `gh-pages` branch. GitHub Pages serves that branch. It can take a few minutes to show.
+3. Run `./apk/build_apk.sh`. It puts the Android file in `site/Shoulder-Check.apk`. The owner wants it kept online for now. It has to be signed with the same `key.jks` as before, or it won't install over the version people have.
+4. Push the source to `main` and everything in `site/` to the `gh-pages` branch. GitHub Pages serves that branch. It can take a few minutes to show.
 
 ## Pace
 1 km per right answer, 2 from the 8th in a row, blitz 1 km per 2 right. 2,256 km to Churchill, about 240 rounds. `tests/pace.js` simulates it. Tin toolbox every 8 stars.

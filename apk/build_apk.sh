@@ -189,3 +189,5 @@ M
 java -jar $T/apktool_2.10.0.jar b --use-aapt2 -f -o $W/out/raw.apk $A 2>&1 | grep -v "Picked up"
 java -jar $T/uber-apk-signer-1.3.0.jar -a $W/out/raw.apk -o $W/out --ks $W/key.jks --ksPass "$P" --ksKeyPass "$P" --ksAlias app 2>&1 | grep -v "Picked up"
 ls -la $W/out
+# goes online beside the game, so there is always one link to the newest file
+[ -d $G/site ] && cp $W/out/raw-aligned-signed.apk $G/site/Shoulder-Check.apk
