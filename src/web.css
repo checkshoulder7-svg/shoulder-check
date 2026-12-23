@@ -7,3 +7,5 @@
 .gl{display:inline-grid;place-items:center;width:30px;height:30px;border:2.500px solid var(--ink);border-radius:9px;background:#e8f3fb;vertical-align:-9px;margin:0 1px}.gl svg{width:20px;height:20px}
 .ipn{font-size:16px;margin:10px 0 0!important}
 .send{margin-top:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sb));z-index:90;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 28px);padding:12px 17px 11px;border:var(--bw) solid var(--ink);border-radius:17px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #1f283859;font:800 16px/1.25 Overpass,sans-serif;pointer-events:none;animation:toast .3s var(--spring) both}.toast .ic{width:28px;height:28px;flex:none;padding:3px;border:3px solid var(--ink);border-radius:50%;background:#1fae5c}
+@keyframes toast{from{transform:translate(-50%,24px);opacity:0}}
