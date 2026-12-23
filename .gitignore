@@ -1,0 +1,10 @@
+out/
+site/
+shots/
+__pycache__/
+# the Android signing key and its password stay private
+apk/key.jks
+apk/key.pass
+apk/app/
+apk/out/
+apk/dl/

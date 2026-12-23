@@ -1,0 +1,22 @@
+/* The look of all the drawn art: fat ink lines around clean shapes that are lit from above.
+   Road signs skip it, since those must match the real ones. */
+const INK = '#1f2838';
+const rgb = h => { const s = h.length === 4 ? [...h.slice(1)].map(c => c + c).join('') : h.slice(1, 7); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16)); };
+const hx = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hx(x.map((v, i) => v + (y[i] - v) * k)); };
+const lum = h => { const [r, g, b] = rgb(h); return (r * .3 + g * .59 + b * .11) / 255; };
+/* shadows lean toward a richer neighbour colour (gold to amber, red to maroon, blue to navy) so nothing goes muddy */
+const shadeOf = h => { const [r, g, b] = rgb(h), m = Math.max(r, g, b), n = Math.min(r, g, b); if (m - n < 30) return '#16233f'; if (r >= g && r >= b) return g > b + 14 || g / r > .5 ? mix('#5a1016', '#8f4200', Math.max(0, Math.min(1, (g / r - .25) / .5))) : '#4a0c22'; if (g >= r && g >= b) return b > r ? '#0a3a4a' : '#12452a'; return r > g + 30 ? '#2a0f55' : '#0f1f52'; };
+const deep = (h, k = .45) => mix(h, shadeOf(h), k);
+const lite = (h, k = .3) => mix(h, lum(h) > .75 ? '#ffffff' : '#fff6dc', k);
+const GRADS = new Map(); /* one shared set of gradients for the whole page */
+const gfill = h => { const k = h.toLowerCase(); if (!GRADS.has(k)) { const l = lum(k), a = l > .93 ? '#ffffff' : lite(k, l < .25 ? .14 : .28), b = l > .93 ? mix(k, '#a9c3dc', .36) : deep(k, l < .25 ? .16 : .2); addGrad(k, `<linearGradient id="gf${k.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".48" stop-color="${k}"/><stop offset="1" stop-color="${b}"/></linearGradient>`); } return `url(#gf${k.slice(1)})`; };
+/* the ink lines stay as fat as they're drawn. Inked shapes get light from above; shapes with no line are details and shadows, so they stay flat and crisp. */
+const soft = svg => svg.replace(/<(path|rect|circle|ellipse)\b([^>]*?)\/>/g, (m, t, a) => { const f = (a.match(/\bfill="(#[0-9a-f]{3}(?:[0-9a-f]{3})?)"/i) || [])[1]; return !f || !/\bstroke=/.test(a) || /fill-opacity|\bopacity=/.test(a) ? m : `<${t}${a.replace(/\bfill="[^"]*"/, `fill="${gfill(f)}"`)}/>`; });
+const softMemo = new Map(), softly = s => { let v = softMemo.get(s); if (!v) softMemo.set(s, v = soft(s)); return v; };
+/* gradients with a job of their own */
+const down = (h, a = .85) => { const k = 'dn' + h.slice(1).toLowerCase(); if (!GRADS.has(k)) addGrad(k, `<linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h}" stop-opacity="0"/><stop offset=".3" stop-color="${h}" stop-opacity="${a * .8}"/><stop offset="1" stop-color="${deep(h, .25)}" stop-opacity="${a}"/></linearGradient>`); return `url(#${k})`; };
+const FIXED = `<linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4efff"/><stop offset="1" stop-color="#6cc3ee"/></linearGradient><linearGradient id="gTire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d5970"/><stop offset="1" stop-color="#2b3444"/></linearGradient><linearGradient id="gGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="gGround"><stop offset="0" stop-color="#0d1730" stop-opacity=".42"/><stop offset=".65" stop-color="#0d1730" stop-opacity=".2"/><stop offset="1" stop-color="#0d1730" stop-opacity="0"/></radialGradient><linearGradient id="gBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffbe0"/><stop offset=".22" stop-color="#ffef9e" stop-opacity=".82"/><stop offset="1" stop-color="#ffe45c" stop-opacity="0"/></linearGradient><radialGradient id="gGlow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffe88a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe88a" stop-opacity="0"/></radialGradient>`;
+let defsEl = null;
+const addGrad = (k, h) => { GRADS.set(k, h); if (defsEl) defsEl.insertAdjacentHTML('beforeend', h); };
+const softDefs = () => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML = `<svg width="0" height="0" id="gdefs">${FIXED}${[...GRADS.values()].join('')}</svg>`; document.body.prepend(d); defsEl = d.firstChild; };

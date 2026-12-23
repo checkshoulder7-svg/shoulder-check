@@ -1,0 +1,9 @@
+/* An empty strip iPhones read to colour the area behind the clock. It paints nothing itself. */
+#sbar{position:fixed;left:0;right:0;top:0;height:11px;z-index:2147483000;pointer-events:none;background-color:#259fe8;-webkit-background-clip:text;background-clip:text}
+.inst .itop{display:flex;align-items:center;gap:14px;margin-bottom:12px}.inst .itop img{flex:none;border-radius:18px;box-shadow:0 0 0 3.500px var(--ink),0 5px 0 3px #222b3a40}.inst .itop h2{margin:0;font-size:27px}
+.how{list-style:none;padding:0;margin:0 0 6px;counter-reset:h}.dlg .how li{counter-increment:h;display:flex;gap:12px;align-items:flex-start;padding:11px 0;margin:0;border-top:3px solid #e6edf3;font:700 17px/1.5 Overpass,sans-serif}
+.how li::before{content:counter(h);flex:none;width:34px;height:34px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--canola);font:18px/1 Display,Overpass,sans-serif}
+.how li span{padding-top:4px}.how small{display:block;font:700 15px/1.5 Overpass,sans-serif;color:#465065}.how b{font-weight:800}
+.gl{display:inline-grid;place-items:center;width:30px;height:30px;border:2.500px solid var(--ink);border-radius:9px;background:#e8f3fb;vertical-align:-9px;margin:0 1px}.gl svg{width:20px;height:20px}
+.ipn{font-size:16px;margin:10px 0 0!important}
+.send{margin-top:22px}
