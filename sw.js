@@ -1,6 +1,6 @@
 /* Keeps a full copy of Shoulder Check on the phone, so it opens without internet. When a new version is posted, this file
    changes, the browser notices, and the new copy is fetched in the background. Progress is stored separately and never touched. */
-const V = '50b8295bda70', C = 'shoulder-check-' + V, HOME = new URL('./', self.location).href, REST = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-180.png"];
+const V = 'd5895c4b5f4c', C = 'shoulder-check-' + V, HOME = new URL('./', self.location).href, REST = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-180.png"];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(C), r = await fetch(HOME + '?v=' + V, { cache: 'no-store' }), t = await r.text();
   if (!r.ok || !t.includes('data-build="' + V + '"')) throw new Error('The new page is not up yet'); /* the browser tries again later */

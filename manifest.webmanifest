@@ -10,8 +10,8 @@
   "fullscreen",
   "standalone"
  ],
- "background_color": "#259fe8",
- "theme_color": "#259fe8",
+ "background_color": "#141a30",
+ "theme_color": "#0f1427",
  "categories": [
   "education",
   "games"
@@ -60,7 +60,7 @@
    "sizes": "780x1688",
    "type": "image/jpeg",
    "form_factor": "narrow",
-   "label": "Road test drills"
+   "label": "Drive to Churchill"
   }
  ]
 }
