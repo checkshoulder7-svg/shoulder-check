@@ -1,0 +1,31 @@
+/* The leaderboard's rules, against the real server code. node scores.mjs (starts its own copy) */
+import { spawn } from 'node:child_process';
+const P = 8798, s = spawn(process.execPath, ['--no-warnings', new URL('scores_server.mjs', import.meta.url).pathname], { env: { ...process.env, PORT: P }, stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise(r => s.stdout.once('data', r));
+const call = async (path, b, ip) => { const r = await fetch(`http://localhost:${P}/${path}`, { method: 'POST', headers: ip ? { 'x-ip': ip } : {}, body: JSON.stringify(b) }); return { code: r.status, ...await r.json() }; }, T = b => call('_test', b);
+const two = i => String.fromCharCode(65 + i % 26) + String.fromCharCode(97 + (i % 26 + 5 + (i / 26 | 0) * 3) % 26);
+let bad = 0; const is = (what, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', what, ok ? '' : `got ${JSON.stringify(got)} wanted ${JSON.stringify(want)}`); };
+const MON = Date.UTC(2026, 11, 21, 18), H = 36e5, D = 24 * H; await T({ now: MON }); const W = (await call('look', {})).wk;
+is('nobody yet', (await call('look', {})).week, { top: [], n: 0 }); is('Monday has 7 days left', (await call('look', {})).left, 7);
+const A = await call('join', { name: 'Gravel Goose', km: 433, wk: W, wkm: 40, car: 'rust', top: '' }), a = { id: A.id, key: A.key }; is('joins with old km', [A.ever.km, A.week.km, A.week.rank, A.name], [433, 40, 1, 'Gravel Goose']);
+is('same name, dressed up', (await call('join', { name: 'gravel  g00se' })).err, 'taken'); is('rude', (await call('join', { name: 'Sh1t Head' })).err, 'rude'); await T({ ai: { 'Sly Joke': .9 } }); is('second opinion', (await call('join', { name: 'Sly Joke' })).err, 'rude');
+is('phone number', (await call('join', { name: 'Al 2045551234' })).err, 'digits'); is('too long', (await call('join', { name: 'Abcdefghijklmno' })).err, 'long'); is('emoji', (await call('join', { name: 'Bob 🍆' })).err, 'chars'); is('Gander is taken by Gander', (await call('join', { name: 'Gander' })).err, 'mine'); is('nothing', (await call('join', { name: '  7 ' })).err, 'short'); is('French is fine', (await call('join', { name: 'Zoë-Élodie' })).err, undefined);
+const B = await call('join', { name: 'Muddy Moose', km: 60, wk: W, wkm: 60, car: 'bus' }), b = { id: B.id, key: B.key }; is('Moose leads the week, Goose leads all time', [B.week.rank, B.ever.rank, B.week.top[0].name, B.ever.top[0].name], [1, 2, 'Muddy Moose', 'Gravel Goose']);
+let r = await call('sync', { ...a, km: 433, wk: W, wkm: 40, car: 'rust' }); is('who is ahead', [r.week.rank, r.week.up], [2, { name: 'Muddy Moose', km: 60 }]);
+await T({ now: MON + 10 * 60e3 }); r = await call('sync', { ...a, km: 460, wk: W, wkm: 67, car: 'semi' }); is('ten minutes of driving', [r.ever.km, r.week.km, r.week.rank, r.week.top[0].car], [460, 67, 1, 'semi']);
+r = await call('sync', { ...a, km: 99999, wk: W, wkm: 99999 }); is('a made-up total only counts a little', [r.ever.km <= 501, r.week.km <= 108], [true, true]);
+await T({ now: MON + 2 * D }); r = await call('sync', { ...a, km: 700, wk: W, wkm: 307 }); is('two days offline, all of it counts', [r.ever.km, r.week.km], [700, 307]); r = await call('sync', { ...a, km: 100, wk: W, wkm: 1 }); is('never goes down', [r.ever.km, r.week.km], [700, 307]);
+is('wrong key', (await call('sync', { id: a.id, key: 'x', km: 1 })).err, 'gone');
+/* next week */
+await T({ now: MON + 7 * D + H }); r = await call('sync', { ...b, km: 80, wk: W + 1, wkm: 5, prev: { wk: W, km: 75 } }); is('new week starts from zero', [r.wk, r.week.km, r.week.rank, r.week.n], [W + 1, 5, 1, 1]); is('last week: second of two, with the late km', r.last, { km: 75, rank: 2, of: 2 });
+r = await call('sync', { ...a, km: 705, wk: W + 1, wkm: 5 }); is('last week: first', r.last, { km: 307, rank: 1, of: 2 }); r = await call('sync', { ...a, km: 706, wk: W + 1, wkm: 6 }); is('told only once', r.last, undefined);
+is('Sunday night is still the old week, Monday morning the new one', [(await T({ now: Date.UTC(2027, 0, 4, 4, 59) }), (await call('look', {})).wk), (await T({ now: Date.UTC(2027, 0, 4, 5, 1) }), (await call('look', {})).wk)], [W + 1, W + 2]);
+/* renaming, reporting, leaving */
+r = await call('name', { ...a, name: 'Gravel Gus' }); is('renamed', r.name, 'Gravel Gus'); is('rename to a taken one', (await T({ now: Date.UTC(2027, 0, 4, 7) }), (await call('name', { ...a, name: 'Muddy Moose' })).err), 'taken');
+const C = []; for (const n of ['Cee', 'Dee', 'Eff']) { const x = await call('join', { name: n, km: 50, wk: W + 2, wkm: 10 }); C.push({ id: x.id, key: x.key }); }
+await call('report', { ...C[0], who: b.id }); await call('report', { ...C[0], who: b.id }); await call('report', { ...C[1], who: b.id }); is('two reports, still up', (await call('look', {})).ever.top.some(x => x.name === 'Muddy Moose'), true);
+await call('report', { ...C[2], who: b.id }); is('three reports, gone', (await call('look', {})).ever.top.some(x => x.name === 'Muddy Moose'), false); r = await call('sync', { ...b, km: 80, wk: W + 2, wkm: 0 }); is('told to pick another', [r.down, /^Driver \d{4}$/.test(r.name)], [1, true]); is('cannot take it back', (await call('name', { ...b, name: 'Muddy Moose' })).err, 'rude'); r = await call('name', { ...b, name: 'Mossy Moose' }); is('new name', [r.name, r.down], ['Mossy Moose', 0]);
+await call('leave', a); is('left', [(await call('sync', a)).err, (await call('look', {})).ever.top.some(x => x.name === 'Gravel Gus')], ['gone', false]);
+/* a crowd */
+for (let i = 0; i < 70; i++) await call('join', { name: 'Crowd ' + two(i), km: 100 + i * 3, wk: W + 2, wkm: 11 + i }, '9.9.9.' + i); const Z = await call('join', { name: 'Late Larry', km: 90, wk: W + 2, wkm: 13 }, '8.8.8.8'); is('past the first 50 you see your neighbours', [Z.week.top.length, Z.week.rank, Z.week.near.map(x => x.km), Z.week.n], [50, 68, [15, 14, 13, 13, 12], 74]);
+let n = 0; for (let i = 0; i < 45; i++) if ((await call('join', { name: 'Flood ' + two(i) }, '7.7.7.7')).err === 'busy') n++; is('one address can add 40 a day', n, 5); is('nonsense', [(await call('join', 5)).err, (await call('sync', { id: "' OR 1=1 --", key: 'a' })).err], ['bad', 'gone']);
+console.log(bad ? bad + ' WRONG' : 'all good'); s.kill();
