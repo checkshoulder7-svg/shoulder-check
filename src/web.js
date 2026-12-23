@@ -8,13 +8,9 @@ const GL = {
   share: '<path d="M12 15V3.500M7.800 7.500L12 3.300 16.200 7.500M8 10.500H5.500V20.500H18.500V10.500H16"/>', lines: '<path d="M4 7.500H20M4 12H20M4 16.500H13"/>', dots: '<path d="M5.500 12H5.600M12 12H12.100M18.500 12H18.600" stroke-width="4"/>',
   more: '<circle cx="12" cy="12" r="9"/><path d="M8 10.500L12 14.500 16 10.500"/>', plus: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 8.500V15.500M8.500 12H15.500"/>', vdots: '<path d="M12 5.500V5.600M12 12V12.100M12 18.500V18.600" stroke-width="4"/>',
 };
-const gl = k => `<i class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GL[k]}</svg></i>`;
-/* ---- the colour behind the clock and battery follows the screen you're on ---- */
-const mixC = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-WEB.view = () => {
-  const sky = THEMES[themeNow()].sky[0]; let c = ['play', 'mock', 'drill'].includes(cur) ? '#ffffff' : cur === 'track' && TRACKS[curArg] ? TRACKS[curArg].col : cur === 'trip' ? THEMES.north.f1[0] : sky;
-  if (!ovl.hidden) c = $('.unbox', ovl) ? '#2a5fae' : mixC(c, '#1c2536', .85); const m = $('meta[name=theme-color]'), s = $('#sbar'); if (m.content !== c) m.content = c; if (s) s.style.backgroundColor = c;
-};
+const gl = k => `<i class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GL[k]}</svg></i>`;
+/* ---- the colour behind the clock and battery: every screen starts from the same night blue at the top edge ---- */
+WEB.view = () => { const c = ovl.hidden || $('.unbox', ovl) ? '#0f1427' : '#0a0d1c', m = $('meta[name=theme-color]'), s = $('#sbar'); if (m.content !== c) m.content = c; if (s) s.style.backgroundColor = c; };
 /* ---- sending the link ---- */
 const copyLink = async () => { try { await navigator.clipboard.writeText(LINK); return true; } catch (e) { const t = el(`<textarea readonly style="position:fixed;left:0;top:0;opacity:0">${LINK}</textarea>`); document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); return ok; } };
 const sendIt = async b => { tap(); if (navigator.share && isPhone) { try { await navigator.share({ title: 'Shoulder Check', text: 'Could you pass the Manitoba driving test? Try this free quiz game.', url: LINK }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } const ok = await copyLink(), t = b.innerHTML; b.textContent = ok ? 'Link copied' : LINK; setTimeout(() => { if (b.isConnected) b.innerHTML = t; }, 2600); };

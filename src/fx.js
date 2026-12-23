@@ -10,15 +10,15 @@ const FX = (() => {
       if (p.fly) { const k = Math.min(1, p.t / p.life), e = k * k * (3 - 2 * k), u = 1 - e; p.x = u * u * p.x0 + 2 * u * e * p.cx + e * e * p.x1; p.y = u * u * p.y0 + 2 * u * e * p.cy + e * e * p.y1; if (k >= 1) { p.done && p.done(); return false; } }
       else { p.vy += p.g * dt; p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt * .6; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.life || p.y > innerHeight + 40) return false; }
       p.a += p.va * dt; const k = p.fly ? 1 : Math.min(1, (p.life - p.t) * 3.5); c.setTransform(d, 0, 0, d, p.x * d, p.y * d); c.rotate(p.a); c.globalAlpha = Math.max(0, k);
-      if (p.s === 'nut') { c.scale(p.r / 12, p.r / 12); c.fillStyle = '#ffcb14'; c.fill(nut); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(nut); c.beginPath(); c.arc(0, 0, 5, 0, 7); c.fillStyle = '#c77d0a'; c.fill(); c.stroke(); }
-      else if (p.s === 'star') { c.scale(p.r / 10, p.r / 10); c.fillStyle = p.c; c.fill(star); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(star); }
+      if (p.s === 'nut') { c.scale(p.r / 12, p.r / 12); c.fillStyle = '#ffb940'; c.fill(nut); c.beginPath(); c.arc(0, 0, 5.2, 0, 7); c.fillStyle = '#5a3216'; c.fill(); }
+      else if (p.s === 'star') { c.scale(p.r / 10, p.r / 10); c.fillStyle = p.c; c.fill(star); }
       else if (p.s === 'spark') { c.strokeStyle = p.c; c.lineCap = 'round'; c.lineWidth = p.r; c.rotate(-p.a + Math.atan2(p.vy, p.vx)); c.beginPath(); c.moveTo(0, 0); c.lineTo(-p.r * 3.4, 0); c.stroke(); }
       else { c.fillStyle = p.c; c.scale(1, Math.cos(p.t * p.f)); c.fillRect(-p.r, -p.r * .62, p.r * 2, p.r * 1.24); }
       return true; });
     c.globalAlpha = 1; raf = P.length ? requestAnimationFrame(run) : 0; if (!raf) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); }
   };
   const go = () => { size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
-  const SIGNC = ['#ffcb14', '#ea3a3f', '#0e9f63', '#2f7de0', '#ff7a1f', '#ffffff'];
+  const SIGNC = ['#ffbf69', '#ff7f73', '#7fd0c0', '#fff3e2', '#9a8cf0', '#ff9a4a'];
   return {
     boot,
     burst(x, y, o = {}) { if (calm()) return; const n = o.n || 16, cs = o.c || SIGNC; for (let i = 0; i < n; i++) { const a = o.a !== undefined ? o.a + (Math.random() - .5) * (o.w || 1) : Math.random() * 6.283, v = (o.v || 330) * (.35 + Math.random() * .8); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 90), g: o.g ?? 900, drag: 1.1, r: (o.r || 6) * (.6 + Math.random() * .7), a: Math.random() * 6, va: (Math.random() - .5) * 14, f: 8 + Math.random() * 9, t: -(o.lag || 0) * Math.random(), life: (o.life || .9) * (.7 + Math.random() * .5), c: pick(cs), s: o.s || 'conf' }); } if (P.length > 420) P = P.slice(-420); go(); },

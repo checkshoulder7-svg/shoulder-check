@@ -6,7 +6,7 @@ W=$(cd "$(dirname "$0")" && pwd); G=$(dirname "$W"); A=$W/app; T=$W/dl/tools
 P=${KS_PASS:-$(cat $W/key.pass)}
 VN=$(python3 -c "import json;print(json.load(open('$G/src/version.json'))['n'])") # the game's version number is the app's too
 rm -rf $A/build $W/out; mkdir -p $W/out $A/assets
-cp $G/out/index.html $A/assets/index.html
+cp $G/out/app.html $A/assets/index.html
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p $A/res/mipmap-$d; cp $W/icons/legacy-$d.png $A/res/mipmap-$d/ic_launcher.png; done
 mkdir -p $A/res/mipmap-xxxhdpi $A/res/values $A/res/values-v27 $A/res/values-v31 $A/res/mipmap-anydpi-v26 $A/smali/app/shouldercheck/quiz; cp $W/icons/fg.png $A/res/mipmap-xxxhdpi/ic_fg.png; cp $W/icons/bg.png $A/res/mipmap-xxxhdpi/ic_bg.png
 cat > $A/apktool.yml <<'Y'
@@ -30,6 +30,7 @@ cat > $A/AndroidManifest.xml <<'X'
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.shouldercheck.quiz" android:versionCode="1" android:versionName="1.0" android:compileSdkVersion="34" android:compileSdkVersionCodename="14">
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application android:allowBackup="true" android:appCategory="game" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:theme="@style/App">
         <activity android:configChanges="density|fontScale|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="true" android:launchMode="singleTask" android:name="app.shouldercheck.quiz.MainActivity" android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -47,14 +48,14 @@ cat > $A/res/values/strings.xml <<'X'
 X
 cat > $A/res/values/colors.xml <<'X'
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ink">#ff1f2838</color><color name="sky">#ff259fe8</color><color name="canola">#ffffcb14</color><color name="clear">#00000000</color></resources>
+<resources><color name="amber">#ffffbf69</color><color name="night">#ff141a30</color><color name="clear">#00000000</color></resources>
 X
 # full screen: no status bar, no navigation bar, and drawn right around the camera cutout
-S='<item name="android:windowBackground">@color/sky</item><item name="android:windowFullscreen">true</item><item name="android:statusBarColor">@color/clear</item><item name="android:navigationBarColor">@color/clear</item><item name="android:colorAccent">@color/ink</item>'
-echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><style name=\"App\" parent=\"@android:style/Theme.Material.Light.NoActionBar\">$S</style></resources>" > $A/res/values/styles.xml
+S='<item name="android:windowBackground">@color/night</item><item name="android:windowFullscreen">true</item><item name="android:statusBarColor">@color/clear</item><item name="android:navigationBarColor">@color/clear</item><item name="android:colorAccent">@color/amber</item>'
+echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><style name=\"App\" parent=\"@android:style/Theme.Material.NoActionBar\">$S</style></resources>" > $A/res/values/styles.xml
 N='<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>'
-echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><style name=\"App\" parent=\"@android:style/Theme.Material.Light.NoActionBar\">$S$N</style></resources>" > $A/res/values-v27/styles.xml
-echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><style name=\"App\" parent=\"@android:style/Theme.Material.Light.NoActionBar\">$S$N<item name=\"android:windowSplashScreenBackground\">@color/canola</item></style></resources>" > $A/res/values-v31/styles.xml
+echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><style name=\"App\" parent=\"@android:style/Theme.Material.NoActionBar\">$S$N</style></resources>" > $A/res/values-v27/styles.xml
+echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><style name=\"App\" parent=\"@android:style/Theme.Material.NoActionBar\">$S$N<item name=\"android:windowSplashScreenBackground\">@color/night</item></style></resources>" > $A/res/values-v31/styles.xml
 echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_bg"/><foreground android:drawable="@mipmap/ic_fg"/></adaptive-icon>' > $A/res/mipmap-anydpi-v26/ic_launcher.xml
 rmdir $A/res/drawable 2>/dev/null || true
 cat > $A/smali/app/shouldercheck/quiz/MainActivity.smali <<'M'
@@ -90,7 +91,7 @@ cat > $A/smali/app/shouldercheck/quiz/MainActivity.smali <<'M'
     const/16 v2, 0x64
     invoke-virtual {v1, v2}, Landroid/webkit/WebSettings;->setTextZoom(I)V
 
-    const v2, -0x231306
+    const v2, -0xebe5d0
     invoke-virtual {v0, v2}, Landroid/webkit/WebView;->setBackgroundColor(I)V
     const/4 v2, 0x2
     invoke-virtual {v0, v2}, Landroid/webkit/WebView;->setOverScrollMode(I)V

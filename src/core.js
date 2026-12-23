@@ -31,7 +31,7 @@ const buzz = p => { if (S0.set.buzz && navigator.vibrate) try { navigator.vibrat
 
 /* ---- what you can study ---- */
 const TRACKS = {
-  c5: { n: 'Car', s: 'Class 5 knowledge test', col: '#ffc42e', d: '#f08c00', art: () => vehSvg('rust'), mock: 1, wide: 1 },
+  c5: { n: 'Car', s: 'Class 5 knowledge test', col: '#ffc42e', d: '#f08c00', art: () => vehSvg('rust'), mock: 1 },
   sign: { n: 'Road signs', s: 'All 107 of them', fs: 'Every sign in the handbook', col: '#56cf78', d: '#178f4c', art: () => `<span class="signfan">${['wDeer', 'stop', 'rNoLeft'].map(k => signSvg(k)).join('')}</span>`, mock: 1 },
   road: { n: 'Road test', s: 'Warm-up drills', fs: 'Warm up before the real drive', col: '#ff9a4d', d: '#e4571b', art: () => goose('mini') },
   m6: { n: 'Motorcycle', s: 'Class 6', fs: 'Class 6 knowledge test', col: '#a98bff', d: '#6b3fd6', art: () => vehSvg('moto'), mock: 1 },
@@ -41,7 +41,7 @@ const TRACKS = {
   c1: { n: 'Semi', s: 'Class 1', fs: 'Class 1 knowledge test', col: '#7f9dff', d: '#3a53d0', art: () => vehSvg('semi'), mock: 1, pro: '1' },
   air: { n: 'Air brakes', s: 'Endorsement', fs: 'Air brake endorsement test', col: '#4fd2c0', d: '#0f8f86', art: () => gaugeSvg(), mock: 1 },
 };
-const gaugeSvg = () => softly(`<svg class="agauge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="50" fill="${INK}22"/><circle cx="60" cy="58" r="50" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M27 82A41 41 0 0 1 21 47" stroke="#ea3a3f" stroke-width="9" fill="none"/><path d="M45 20A41 41 0 0 1 99 47" stroke="#0e9f63" stroke-width="9" fill="none"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M60 16V24" stroke="${INK}" stroke-width="4" transform="rotate(${-126 + i * 42} 60 58)"/>`).join('')}<text x="60" y="88" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="15" fill="${INK}">psi</text><g transform="rotate(34 60 58)"><path d="M56 62L60 24 64 62Z" fill="#ff7a1f" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/></g><circle cx="60" cy="58" r="8" fill="${INK}"/></svg>`);
+const gaugeSvg = () => `<svg class="agauge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#0f1427"/><circle cx="60" cy="60" r="52" fill="none" stroke="#59638f" stroke-width="5"/><path d="M27 84A41 41 0 0 1 21 49" stroke="#ff7f73" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M45 22A41 41 0 0 1 99 49" stroke="#7fd0c0" stroke-width="8" fill="none" stroke-linecap="round"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M60 28V35" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" transform="rotate(${-126 + i * 42} 60 60)"/>`).join('')}<text x="60" y="92" text-anchor="middle" font-family="UI,sans-serif" font-weight="700" font-size="16" fill="#adb6d6">psi</text><path d="M56 62L60 24 64 62Z" fill="#ff8a5c" transform="rotate(34 60 60)"/><circle cx="60" cy="60" r="8" fill="${CREAM}"/></svg>`;
 const Q = {}; /* id -> question */
 const POOL = {}, TOPICS = {};
 {

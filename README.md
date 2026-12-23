@@ -6,7 +6,7 @@ A free study game for Manitoba driving tests. Gander, a goose with a clipboard, 
 
 It works on iPhone, Android and computers. Open the link on a phone and it shows how to put the game on your Home screen. After the first open it works without internet, and it updates itself.
 
-**Android app file:** [Shoulder-Check.apk](https://checkshoulder7-svg.github.io/shoulder-check/Shoulder-Check.apk), if you would rather install it that way. It has to be downloaded again for each new version. The link above updates itself.
+**Android app file:** [Shoulder-Check.apk](https://checkshoulder7-svg.github.io/shoulder-check/Shoulder-Check.apk), if you would rather install it that way. From version 5 on, it updates itself too.
 
 - Practice questions and timed practice tests for Class 5, motorcycle, Class 1 to 4 and air brakes
 - 107 road signs
@@ -17,4 +17,4 @@ This is an unofficial study game. It isn't made or approved by Manitoba Public I
 
 Nothing you do in the game is sent anywhere. Your progress stays on your phone.
 
-The lettering is Lilita One and Overpass, both under the SIL Open Font License (see `fonts`).
+The lettering is Red Hat Display, Red Hat Text and Overpass, all under the SIL Open Font License (see `fonts`).

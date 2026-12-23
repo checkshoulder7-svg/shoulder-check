@@ -2,25 +2,30 @@
 Manitoba driving quiz game with Gander, a goose examiner. Unofficial: no MPI logo or branding, original question wording.
 
 ## Build
-- `python3 build.py` makes `out/index.html` (single page: Android app, claude.ai page, single-file copy), `out/test.html` (same, with `window.__t` for scripts), `site/` (website: installs, offline, updates itself) and `out/site/` (test copy of it).
+- `python3 build.py` makes `out/index.html` (single page: claude.ai page, single-file copy), `out/app.html` (the page inside the Android file), `out/test.html` (same as the single page, with `window.__t` for scripts), `site/` (website: installs, offline, updates itself) and `out/site/` (test copy of it).
 - For a release: `SITE_URL=https://checkshoulder7-svg.github.io/shoulder-check/ python3 build.py`, so sent links show a picture.
 - `./apk/build_apk.sh` makes the Android app file. It needs `apk/key.jks`, its password (`KS_PASS` or `apk/key.pass`), and apktool 2.10.0 and uber-apk-signer 1.3.0 in `apk/dl/tools` (both jars are inside the npm package `apk-mitm` 1.3.0). Never put the key or password in this project. The website is the main way to get the game, and it needs none of this.
 - Every release: raise `n` in `src/version.json`, set the date, and write `news` in 36 characters or less (Gander says it once after the update).
-- `python3 art/icon.py`, `art/icon_web.py`, `art/promo.py` redraw the icons, the link picture and the install screens.
+- `python3 art/icon.py` redraws the icons, `python3 art/promo.py` the link picture and the install screens (build first).
 
 ## Website updates
 `sw.js` holds a fingerprint of the page. Push a new `site/` and phones fetch it the next time the game opens online, then swap it in (right away if the player hasn't touched anything, otherwise at the next open or from the Update row on the home screen). Progress lives in localStorage and is never touched.
 No `apple-mobile-web-app-status-bar-style` on purpose. `#sbar` (first thing in the body) is what colours the area behind the iPhone clock.
 
-## Look (the owner's words: keep the fat linework, nothing too soft, nothing sloppy)
-- Ink `#1f2838`, same weight everywhere: 4px on cards, 3.5px on controls, 5 on vehicle bodies, 4 on glass. `src/ink.css` holds the interface side.
-- Inked shapes get light from above (`soft()` in soft.js). Shapes with no line stay flat. Sky, hills and fields never have lines.
-- Display type Lilita One, text Overpass (road-sign lettering).
+## Android file updates
+`app.html` carries the game as text plus a small loader (`LOADER` in build.py). `src/app.js` looks at `version.json` on the website and keeps a newer `app.html` in localStorage; the loader starts whichever is newest. A fetched copy that fails to start is dropped at the next start. `tests/app_updates.py` plays all of that through.
 
-- Big outlined words use a real text stroke (`-webkit-text-stroke` + `paint-order`) inside `@supports(color:light-dark(...))`; older browsers get the text-shadow version.
-- Anything standing on the ground is planted: the front page sign's posts are drawn in `scene.js` before the grass, question signs get a `tuft()`.
+## Look: "Long haul" (the owner's words: more mature, still a game, a bit playful. Earlier: nothing too soft, nothing sloppy)
+- A prairie highway in the evening. Page `#141a30`, bars `#0f1427`, cream lettering `#fff3e2`, one amber accent `#ffbf69`, mint for right, coral for wrong. All in `:root` in style.css.
+- No outlines on the interface. Parts are told apart by shade, and anything you press has a darker lip that sinks. Drawn things keep a thin seam in INK (`seam()` in soft.js).
+- Red Hat Display 800 for titles and buttons, Red Hat Text for reading. Overpass only on road signs and licence plates.
+- `scene.js` is the road in perspective, `THEMES` has seven evenings from canola to Churchill. `rear.js` has every vehicle from behind with Gander in it, `art.js` from the side. `marks.js` has a landmark for each town. Anything standing on the ground gets a shadow or a tuft, never a floating leg.
+- Diagrams and drills happen at dusk with headlights. "You" is always the red car; the text says so.
+- Only our own characters. Gladstone's stone is a plain one with a flower, because the town's Happy Rock is a known mascot, and Portage's can has no brand on it.
+- The knob of a switch is exactly as tall as its slot.
+
 - Road trip map: one road (`roadX`/`swing` in views.js), two towns to a side, rails from Gillam to Churchill. Never go back to one road piece per town; the joins showed.
-- Checks, run from `tests/` after a build (`./run.sh NAME.py`, needs Playwright with Chrome): `layout`, `every_screen`, `whole_map`, `screen_shapes`, `random_taps`, `saving`, `old_saves`, `toolboxes`, `train`, `switches`. For the website version run `./up.sh` first: `install_cards`, `updates`, `never_too_wide`, `nothing_moves`, `safari_engine` (needs WebKitWebDriver).
+- Checks, run from `tests/` after a build (`./run.sh NAME.py`, needs Playwright with Chrome): `layout`, `every_screen`, `whole_map`, `screen_shapes`, `random_taps`, `saving`, `old_saves`, `toolboxes`, `train`, `switches`, `more_screens`, `app_updates`. `look.py` photographs any screen you name. For the website version run `./up.sh` first: `install_cards`, `updates`, `saved_for_offline`, `never_too_wide`, `nothing_moves`, `safari_engine` (needs WebKitWebDriver).
 
 ## Putting an update online
 1. Change the game in `src/`, then raise `n` in `src/version.json` with a new date and a short `news` line.

@@ -1,11 +1,11 @@
 /* An empty strip iPhones read to colour the area behind the clock. It paints nothing itself. */
-#sbar{position:fixed;left:0;right:0;top:0;height:11px;z-index:2147483000;pointer-events:none;background-color:#259fe8;-webkit-background-clip:text;background-clip:text}
-.inst .itop{display:flex;align-items:center;gap:14px;margin-bottom:12px}.inst .itop img{flex:none;border-radius:18px;box-shadow:0 0 0 3.500px var(--ink),0 5px 0 3px #222b3a40}.inst .itop h2{margin:0;font-size:27px}
-.how{list-style:none;padding:0;margin:0 0 6px;counter-reset:h}.dlg .how li{counter-increment:h;display:flex;gap:12px;align-items:flex-start;padding:11px 0;margin:0;border-top:3px solid #e6edf3;font:700 17px/1.5 Overpass,sans-serif}
-.how li::before{content:counter(h);flex:none;width:34px;height:34px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--canola);font:18px/1 Display,Overpass,sans-serif}
-.how li span{padding-top:4px}.how small{display:block;font:700 15px/1.5 Overpass,sans-serif;color:#465065}.how b{font-weight:800}
-.gl{display:inline-grid;place-items:center;width:30px;height:30px;border:2.500px solid var(--ink);border-radius:9px;background:#e8f3fb;vertical-align:-9px;margin:0 1px}.gl svg{width:20px;height:20px}
-.ipn{font-size:16px;margin:10px 0 0!important}
-.send{margin-top:22px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sb));z-index:90;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 28px);padding:12px 17px 11px;border:var(--bw) solid var(--ink);border-radius:17px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #1f283859;font:800 16px/1.25 Overpass,sans-serif;pointer-events:none;animation:toast .3s var(--spring) both}.toast .ic{width:28px;height:28px;flex:none;padding:3px;border:3px solid var(--ink);border-radius:50%;background:#1fae5c}
+#sbar{position:fixed;left:0;right:0;top:0;height:11px;z-index:2147483000;pointer-events:none;background-color:#0f1427;-webkit-background-clip:text;background-clip:text}
+.inst .itop{display:flex;align-items:center;gap:15px;margin-bottom:14px}.inst .itop img{flex:none;border-radius:17px}.inst .itop h2{margin:0;font-size:25px}
+.how{list-style:none;padding:0!important;margin:0 0 6px;counter-reset:h}.dlg .how li{counter-increment:h;display:flex;gap:13px;align-items:flex-start;padding:11px 0;margin:0;border-top:1px solid var(--line);font:500 16px/1.55 UI,sans-serif}
+.how li::before{content:counter(h);flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--amber);color:var(--dark);font:700 15px/1 UI,sans-serif}
+.how li span{padding-top:2px}.how small{display:block;font:500 14px/1.5 UI,sans-serif;color:var(--ink2)}.how b{font-weight:700}
+.gl{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#3a4577;vertical-align:-9px;margin:0 1px}.gl svg{width:19px;height:19px}
+.ipn{font-size:15px;margin:10px 0 0!important}
+.send{margin-top:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sb));z-index:90;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 28px);padding:12px 17px;border-radius:15px;background:var(--ink);color:var(--dark);box-shadow:0 10px 26px #05070f8c;font:700 15px/1.3 UI,sans-serif;pointer-events:none;animation:toast .3s var(--spring) both}.toast .ic{width:24px;height:24px;flex:none;padding:5px;border-radius:50%;background:var(--go)}
 @keyframes toast{from{transform:translate(-50%,24px);opacity:0}}

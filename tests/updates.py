@@ -11,10 +11,10 @@ def variant(name,n,text):
     v=json.load(open(ROOT+'src/version.json')); keep=open(ROOT+'src/version.json').read(); c5=open(ROOT+'src/core.js').read()
     json.dump({**v,'n':n,'news':text},open(ROOT+'src/version.json','w')); open(ROOT+'src/core.js','w').write(c5.replace("'All 107 of them'","'RELEASE %d'"%n))
     try:
-        import importlib, build; importlib.reload(build); print('  built release',n,build.site(ROOT+'out/'+name+'/',build.page(True),build.expose))
+        import importlib, build; importlib.reload(build); print('  built release',n,build.site(ROOT+'out/'+name+'/',build.page('web'),build.expose))
     finally: open(ROOT+'src/version.json','w').write(keep); open(ROOT+'src/core.js','w').write(c5)
 async def main():
-    root(ROOT+'out/site'); variant('site3',3,'New version! Ten more truck questions.'); variant('site4',4,'New version! Fixed a sign.')
+    N=json.load(open(ROOT+'src/version.json'))['n']; root(ROOT+'out/site'); variant('site3',N+1,'New version! Ten more truck questions.'); variant('site4',N+2,'New version! Fixed a sign.')
     p=await async_playwright().start(); b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-background-networking'])
     c=await b.new_context(viewport={'width':393,'height':790},device_scale_factor=1,has_touch=True,is_mobile=True,user_agent=UA); await c.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")
     g=await c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)[:300]))
@@ -26,10 +26,13 @@ async def main():
     # offline
     await c.set_offline(True); await g.reload(); await g.wait_for_timeout(1200); print('offline start: nuts',await g.evaluate("__t.S.nuts"),'| signs tile:',await g.evaluate("document.querySelector('[data-k=sign] small').textContent"),'| version',await g.evaluate('__t.VER.n'))
     await c.set_offline(False)
-    # release 3 arrives while the app is closed; the person opens it and touches nothing
-    root(ROOT+'out/site3'); await g.close(); g=await c.new_page(); g.on('pageerror',lambda e:errs.append(str(e)[:300])); nav=[]; g.on('framenavigated',lambda f:nav.append(1)); await g.goto(U); v0=await g.evaluate('__t.VER.n'); await g.wait_for_timeout(4500)
+    # the next release arrives while the app is closed; the person opens it and touches nothing
+    root(ROOT+'out/site3'); await g.close(); g=await c.new_page(); g.on('pageerror',lambda e:errs.append(str(e)[:300])); nav=[]; g.on('framenavigated',lambda f:nav.append(1)); await g.goto(U)
+    try: v0=await g.evaluate('__t.VER.n')
+    except Exception: v0='(already swapping)'
+    await g.wait_for_timeout(4500)
     print('opened with version',v0,'-> now',await g.evaluate('__t.VER.n'),'| page loads',len(nav),'| tile:',await g.evaluate("document.querySelector('[data-k=sign] small').textContent"),'| Gander says:',await g.evaluate("document.querySelector('.bub').textContent"),'| nuts kept',await g.evaluate("__t.S.nuts"))
-    # release 4 arrives while they are mid-round
+    # another arrives while they are mid-round
     await g.evaluate("__t.go('play',{k:'c5',mode:'drive'})"); await g.mouse.click(200,300); root(ROOT+'out/site4'); n0=len(nav)
     await g.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); await g.wait_for_timeout(2500); print('mid-round: still on',await g.evaluate('__t.VER.n'),'reloads',len(nav)-n0,'| screen',await g.evaluate('__t.cur'))
     await g.evaluate("__t.go('home')"); await g.wait_for_timeout(300); print('home shows update row:',await g.evaluate("(document.querySelector('.upd')||{}).innerText")); await g.screenshot(path='shots/w_upd.png'); await g.click('.upd .btn'); await g.wait_for_timeout(2000); print('after tapping Update:',await g.evaluate('__t.VER.n'),'| nuts',await g.evaluate("__t.S.nuts"),'| Gander:',await g.evaluate("document.querySelector('.bub').textContent"),'| row gone:',await g.evaluate("!document.querySelector('.upd')"))
