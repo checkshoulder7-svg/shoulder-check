@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-CA" data-build="4727e9beacae">
+<html lang="en-CA" data-build="81fb3bc516f3">
 <head>
 <title>Shoulder Check: Manitoba driving quiz</title>
 <meta charset="utf-8">
@@ -364,7 +364,7 @@ svg{display:block}.ic{width:24px;height:24px;flex:none;overflow:visible}
 <noscript><p style="padding:24px;font:18px sans-serif">This game needs JavaScript. Open it in Chrome, Safari, Edge or Firefox.</p></noscript>
 <script>
 {
-const VER = {"n": 6, "d": "December 23, 2026", "news": "There's a leaderboard. Go win it."};
+const VER = {"n": 7, "d": "December 23, 2026", "news": "A fix for full screen on Android."};
 /* ==== signs.js ==== */
 /* Road signs, drawn from scratch as SVG. Each entry: name, category, picture, look-alikes used as wrong answers. */
 const SG = { ink:'#1f1b1c', yel:'#ffdb1f', org:'#ffa62b', lime:'#d6e648', red:'#ea3a3f', grn:'#009a62', wht:'#ffffff', brn:'#604a39', blu:'#0a67ad' };
@@ -2676,6 +2676,8 @@ if (canSave) {
 }
 if (navigator.storage && navigator.storage.persist) addEventListener('click', () => navigator.storage.persist().catch(() => {}), { once: true });
 setTimeout(() => { if (isPhone && !asApp() && !S0.seen.inst && cur === 'home' && ovl.hidden) installCard(); }, 1300);
+/* Installed on Android, coming back from the recent apps can leave a strip beside the camera. Asking for the whole screen again gives the browser a reason to redo it. */
+if (isDroid) document.addEventListener('visibilitychange', () => { const m = $('meta[name=viewport]'); if (document.hidden || !m || !asApp()) return; const c = 'width=device-width,initial-scale=1,viewport-fit='; setTimeout(() => { m.content = c + 'auto'; setTimeout(() => { m.content = c + 'cover'; }, 60); }, 250); });
 
 /* ==== boot.js ==== */
 /* start */
