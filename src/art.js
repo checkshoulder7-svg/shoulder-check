@@ -21,8 +21,8 @@ const inked = (d, c, w, x = '') => `<path d="${d}" fill="none" stroke="${INK}" s
 const hstick = (d = 1, k = 1) => `<g transform="scale(${d * k} ${k})">${inked('M-26 -20L30 -4Q34 -2 46 -5', '#e6b878', 4.500)}<path d="M33 -3.600Q38 -3 46 -5" fill="none" stroke="#2a2f4a" stroke-width="5" stroke-linecap="round"/><path d="M-26 -20L-17 -17.400" stroke="#f3f6fb" stroke-width="5" stroke-linecap="round"/></g>`;
 /* All vehicles face right, ground at y=122 */
 const VEHICLES = {
-  rust: { n: 'Rust Bucket', r: 0, note: 'Runs. Mostly.', horn: 'sick', s:
-    `<path d="M50 32L38 6" stroke="#8e99b5" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="5" r="4" fill="#ff7a1f" stroke="${INK}" stroke-width="2.500"/>` +
+  rust: { n: 'Rust Bucket', r: 0, note: 'Runs. Mostly.', horn: 'sick',
+    own: ['L', `<path d="M66 34L54 6" stroke="#8e99b5" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="5" r="4" fill="#ff7a1f" stroke="${INK}" stroke-width="2.500"/>`], s:
     body('b', 'M14 98V76Q14 66 24 64L46 60 64 34Q69 26 80 26H138Q149 26 155 34L176 60 198 65Q208 68 208 80V98Q208 104 202 104H20Q14 104 14 98Z', '#35b8a6', '#1f8f85', 84) +
     `<path d="M106 60H146V100H106Z" fill="#ff8a3c" stroke="${INK}" stroke-width="4"/><path d="M106 84H146V100H106Z" fill="#d9641c"/><path d="M106 60H146V100H106Z" fill="none" stroke="${INK}" stroke-width="4"/>` +
     glass('g', 'M62 58L76 38Q78 35 82 35H98V58Z') + glass('h', 'M106 58V35H136Q142 35 145 39L160 58Z') +
@@ -36,12 +36,12 @@ const VEHICLES = {
     `<path d="M106 64V100M60 74H176" stroke="${INK}" stroke-width="3"/><rect x="88" y="69" width="12" height="4.500" rx="2" fill="${INK}"/><rect x="114" y="69" width="12" height="4.500" rx="2" fill="${INK}"/>` +
     lamp(200, 76, 12, 13, '#fff2a8') + lamp(8, 76, 9, 13, '#ea3a3f') + `<rect x="194" y="95" width="22" height="9" rx="4" fill="#eef3f7" stroke="${INK}" stroke-width="3.500"/><rect x="4" y="95" width="22" height="9" rx="4" fill="#eef3f7" stroke="${INK}" stroke-width="3.500"/>` +
     wheel(54, 103, 19) + wheel(168, 103, 19) },
-  van: { n: 'Hockey Hauler', r: 0, note: 'Smells like equipment. Always.', horn: 'dad', s:
-    `<g class="own"><g transform="translate(38 23) rotate(-8)">${hstick(1, .8)}</g><g transform="translate(43 24) rotate(-3)">${hstick(1, .8)}</g></g><!--own-->` +
+  van: { n: 'Hockey Hauler', r: 0, note: 'Smells like equipment. Always.', horn: 'dad',
+    own: ['L', `<path d="M52 23V13M96 23V13" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M52 23V13M96 23V13" stroke="#aab3d4" stroke-width="3.400" stroke-linecap="round"/>` + [[8, 9.500], [0, 15.500]].map(([x, y]) => inked(`M${28 + x} ${y}H${104 + x}Q${112 + x} ${y} ${117 + x} ${y - 7}`, '#e6b878', 3.200) + `<path d="M${104 + x} ${y}Q${112 + x} ${y} ${117 + x} ${y - 7}" stroke="#2a2f4a" stroke-width="4.200" fill="none" stroke-linecap="round"/><path d="M${28 + x} ${y}H${39 + x}" stroke="#f3f6fb" stroke-width="3.800" stroke-linecap="round"/>`).join('') + `<path d="M56 19V6M100 19V6" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M56 19V6M100 19V6" stroke="#ffbf69" stroke-width="2.200" stroke-linecap="round"/>`], s:
+    
     body('b', 'M12 98V44Q12 22 34 22H126Q138 22 146 32L170 60 198 66Q208 69 208 80V98Q208 104 202 104H18Q12 104 12 98Z', '#c8324a', '#97213a', 82) +
     glass('g', 'M24 56V42Q24 32 34 32H60V56Z') + glass('k', 'M68 56V32H100V56Z') + glass('h', 'M108 56V32H123Q130 32 135 38L151 56Z') +
     `<path d="M104 32V100M64 60V100M24 66H168" stroke="${INK}" stroke-width="3"/><rect x="86" y="70" width="13" height="5" rx="2.500" fill="${INK}"/><rect x="110" y="70" width="13" height="5" rx="2.500" fill="${INK}"/>` +
-    `<circle cx="42" cy="84" r="8" fill="${INK}"/><ellipse cx="42" cy="82" rx="8" ry="3" fill="#4b566b"/>` +
     lamp(196, 74, 12, 14, '#fff2a8') + lamp(10, 62, 9, 20, '#ea3a3f') + `<rect x="190" y="95" width="22" height="9" rx="4" fill="#c4ced8" stroke="${INK}" stroke-width="3.500"/>` +
     wheel(52, 103, 19) + wheel(166, 103, 19) },
   pick: { n: 'Grid Roader', r: 0, note: 'Has never seen a car wash.', horn: 'truck', s:
@@ -52,11 +52,14 @@ const VEHICLES = {
     lamp(200, 70, 12, 14, '#fff2a8') + lamp(6, 66, 9, 16, '#ff6a5e') + `<rect x="192" y="92" width="24" height="11" rx="3" fill="#8f9bab" stroke="${INK}" stroke-width="3.500"/>` +
     wheel(50, 100, 23, { lug: 1, hub: '#c4ced8' }) + wheel(170, 100, 23, { lug: 1, hub: '#c4ced8' }) },
   moped: { n: 'Fifty CC', r: 0, note: 'Top speed: 50. Downhill.', horn: 'moped', s:
-    `<rect x="36" y="42" width="44" height="28" rx="4" fill="#d28a45" stroke="${INK}" stroke-width="4"/><path d="M36 52H80M36 61H80" stroke="${INK}" stroke-width="2.500"/>` +
-    `<path d="M146 34L166 98" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M146 34L166 98" stroke="#7fe0c4" stroke-width="6" stroke-linecap="round"/>` +
-    `<path d="M40 96Q38 72 66 70H104Q112 70 112 80V88H134L140 52Q142 46 150 50L158 90Q158 100 148 100H52Q42 102 40 96Z" fill="#7fe0c4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M44 92H154V98H46Z" fill="#48b896"/>` +
-    `<path d="M50 70Q50 60 62 60H100Q108 62 108 70Z" fill="#6a4632" stroke="${INK}" stroke-width="4"/><path d="M130 36L152 30" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><circle cx="152" cy="46" r="9" fill="#fff2a8" stroke="${INK}" stroke-width="3.500"/><circle cx="126" cy="26" r="7" fill="#c4ced8" stroke="${INK}" stroke-width="3"/>` +
-    lamp(32, 78, 9, 10, '#ea3a3f') + wheel(66, 104, 17, { spokes: 6 }) + wheel(168, 104, 17, { spokes: 6 }) },
+    `<path d="M22 62H54M36 62V72" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M22 62H54M36 62V72" stroke="#aab3d4" stroke-width="3.400" stroke-linecap="round"/><rect x="16" y="34" width="38" height="26" rx="3" fill="#d28a45" stroke="${INK}" stroke-width="4"/><path d="M16 42.500H54M16 51H54" stroke="#8a5426" stroke-width="2.400"/>` +
+    wheel(60, 104, 18, { spokes: 6 }) + wheel(174, 104, 18, { spokes: 6 }) + inked('M163 84L173 102', '#c4ced8', 4) +
+    `<path d="M150 97Q152 79 172 79Q191 79 197 97Q186 90 176 91Q165 92 161 100Z" fill="#7fe0c4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+    body('b', 'M28 86Q28 66 50 66H104Q116 66 118 78L119 89H134Q144 89 144 78V50Q144 42 152 42H157L165 76Q168 99 150 100H86Q82 82 60 82Q42 82 37 98Q28 97 28 86Z', '#7fe0c4', '#4dbf9f', 92) +
+    `<path d="M152 50L158 78Q159 90 149 92" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 77H112" stroke="#fff3e2" stroke-width="3" stroke-linecap="round"/><text x="101" y="93" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="12.500" fill="#17524a">50</text>` +
+    `<path d="M44 68Q42 56 56 56H78Q85 56 90 59Q97 55 106 57Q115 60 114 68Z" fill="#6a4632" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` + inked('M66 111H98', '#dfe4f6', 5) +
+    `<path d="M140 28L133 13" stroke="${INK}" stroke-width="8.500" stroke-linecap="round"/><path d="M140 28L133 13" stroke="#aab3d4" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="131" cy="10" rx="9" ry="6" transform="rotate(-14 131 10)" fill="#dfe4f6" stroke="${INK}" stroke-width="4"/>` + inked('M152 33L134 28', '#aab3d4', 3) + `<path d="M136 28.500L124 26" stroke="${INK}" stroke-width="10.500" stroke-linecap="round"/>` +
+    `<ellipse cx="166" cy="37" rx="6" ry="8.500" fill="#fff2a8" stroke="${INK}" stroke-width="4"/><path d="M142 38Q142 27 153 26Q163 26 165 31V43Q162 48 153 48Q142 48 142 38Z" fill="#7fe0c4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` + lamp(23, 74, 9, 11, '#ea3a3f') },
   bus: { n: 'Yellow Bus', r: 1, note: 'Everyone stops for this one.', horn: 'bus', s:
     body('b', 'M8 98V28Q8 14 24 14H146Q158 14 160 26L164 52 196 58Q210 62 210 76V98Q210 104 204 104H14Q8 104 8 98Z', '#ffc21a', '#e39a00', 82) +
     [18, 48, 78, 108].map((x, i) => glass('g' + i, `M${x} 50V30Q${x} 26 ${x + 4} 26H${x + 20}Q${x + 24} 26 ${x + 24} 30V50Z`)).join('') + glass('h', 'M138 60V30Q138 26 142 26H146Q150 26 151 31L156 60Z') +
@@ -70,18 +73,25 @@ const VEHICLES = {
     `<path d="M56 50H68L74 34 84 64 90 50H104" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 50H68L74 34 84 64 90 50H104" fill="none" stroke="#ea3a3f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="124" y="64" width="13" height="5" rx="2" fill="${INK}"/>` +
     lamp(196, 70, 12, 12, '#fff2a8') + lamp(6, 60, 8, 12, '#ea3a3f') + `<rect x="190" y="95" width="22" height="9" rx="4" fill="#8f9bab" stroke="${INK}" stroke-width="3.500"/><path d="M8 72H208V82H8" fill="none" stroke="${INK}" stroke-width="2.500"/>` + wheel(48, 103, 19) + wheel(168, 103, 19) },
   moto: { n: 'Counter-Steer', r: 1, note: 'Push right to go right.', horn: 'moto', s:
-    `<path d="M136 36L176 96" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M136 36L176 96" stroke="#dfe7ef" stroke-width="6" stroke-linecap="round"/>` + wheel(48, 96, 25, { spokes: 7 }) + wheel(176, 96, 25, { spokes: 7 }) +
-    `<path d="M40 92L78 66H128L112 100H72Z" fill="#8f9bab" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M80 78H112M78 86H110M78 94H106" stroke="${INK}" stroke-width="3"/><path d="M30 104H86" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M32 104H84" stroke="#eef3f7" stroke-width="6" stroke-linecap="round"/>` +
-    `<path d="M88 50Q94 38 112 38H132Q142 40 138 54L128 68H92Z" fill="#7a2fb5" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M98 50Q104 44 116 45" stroke="#c98bf0" stroke-width="5" stroke-linecap="round" fill="none"/>` +
-    `<path d="M22 66Q34 56 50 60L90 58V70H52Q36 72 24 78Z" fill="#3b2a24" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M118 28L142 34" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><circle cx="156" cy="50" r="11" fill="#fff2a8" stroke="${INK}" stroke-width="4"/>` + lamp(14, 72, 10, 10, '#ea3a3f') },
+    `<path d="M50 72L72 64" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>` + wheel(50, 97, 25, { spokes: 7 }) + wheel(181, 97, 25, { spokes: 7 }) +
+    inked('M50 97L84 100', '#8e99b5', 4) + inked('M139 46L124 108H86L74 66', '#4a5487', 4.500) +
+    `<path d="M22 97Q20 63 51 62Q71 62 81 76L73 82Q64 71 51 71Q31 72 31 96Z" fill="#8a3cc4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+    [[95, -17], [113, 21]].map(([x, r]) => `<g transform="translate(${x} 88) rotate(${r})"><rect x="-8" y="-29" width="16" height="30" rx="2.500" fill="#c4ced8" stroke="${INK}" stroke-width="4"/><path d="M-10.500 -22H10.500M-10.500 -15.500H10.500M-10.500 -9H10.500" stroke="${INK}" stroke-width="5"/></g>`).join('') +
+    `<circle cx="104" cy="94" r="14.500" fill="#8f9bab" stroke="${INK}" stroke-width="4.500"/><circle cx="104" cy="94" r="7.500" fill="#dfe4f6" stroke="${INK}" stroke-width="3.500"/><path d="M104 90.500V97.500M100.500 94H107.500" stroke="#6f7ea6" stroke-width="1.800" stroke-linecap="round"/>` +
+    inked('M121 74Q133 90 122 103Q116 110 104 111H40', '#e6ecf7', 5) + `<path d="M46 106.500H22L17 115.500H46Z" fill="#e6ecf7" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M40 61Q34 50 48 52Q66 61 88 53L94 65Q74 74 54 69Q44 67 40 61Z" fill="#4a332b" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M50 58Q68 65 86 59" stroke="#7d5a48" stroke-width="2.400" fill="none" stroke-linecap="round"/>` +
+    `<path d="M84 59Q86 39 114 36Q140 34 148 50Q142 63 120 65H92Q84 65 84 59Z" fill="#8a3cc4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M96 47Q106 41 122 42" stroke="#d6a5f5" stroke-width="4.500" stroke-linecap="round" fill="none"/><path d="M90 57H138" stroke="#ffbf69" stroke-width="3" stroke-linecap="round"/>` +
+    inked('M142 38L181 97', '#dfe7ef', 5) + `<path d="M154 92Q155 65 181 64Q203 65 208 86L200 89Q195 74 181 73.500Q164 74 163 94Z" fill="#8a3cc4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+    `<path d="M135 26L128 11" stroke="${INK}" stroke-width="8.500" stroke-linecap="round"/><path d="M135 26L128 11" stroke="#aab3d4" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="126" cy="8" rx="9" ry="6" transform="rotate(-14 126 8)" fill="#dfe4f6" stroke="${INK}" stroke-width="4"/>` + inked('M145 42L139 28L128 26', '#aab3d4', 3) + `<path d="M130 26L115 24" stroke="${INK}" stroke-width="10.500" stroke-linecap="round"/>` +
+    `<ellipse cx="169" cy="47" rx="6" ry="10.500" fill="#fff2a8" stroke="${INK}" stroke-width="4"/><path d="M148 47Q150 38 168 36.500V57.500Q150 56 148 47Z" fill="#dfe4f6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` + lamp(16, 77, 9, 11, '#ea3a3f') },
   dump: { n: 'Tri-Axle', r: 1, note: 'Carries half of Highway 75.', horn: 'air', s:
     `<path d="M20 34Q40 18 62 26Q84 12 110 34Z" fill="#a27a4b" stroke="${INK}" stroke-width="4"/>` +
     `<path d="M4 30H128L118 78H16Z" fill="#ffb21e" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M14 62H122L118 78H16Z" fill="#d98500"/><path d="M36 32L42 76M66 32V76M96 32L90 76" stroke="${INK}" stroke-width="4"/>` +
     body('b', 'M126 100V34Q126 26 134 26H172Q180 26 184 34L194 58 206 62Q214 66 214 76V96Q214 102 208 102H132Q126 102 126 100Z', '#2f7de0', '#1c57ab', 80) + glass('h', 'M136 56V40Q136 36 140 36H168Q172 36 174 40L181 56Z') +
     `<path d="M126 66H210" stroke="${INK}" stroke-width="3"/><rect x="138" y="70" width="14" height="5" rx="2.500" fill="${INK}"/><rect x="112" y="6" width="9" height="66" rx="4" fill="#dfe7ef" stroke="${INK}" stroke-width="3.500"/><rect x="8" y="82" width="124" height="12" fill="#4b566b" stroke="${INK}" stroke-width="4"/>` + lamp(203, 72, 11, 13, '#fff2a8') +
     wheel(32, 104, 17) + wheel(68, 104, 17) + wheel(104, 104, 17) + wheel(186, 104, 17) },
-  camp: { n: 'Lake Weekend', r: 1, note: 'Friday, 5:01 p.m.', horn: 'polite', s:
-    `<path d="M20 22Q30 8 60 8H128Q158 8 168 22Q150 28 94 28T20 22Z" fill="#e8453c" stroke="${INK}" stroke-width="4.500"/><path d="M30 19Q92 26 160 19" stroke="#ffd1c4" stroke-width="3" fill="none"/>` +
+  camp: { n: 'Lake Weekend', r: 1, note: 'Friday, 5:01 p.m.', horn: 'polite',
+    own: ['L', `<path d="M20 22Q30 8 60 8H128Q158 8 168 22Q150 28 94 28T20 22Z" fill="#e8453c" stroke="${INK}" stroke-width="4.500"/><path d="M30 19Q92 26 160 19" stroke="#ffd1c4" stroke-width="3" fill="none"/>`], s:
     body('b', 'M10 98V46Q10 30 28 30H146Q162 30 172 44L190 68Q206 72 206 84V98Q206 104 200 104H16Q10 104 10 98Z', '#6fcf57', '#fff6dc', 66, '#ffffff55') +
     glass('g', 'M24 60V46Q24 40 30 40H60V60Z') + glass('k', 'M70 60V40H104V60Z') + glass('h', 'M114 60V40H142Q150 40 156 48L166 60Z') + `<path d="M10 66H190M109 40V102" stroke="${INK}" stroke-width="3.500"/><rect x="116" y="72" width="13" height="5" rx="2" fill="${INK}"/><circle cx="188" cy="84" r="8" fill="#fff2a8" stroke="${INK}" stroke-width="3.500"/>` + lamp(8, 74, 9, 14, '#ea3a3f') +
     `<rect x="186" y="96" width="24" height="9" rx="4" fill="#eef3f7" stroke="${INK}" stroke-width="3.500"/>` + wheel(50, 103, 19) + wheel(160, 103, 19) },
@@ -97,12 +107,13 @@ const VEHICLES = {
     body('b', 'M112 98V26Q112 12 128 12H158Q168 12 172 24L178 52 204 58Q214 62 214 74V96Q214 102 208 102H118Q112 102 112 98Z', '#2657c9', '#173a92', 80) + glass('h', 'M140 50V28Q140 24 144 24H156Q160 24 162 29L168 50Z') +
     `<path d="M112 60H212" stroke="#ffcb14" stroke-width="6"/><path d="M134 24V100" stroke="${INK}" stroke-width="3"/><rect x="142" y="66" width="13" height="5" rx="2" fill="${INK}"/><rect x="-6" y="86" width="124" height="9" fill="#4b566b" stroke="${INK}" stroke-width="4"/>` +
     lamp(203, 68, 11, 14, '#fff2a8') + `<rect x="196" y="92" width="22" height="12" rx="3" fill="#dfe7ef" stroke="${INK}" stroke-width="3.500"/>` + wheel(16, 104, 17) + wheel(52, 104, 17) + wheel(120, 104, 17) + wheel(190, 104, 17) },
-  ice: { n: 'Rink Cruiser', r: 2, note: 'Two laps, then it\'s your puck.', horn: 'organ', s:
-    `<path d="M150 30V2" stroke="${INK}" stroke-width="4"/><path d="M150 2H176L168 9 176 16H150Z" fill="#ea3a3f" stroke="${INK}" stroke-width="3"/>` +
+  ice: { n: 'Rink Cruiser', r: 2, note: 'Two laps, then it\'s your puck.', horn: 'organ',
+    own: ['A', `<path d="M186 32V4" stroke="${INK}" stroke-width="4"/><path d="M186 4H160L168 11 160 18H186Z" fill="#ea3a3f" stroke="${INK}" stroke-width="3"/>`], s:
+    `<path d="M20 94L10 108" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-2 105H22Q26 105 27 109L30 120H-6V109Q-6 105 -2 105Z" fill="#3a5fb0" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/>` +
     body('b', 'M12 96V62H78V40Q78 30 88 30H196Q208 30 208 42V96Q208 102 202 102H18Q12 102 12 96Z', '#eaf6ff', '#a9d4f0', 80) +
     `<path d="M12 74H208" stroke="#2f7de0" stroke-width="9"/><circle cx="146" cy="56" r="15" fill="#2f7de0" stroke="${INK}" stroke-width="4"/><path d="M146 45V67M136.500 50.500L155.500 61.500M136.500 61.500L155.500 50.500" stroke="#fff" stroke-width="3.500"/>` +
     `<path d="M24 62V48H52V62Z" fill="#6a4632" stroke="${INK}" stroke-width="4"/><path d="M24 50V34H34V50Z" fill="#6a4632" stroke="${INK}" stroke-width="4"/><path d="M62 62L70 42" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><ellipse cx="71" cy="41" rx="4" ry="10" transform="rotate(-62 71 41)" fill="none" stroke="${INK}" stroke-width="4"/>` +
-    lamp(198, 60, 10, 14, '#fff2a8') + lamp(10, 66, 8, 12, '#ea3a3f') + wheel(52, 102, 20, { lug: 1, hub: '#c4ced8' }) + wheel(168, 102, 20, { lug: 1, hub: '#c4ced8' }) + `<path d="M4 116H30" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>` },
+    lamp(198, 60, 10, 14, '#fff2a8') + lamp(10, 66, 8, 12, '#ea3a3f') + wheel(52, 102, 20, { lug: 1, hub: '#c4ced8' }) + wheel(168, 102, 20, { lug: 1, hub: '#c4ced8' }) },
   comb: { n: 'Harvest Monster', r: 2, note: 'Takes both lanes. Every lane.', horn: 'bus', s:
     `<path d="M10 34H70L62 14H22Z" fill="#8f9bab" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M18 30Q40 12 62 30Z" fill="#ffcb14"/>` +
     body('b', 'M8 88V42Q8 34 18 34H96V22Q96 12 106 12H132Q140 12 142 20L150 60 160 88Z', '#d8362f', '#a11f25', 66) + glass('h', 'M104 54V24Q104 20 108 20H130Q134 20 135 24L142 54Z') +
@@ -110,7 +121,7 @@ const VEHICLES = {
     `<path d="M172 82H214V112L186 118H168Z" fill="#8f9bab" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><g transform="translate(198 88)"><g class="spin"><circle r="19" fill="none" stroke="${INK}" stroke-width="4"/>${[0, 60, 120, 180, 240, 300].map(a => `<path d="M0 0V-19" stroke="#ffcb14" stroke-width="5" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="${INK}"/></g></g>` +
     wheel(122, 90, 31, { lug: 1, hub: '#ffcb14' }) + wheel(34, 102, 19, { lug: 1, hub: '#ffcb14' }) },
   mus: { n: 'Sunday Nighter', r: 2, note: 'Portage Avenue remembers.', horn: 'dixie', s:
-    `<rect x="132" y="50" width="34" height="12" rx="3" fill="#8f9bab" stroke="${INK}" stroke-width="4"/>` +
+    `<path d="M148 72V60Q149 53 157 52H175Q181 52 182 58L183 74Z" fill="#8f9bab" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M172 56H176.500Q178 57 178.500 60V68H172Z" fill="${INK}"/>` +
     body('b', 'M6 98V74Q6 64 18 62L52 60 74 46Q80 42 90 42H118Q126 42 132 48L148 62 200 68Q214 71 214 82V98Q214 104 208 104H12Q6 104 6 98Z', '#1f2a44', '#141c30', 88, '#6d86c955') +
     glass('h', 'M74 60L86 52Q89 50 93 50H116Q121 50 125 53L133 60Z') +
     `<path d="M208 98Q176 92 162 100Q170 88 150 90Q132 92 118 102Q124 84 100 88Q84 92 70 102L206 102Z" fill="#ff7a1f"/><path d="M208 100Q184 96 172 102Q172 94 156 96Q142 98 132 103H206Z" fill="#ffcb14"/>` +
@@ -121,22 +132,25 @@ const VEHICLES = {
     `<path d="M14 46H202" stroke="#12a5a5" stroke-width="8"/><path d="M24 68H196V80H24Z" fill="#4b566b" stroke="${INK}" stroke-width="4"/>` + lamp(194, 48, 11, 11, '#fff2a8') + lamp(12, 40, 8, 12, '#ea3a3f') +
     wheel(46, 90, 31, { lug: 1, hub: '#12a5a5' }) + wheel(170, 90, 31, { lug: 1, hub: '#12a5a5' }) },
   gold: { n: 'Golden Bison', r: 3, note: 'Stands on top of the Legislature on weekends.', horn: 'bison', s:
-    `<path d="M10 60Q0 70 6 88" stroke="${INK}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M10 60Q0 70 6 88" stroke="#ffcb14" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+    `<path d="M26 58Q4 56 3 78" stroke="${INK}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M26 58Q4 56 3 78" stroke="#ffcb14" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M1 74Q-7 88 -2 100Q8 96 10 84Q10 76 6 73Z" fill="#b86a08" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
     body('b', 'M12 96V70Q12 54 30 52L70 44Q92 14 126 16Q152 18 162 34Q188 34 198 52L206 78Q206 90 196 92L188 104H18Q12 104 12 96Z', '#ffcb14', '#e09600', 80, '#fff3b0aa') +
     `<path d="M108 20Q92 42 104 58Q94 70 107 80Q102 92 118 101H184Q194 92 187 78Q184 60 172 48Q164 28 140 18Q120 12 108 20Z" fill="#b86a08" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M126 34Q118 46 126 56M142 44Q134 56 142 68M124 70Q120 80 128 88" stroke="${INK}" stroke-width="3" stroke-opacity=".55" stroke-linecap="round" fill="none"/><path d="M160 36Q152 14 168 6Q166 22 180 32" fill="#fff6dc" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
     `<circle cx="180" cy="58" r="5.500" fill="${INK}"/><circle cx="182" cy="56" r="1.800" fill="#fff"/><path d="M196 80Q200 78 202 74" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="198" cy="68" r="3" fill="${INK}"/>` + glass('h', 'M46 70L56 58H92L88 74H46Z') +
     wheel(50, 102, 20, { hub: '#fff3b0' }) + wheel(160, 102, 20, { hub: '#fff3b0' }) },
-  ufo: { n: 'Falcon Lake Special', r: 3, note: 'Nobody can explain 1967.', horn: 'ufo', s:
-    `<path d="M110 14V2" stroke="${INK}" stroke-width="4"/><circle cx="110" cy="3" r="5" fill="#ea3a3f" stroke="${INK}" stroke-width="3"/>` +
+  ufo: { n: 'Falcon Lake Special', r: 3, note: 'Nobody can explain 1967.', horn: 'ufo',
+    own: ['L', `<path d="M110 14V2" stroke="${INK}" stroke-width="4"/><circle cx="110" cy="3" r="5" fill="#ea3a3f" stroke="${INK}" stroke-width="3"/>`], s:
     glass('h', 'M66 56Q66 14 110 14T154 56Z') + `<g transform="translate(110 44)"><ellipse cx="0" cy="0" rx="13" ry="16" fill="#8bd450" stroke="${INK}" stroke-width="4"/><ellipse cx="-5" cy="-2" rx="4" ry="6" fill="${INK}"/><ellipse cx="6" cy="-2" rx="4" ry="6" fill="${INK}"/><path d="M-4 8Q1 11 6 8" stroke="${INK}" stroke-width="2.500" fill="none"/></g>` +
     body('b', 'M4 74Q4 52 110 52T216 74Q216 98 110 98T4 74Z', '#b9c6d6', '#8595ab', 76, '#ffffffaa') +
     `<g class="blink">${[26, 58, 92, 128, 162, 194].map((x, i) => `<circle cx="${x}" cy="${[72, 78, 81, 81, 78, 72][i]}" r="7" fill="${['#ffcb14', '#ea3a3f', '#5fe08a'][i % 3]}" stroke="${INK}" stroke-width="3.500"/>`).join('')}</g>` + wheel(66, 108, 13) + wheel(154, 108, 13) },
 };
-for (const k in VEHICLES) VEHICLES[k].s = soft(VEHICLES[k].s);
-const bare = (s, g) => g.load ? s.replace(/<g class="own">[\s\S]*?<!--own-->/, '') : s; /* a car's own roof load comes off when you tie on something else */
+const softenAll = T => { for (const k in T) { T[k].s = soft(T[k].s); if (T[k].own) T[k].own[1] = soft(T[k].own[1]); } };
+softenAll(VEHICLES);
+const ownBits = (v, g) => { if (!v.own) return ''; const [k, art] = v.own; return k === 'L' && g.load || k === 'F' && g.flag || k === 'A' && (g.load || g.flag) ? '' : art; }; /* L = comes off for cargo, F = for a flag, A = for either */
 const vehSvg = (id, gear, cls = '') => {
-  const v = VEHICLES[id], g = gearOf(gear), f = FIT[id].s;
-  return uq(`<svg class="veh ${cls}" viewBox="-10 -34 240 158" aria-hidden="true"><ellipse class="vshade" cx="110" cy="121" rx="118" ry="9" fill="url(#gGround)"/>${g.load ? loadOn(g.load, f[0]) : ''}${g.flag ? flagOn(g.flag, f[1]) : ''}<g class="bodyroll">${bare(v.s, g)}</g></svg>`);
+  const v = VEHICLES[id], g = gearOf(gear), f = FIT[id], [rk, fl] = f.s, art = `<g class="bodyroll">${ownBits(v, g)}${v.s}</g>`;
+  const all = f.tow && g.load ? /* too small to carry it, so it tows it */ (g.flag ? flagOn(g.flag, TOW.s[1]) : '') + f.tow.front.s + loadOn(g.load, TOW.s[0]) + f.tow.s + `<g transform="translate(${f.tow.x} ${(122 - 122 * f.tow.k).toFixed(2)}) scale(${f.tow.k})">${art}</g>`
+    : (g.load ? loadOn(g.load, rk) : '') + (g.flag ? flagOn(g.flag, fl) : '') + art;
+  return uq(`<svg class="veh ${cls}" viewBox="-10 -34 240 158" aria-hidden="true"><ellipse class="vshade" cx="110" cy="121" rx="118" ry="9" fill="url(#gGround)"/>${all}</svg>`);
 };
 
 
