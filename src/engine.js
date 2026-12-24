@@ -374,7 +374,8 @@ export function act(S, id, a, now) {
       else { p.held++; say(S, `${p.name} stays in the impound`, id); return }
       advance(S, p, d[0] + d[1]); afterMove(S); return
     }
-    if (two && ++S.dbl >= 3) { say(S, `Three doubles is speeding`, id); tow(S, p); return }
+    if (!two) S.dbl = 0 // a plain roll ends the run of doubles, so nothing later in the turn can hand the dice back
+    else if (++S.dbl >= 3) { say(S, `Three doubles is speeding`, id); tow(S, p); return }
     S.step = two ? 'roll' : 'manage'
     advance(S, p, d[0] + d[1]); afterMove(S); return
   }
@@ -386,8 +387,7 @@ export function act(S, id, a, now) {
   }
   if (T === 'end') {
     if (S.step !== 'manage') return S.step === 'roll' ? 'Roll first.' : 'Buy it or pass first.'
-    go(); if (S.dbl && !p.held) { S.step = 'roll'; S.dice = null; return }
-    nextTurn(S); return
+    go(); nextTurn(S); return
   }
   return 'Not now.'
 }
