@@ -1,0 +1,7 @@
+node_modules/
+/out/
+apk/key.*
+apk/app/
+apk/out/
+apk/dl/
+__pycache__/

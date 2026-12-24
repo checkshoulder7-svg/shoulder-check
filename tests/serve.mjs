@@ -1,0 +1,3 @@
+import http from 'http'; import fs from 'fs'; import path from 'path'
+const [dir, port] = [process.argv[2] || 'out', +process.argv[3] || 8123], T = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', webmanifest: 'application/manifest+json' }
+http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dir, path.normalize(p)); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : d) }) }).listen(port)
