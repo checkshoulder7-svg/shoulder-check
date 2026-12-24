@@ -44,8 +44,8 @@ No `apple-mobile-web-app-status-bar-style` on purpose. `#sbar` (first thing in t
 
 ## Pace
 1 km per right answer, 2 from the 8th in a row, blitz 1 km per 2 right. 2,256 km to Churchill, about 240 rounds. `tests/pace.js` simulates it. Tin toolbox every 8 stars.
-- 29 vehicles and 25 roof toppers. Eleven of them have `at: 'Town'` in the art files: only reaching that town gives them, and `merge` hands them to anyone who has already been. The other 43 (one is the starter) last until about Churchill at four rounds a day.
-- New vehicles need a side view (`art.js` or `garage.js`) and a rear view with the same id (at most 12 letters or digits). `tests/garage_art.py` photographs them: `cars`, `tops`, `fit`, `bikes`.
+- 29 vehicles, 12 pieces of roof cargo and 15 flags (all in `TOPPERS`; `S.top` is the cargo, `S.flag` the flag). Eleven of them have `at: 'Town'` in the art files: only reaching that town gives them, and `merge` hands them to anyone who has already been. The other 45 (one is the starter) last until about Churchill at four rounds a day.
+- New vehicles need a side view (`art.js` or `garage.js`) and a rear view with the same id (at most 12 letters or digits). `tests/garage_art.py` photographs them. `FIT` in `toppers.js` says where the rack, the flag and Gander's window are on each vehicle: `cars`, `tops`, `fit`, `fit2`, `back`.
 - `park.js` runs both parking drills. Signals follow MPI: right before parking, left (away from the curb) plus a shoulder check before leaving. MPI doesn't list angle parking as a road test exercise, and the drill says so. `tests/parking.py` drives both.
 
 ## Facts to keep straight

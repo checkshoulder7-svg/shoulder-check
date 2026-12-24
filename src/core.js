@@ -12,7 +12,7 @@ const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset(
 const BOXAT = 8; /* stars for a tin toolbox */
 /* ---- saving ---- */
 const KEY = 'shoulder-check-1';
-const fresh = () => ({ v: 1, tv: 2, nuts: 0, km: 0, streak: 0, last: 0, heater: 0, q: {}, recent: [], mocks: {}, best: {}, own: { rust: 1 }, tops: {}, car: 'rust', top: '', stars: 0, box: { tin: 0, chrome: 0, gold: 0 }, stop: 0, goals: { d: 0, l: [] }, set: { sfx: true, music: true, buzz: true }, track: '', seen: {}, right: 0, rounds: 0, wk: { n: 0, km: 0, p: null, o: 0 }, bd: null });
+const fresh = () => ({ v: 1, tv: 2, nuts: 0, km: 0, streak: 0, last: 0, heater: 0, q: {}, recent: [], mocks: {}, best: {}, own: { rust: 1 }, tops: {}, car: 'rust', top: '', flag: '', stars: 0, box: { tin: 0, chrome: 0, gold: 0 }, stop: 0, goals: { d: 0, l: [] }, set: { sfx: true, music: true, buzz: true }, track: '', seen: {}, right: 0, rounds: 0, wk: { n: 0, km: 0, p: null, o: 0 }, bd: null });
 /* A save can come from a code someone else sent, so every value is rebuilt as the type it should be. */
 const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !== 1) return f; const num = (v, max = 1e8) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0)), ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, id = k => /^[\w:.-]{1,40}$/.test(k), has = (t, k) => Object.prototype.hasOwnProperty.call(t, k);
   for (const k of ['nuts', 'km', 'streak', 'last', 'right', 'rounds']) f[k] = num(o[k]); f.heater = num(o.heater, 2); f.stars = num(o.stars, BOXAT - 1); f.stop = num(o.stop, STOPS.length - 1); if (o.tv !== 2) Object.assign(f, oldTrip(f.km));
@@ -20,7 +20,7 @@ const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !
   for (const [k, l] of Object.entries(ob(o.mocks))) if (has(TRACKS, k) && Array.isArray(l)) f.mocks[k] = l.slice(-20).map(m => ({ s: num(ob(m).s, 100), p: ob(m).p ? 1 : 0, d: num(ob(m).d) })); for (const [k, n] of Object.entries(ob(o.best)).slice(0, 60)) if (id(k)) f.best[k] = num(n); for (const [k, n] of Object.entries(ob(o.seen)).slice(0, 60)) if (id(k)) f.seen[k] = num(n);
   for (const k in ob(o.own)) if (has(VEHICLES, k) && o.own[k]) f.own[k] = 1; for (const k in ob(o.tops)) if (has(TOPPERS, k) && o.tops[k]) f.tops[k] = 1; for (const k in f.box) f.box[k] = num(ob(o.box)[k], 999); for (const k in f.set) f.set[k] = ob(o.set)[k] !== false;
   for (let i = 1; i <= f.stop; i++) reach(f, i); /* a town's gift is there for everyone who has been, even if it was added later */
-  if (f.own[o.car]) f.car = o.car; if (f.tops[o.top]) f.top = o.top; if (typeof o.track === 'string' && has(TRACKS, o.track)) f.track = o.track;
+  if (f.own[o.car]) f.car = o.car; for (const id of [o.flag, o.top]) if (f.tops[id]) f[isFlag(id) ? 'flag' : 'top'] = id; /* before version 9 one topper did both jobs */ if (typeof o.track === 'string' && has(TRACKS, o.track)) f.track = o.track;
   const w = ob(o.wk), b = ob(o.bd), tx = (x, r) => typeof x === 'string' && r.test(x); f.wk = { n: num(w.n, 1e5), km: num(w.km), p: Array.isArray(w.p) ? [num(w.p[0], 1e5), num(w.p[1])] : null, o: Math.max(-2, Math.min(2, Math.round(Number(w.o)) || 0)) };
   if (tx(b.id, /^[a-z0-9]{6,16}$/) && tx(b.key, /^[a-z0-9]{16,40}$/)) f.bd = { id: b.id, key: b.key, name: String(b.name || '').replace(/[<>&"]/g, '').slice(0, 16), rank: num(b.rank), wk: num(b.wk, 1e5), won: ob(b.won).box ? { rank: num(b.won.rank), of: num(b.won.of), km: num(b.won.km), box: has(f.box, b.won.box) ? b.won.box : 'tin' } : null };
   const g = ob(o.goals); if (Array.isArray(g.l) && g.l.length === 3 && g.l.every(x => has(GOALS, ob(x).k))) f.goals = { d: num(g.d), l: g.l.map(x => ({ k: x.k, n: GOALS[x.k].n, g: num(x.g, GOALS[x.k].n), c: x.c ? 1 : 0 })), all: g.all ? 1 : 0 }; return f; };
@@ -109,7 +109,7 @@ const STOPS = [
   { n: 'Gillam', km: 1960, th: 'north', box: 'gold', say: 'The road ends here. Load your car on the train.' },
   { n: 'Churchill', km: 2256, th: 'north', box: 'gold', say: 'You took the train. Everyone does. Watch for bears.' },
 ];
-/* some towns give away a vehicle or a roof topper. `at` in the art files says which, and nothing else ever hands those out */
+/* some towns give away a vehicle, cargo or a flag. `at` in the art files says which, and nothing else ever hands those out */
 const GIFT = {}; for (const [k, T] of [['car', VEHICLES], ['top', TOPPERS]]) for (const id in T) if (T[id].at) { STOPS.find(p => p.n === T[id].at)[k] = id; GIFT[id] = T[id].at; }
 const gifts = p => [p.car && VEHICLES[p.car].n, p.top && TOPPERS[p.top].n].filter(Boolean);
 /* reached a town: everything it gives goes into the save */
@@ -129,6 +129,7 @@ const themeNow = () => STOPS[here()].th;
 /* ---- rewards ---- */
 const RAR = ['Common', 'Rare', 'Epic', 'Legendary'], RCOL = ['#7edb8b', '#59b7ff', '#c08bff', '#ffcb14'];
 const PRICE = { car: [400, 1200, 3000, 7000], top: [200, 550, 1300, 3000] };
+const gear = () => [S0.top, S0.flag].filter(Boolean).join('+');
 const owned = (k, id) => k === 'car' ? !!S0.own[id] : !!S0.tops[id];
 const lootOf = (k, r) => Object.keys(k === 'car' ? VEHICLES : TOPPERS).filter(id => (k === 'car' ? VEHICLES : TOPPERS)[id].r === r && !owned(k, id) && !GIFT[id]);
 const give = (k, id) => { if (k === 'car') S0.own[id] = 1; else S0.tops[id] = 1; save(); };

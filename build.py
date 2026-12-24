@@ -84,7 +84,7 @@ def page(kind, build=''):
 </html>
 """
 def expose(html):
-    t = html.replace("  go('home'); if (window.scStarted) scStarted();\n};", "  go('home'); window.__t={get S(){return S0},get cur(){return cur},Q,POOL,SIGNS,TOPICS,TRACKS,go,Snd,FX,parkSim,parkStep,LOTS,parkHit,parkGrade,carPts,CAR,angleSim,angleHit,angleGrade,ask,THEMES,STOPS,rollBox,BOARD,weekNo,thisWeek,drive,VEHICLES,TOPPERS,GOALS,goalsNow,toCode,fromCode,FIRST,sideView,first,TASKS,ORDER,COUPLE,pickSet,dayNo,streakTick,streakNow,save,flush,ready,VER,PROP,ICON,Scene,vehSvg,rearSvg,topperSvg,RCOL,GIFT,arrive};\n};"); assert t != html; return t
+    t = html.replace("  go('home'); if (window.scStarted) scStarted();\n};", "  go('home'); window.__t={get S(){return S0},get cur(){return cur},Q,POOL,SIGNS,TOPICS,TRACKS,go,Snd,FX,parkSim,parkStep,LOTS,parkHit,parkGrade,carPts,CAR,angleSim,angleHit,angleGrade,ask,THEMES,STOPS,rollBox,BOARD,weekNo,thisWeek,drive,VEHICLES,TOPPERS,GOALS,goalsNow,toCode,fromCode,FIRST,sideView,first,TASKS,ORDER,COUPLE,pickSet,dayNo,streakTick,streakNow,save,flush,ready,VER,PROP,ICON,Scene,vehSvg,rearSvg,topperSvg,RCOL,GIFT,arrive,FIT,gear};\n};"); assert t != html; return t
 def put(path, text): os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'w', encoding='utf-8').write(text)
 def site(out, web_html, hook=lambda h: h):
     """Writes one copy of the website. The build stamp is a fingerprint of everything in it, so any change makes a new version."""

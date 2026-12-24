@@ -6,7 +6,7 @@ const neu={stops:STOPS,km:c=>c>=8?2:1,star:8,nuts:(ok,s)=>ok+[0,4,8,15][s],goal:
 const reps=(n,k,r)=>Array(n).fill([k,r]);
 /* what toolboxes and the garage can give. The eleven gifts from towns come on top: Selkirk, Gimli, Riding Mountain, Dauphin, Swan River, Snow Lake, Thompson, Split Lake, Gillam and two at Churchill */
 const items=E=>(E.list||[[5,'car',1],[4,'car',0],[5,'car',2],[2,'car',3],[4,'top',0],[4,'top',1],[2,'top',2],[1,'top',3]]).flatMap(x=>reps(...x));
-const v8={...neu,list:[[6,'car',0],[8,'car',1],[6,'car',2],[3,'car',3],[8,'top',0],[6,'top',1],[4,'top',2],[1,'top',3]],
+const v8={...neu,list:[[6,'car',0],[8,'car',1],[6,'car',2],[3,'car',3],[8,'top',0],[7,'top',1],[5,'top',2],[1,'top',3]],
  odds:JSON.parse(process.env.ODDS||'null')||neu.odds,price:JSON.parse(process.env.PRICE||'null')||neu.price};
 function run(E,perDay,skill){let day=0,km=0,stop=0,nuts=0,stars=0,left=items(E),n0=left.length,at=[],arr=[],done=0,half=0;const box=t=>{const b=E.base[t];nuts+=b[0]+Math.random()*(b[1]-b[0]);let r=Math.random(),rar=-1;for(const[k,p]of E.odds[t]){if(r<p){rar=k;break}r-=p}if(rar>=0)for(const d of[0,1,-1,2,-2,3,-3]){const c=left.filter(x=>x[1]===rar+d);if(c.length){left.splice(left.indexOf(c[0]),1);break}}};
  while(day<400&&(stop<E.stops.length-1||left.length)){day++;for(let r=0;r<perDay;r++){let c=0,ok=0;const p=Math.min(.95,skill+day*.004);for(let q=0;q<10;q++)if(Math.random()<p){c++;ok++;km+=E.km(c)}else c=0;const s=ok===10?3:ok>=8?2:ok>=5?1:0;nuts+=E.nuts(ok,s);stars+=s;while(stars>=E.star){stars-=E.star;box('tin')}while(stop<E.stops.length-1&&km>=E.stops[stop+1][0]){stop++;arr[stop]=(day-1)*perDay+r+1;box(E.stops[stop][1])}}

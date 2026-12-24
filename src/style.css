@@ -195,7 +195,7 @@ svg{display:block}.ic{width:24px;height:24px;flex:none;overflow:visible}
 .gc{position:relative;padding:9px 6px 12px;border-radius:15px;background:var(--card2);box-shadow:inset 0 -4px 0 #1e2649;text-align:center;font:600 13.500px/1.2 UI,sans-serif;transition:transform .2s var(--spring);min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .gc::before{content:"";position:absolute;left:10px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--rc,#0000)}
 .gc .veh{width:86px}.gc .top{width:84px;height:56px}.gc.on{background:#36417a;box-shadow:inset 0 0 0 2.500px var(--amber)}
-.gc.off .veh,.gc.off .top{filter:brightness(0);opacity:.36}.gc.off{color:var(--ink2)}.gc .pr{display:flex;align-items:center;gap:5px;font:700 14.500px/1 UI,sans-serif;color:var(--ink)}.gc .pr .ic{width:18px;height:18px}
+.gc.off .veh,.gc.off .top{filter:brightness(0);opacity:.36}.gc.off .top.fl{filter:grayscale(1) brightness(.62);opacity:.62}.gc.off{color:var(--ink2)}.gc .pr{display:flex;align-items:center;gap:5px;font:700 14.500px/1 UI,sans-serif;color:var(--ink)}.gc .pr .ic{width:18px;height:18px}
 /* leaderboard */
 .bd{min-height:100%;max-width:640px;margin:0 auto;padding:0 max(20px,var(--sr)) calc(26px + var(--foot)) max(20px,var(--sl))}
 .bhead{padding:calc(64px + var(--st)) 2px 14px}.bhead h1{font-size:clamp(27px,7.600vw,38px);letter-spacing:-.6px}.bhead p{font:500 15.500px/1.35 UI,sans-serif;color:#c8cfe8;margin-top:3px;min-height:21px}
@@ -272,6 +272,8 @@ svg{display:block}.ic{width:24px;height:24px;flex:none;overflow:visible}
 .gander.idle .g-neck{animation:look 7s ease-in-out infinite}.mir .gander.idle .g-neck,.say .gander.idle .g-neck{animation-name:glance}.gander.idle .g-body{animation:breathe 2.600s ease-in-out infinite;transform-origin:92px 200px}
 .gander.honk .g-neck{animation:gh .2s 4 alternate}.gander.honk .g-beakb{opacity:1;transform:rotate(-20deg)}.gander.honk .g-wing{animation:flap .11s 6 alternate}
 .gander.yes .g-neck{animation:nod .24s 4 alternate ease-in-out}.gander.yes .g-lid,.g-lid.up{transform:translateY(-34px)}
+.rig .cloth{transform-origin:0 -34px;animation:wave .7s ease-in-out infinite alternate}.rig .cloth.b{animation-name:waveb}
+@keyframes wave{from{transform:skewY(-3.5deg)}to{transform:skewY(5deg) scaleX(.95)}}@keyframes waveb{from{transform:skewY(3.5deg)}to{transform:skewY(-5deg) scaleX(.95)}}
 .rider.honk .g-beakb{opacity:1;transform:rotate(-20deg)}
 /* bigger screens */
 @media(min-width:700px){#hud{padding-left:max(26px,var(--sl))}.fields>*{max-width:900px;margin-left:auto!important;margin-right:auto!important}.next,.leg1{left:max(26px,calc(50% - 450px),var(--sl))}.leg1{right:max(26px,calc(50% - 450px))}.hero{height:calc(clamp(300px,50vh,460px) + var(--st))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}.tile:nth-child(2){border-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.keep{max-width:460px!important;margin-left:max(0px,calc(50% - 450px))!important}.wrap{max-width:760px;margin:0 auto}.play,.res,.mk,.dr{border:solid #ffffff12;border-width:0 1px}body.solo{background:var(--deep)}#nav button{flex-direction:row;gap:10px;font-size:14.500px}}

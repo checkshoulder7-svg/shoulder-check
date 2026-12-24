@@ -10,7 +10,7 @@ const NONET = 'Can\'t reach the leaderboard right now. Check your internet and t
 Object.assign(BOARD, {
   on: true, tab: 'week', at: 0, going: null, d: store(BKEEP), ok: true,
   me: () => S0.bd && { id: S0.bd.id, key: S0.bd.key },
-  mine: () => { const w = thisWeek(); return { ...BOARD.me(), km: S0.km, wk: w.n, wkm: w.km, ...(w.p ? { prev: { wk: w.p[0], km: w.p[1] } } : {}), car: S0.car, top: S0.top }; },
+  mine: () => { const w = thisWeek(); return { ...BOARD.me(), km: S0.km, wk: w.n, wkm: w.km, ...(w.p ? { prev: { wk: w.p[0], km: w.p[1] } } : {}), car: S0.car, top: S0.top || S0.flag }; },
   /* what came back from the server: the boards, and sometimes news about this driver */
   take(r) {
     const old = BOARD.d && BOARD.d.wk === r.wk ? BOARD.d.week : null; BOARD.d = r; BOARD.at = Date.now(); BOARD.ok = true; store(BKEEP, { ...r, key: undefined, at: BOARD.at }); if (r.wk !== weekNo()) { S0.wk.o = Math.max(-2, Math.min(2, r.wk - (weekNo() - (S0.wk.o || 0)))); thisWeek(); }
