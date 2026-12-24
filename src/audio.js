@@ -57,6 +57,10 @@ const Snd = (() => {
     organ: t => [[60, 0], [64, .14], [67, .28], [72, .42], [67, .62], [72, .76]].forEach(([n, k]) => { tone(N(n), t + k, .2, { type: 'triangle', v: .2, a: .01 }); tone(N(n + 12), t + k, .2, { v: .08, a: .01 }); }),
     dixie: t => [[72, 0], [76, .12], [79, .24], [76, .36], [81, .48], [79, .66]].forEach(([n, k]) => hold(N(n), t + k, k > .6 ? .4 : .1, { v: .1, type: 'square', lp: 2200 })),
     bison: t => { hold(92, t, .9, { v: .34, lp: 420, q: 4, scoop: .7, end: .72 }); noise(t, .8, { f: 200, v: .3, q: 1, a: .1 }); },
+    bell: t => [[79, 0], [84, .16], [79, .32], [84, .48]].forEach(([n, k]) => { tone(N(n + 12), t + k, .5, { v: .16, a: .002 }); tone(N(n + 24), t + k, .22, { v: .06, a: .002 }); }),
+    viking: t => { hold(147, t, .4, { v: .2, lp: 760, scoop: .8 }); hold(196, t + .42, 1, { v: .22, lp: 860, scoop: .75, end: .9 }); hold(98, t + .42, 1, { v: .14, lp: 420 }); },
+    buzz: t => { for (let i = 0; i < 16; i++) tone(130 + 60 * Math.sin(i / 15 * Math.PI), t + i * .05, .06, { v: .42, type: 'sawtooth', lp: 900 }); },
+    prop: t => { for (let i = 0; i < 20; i++) { const g = t + i * (.085 - i * .002); tone(92 + i * 2, g, .05, { to: 70, v: .42, type: 'sawtooth', lp: 480 }); noise(g, .035, { f: 340, v: .5, q: 1, type: 'lowpass' }); } },
     ufo: t => tone(520, t, 1.3, { v: .2, to: 1240, vib: [7, 60], a: .12 }),
   };
   const api = {

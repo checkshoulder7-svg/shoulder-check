@@ -12,7 +12,7 @@ VER = json.loads(rd('version.json')); SITE_URL = os.environ.get('SITE_URL', '').
 face = lambda name, path, weight: f"@font-face{{font-family:{name};src:url(data:font/woff2;base64,{b64(F + path)}) format('woff2');font-weight:{weight};font-display:block}}\n"
 # Display is one heavy cut on purpose, whatever weight the CSS asks for. Overpass is only for road signs and licence plates.
 fonts = face('Display', '@fontsource/red-hat-display/files/red-hat-display-latin-800-normal.woff2', '100 900') + face('UI', '@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2', '300 700') + face('Overpass', '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2', '100 900')
-PARTS = ['signs.js', 'bank_c5.js', 'bank_m6.js', 'bank_air.js', 'bank_pro.js', 'bank_road.js', 'soft.js', 'art.js', 'rear.js', 'scene.js', 'marks.js', 'audio.js', 'core.js', 'fx.js', 'pics.js', 'views.js', 'mock.js', 'drills.js', 'boot.js']
+PARTS = ['signs.js', 'bank_c5.js', 'bank_m6.js', 'bank_air.js', 'bank_pro.js', 'bank_road.js', 'soft.js', 'art.js', 'rear.js', 'garage.js', 'toppers.js', 'scene.js', 'marks.js', 'audio.js', 'core.js', 'fx.js', 'pics.js', 'views.js', 'mock.js', 'drills.js', 'park.js', 'boot.js']
 # kind: 'page' (one file), 'web' (the website), 'app' (inside the Android file)
 def script(kind):
     p = PARTS[:-1] + {'web': ['board.js', 'web.js'], 'app': ['board.js', 'app.js']}.get(kind, []) + PARTS[-1:]
@@ -84,7 +84,7 @@ def page(kind, build=''):
 </html>
 """
 def expose(html):
-    t = html.replace("  go('home'); if (window.scStarted) scStarted();\n};", "  go('home'); window.__t={get S(){return S0},get cur(){return cur},Q,POOL,SIGNS,TOPICS,TRACKS,go,Snd,FX,parkSim,parkStep,parkHit,parkGrade,carPts,CAR,ask,THEMES,STOPS,rollBox,BOARD,weekNo,thisWeek,drive,VEHICLES,TOPPERS,GOALS,goalsNow,toCode,fromCode,FIRST,sideView,first,TASKS,ORDER,COUPLE,pickSet,dayNo,streakTick,streakNow,save,flush,ready,VER,PROP,ICON,Scene};\n};"); assert t != html; return t
+    t = html.replace("  go('home'); if (window.scStarted) scStarted();\n};", "  go('home'); window.__t={get S(){return S0},get cur(){return cur},Q,POOL,SIGNS,TOPICS,TRACKS,go,Snd,FX,parkSim,parkStep,LOTS,parkHit,parkGrade,carPts,CAR,angleSim,angleHit,angleGrade,ask,THEMES,STOPS,rollBox,BOARD,weekNo,thisWeek,drive,VEHICLES,TOPPERS,GOALS,goalsNow,toCode,fromCode,FIRST,sideView,first,TASKS,ORDER,COUPLE,pickSet,dayNo,streakTick,streakNow,save,flush,ready,VER,PROP,ICON,Scene,vehSvg,rearSvg,topperSvg,RCOL,GIFT,arrive};\n};"); assert t != html; return t
 def put(path, text): os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'w', encoding='utf-8').write(text)
 def site(out, web_html, hook=lambda h: h):
     """Writes one copy of the website. The build stamp is a fingerprint of everything in it, so any change makes a new version."""

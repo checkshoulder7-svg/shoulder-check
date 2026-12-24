@@ -19,6 +19,7 @@ const merge = o => { const f = fresh(); if (!o || typeof o !== 'object' || o.v !
   for (const [k, r] of Object.entries(ob(o.q)).slice(0, 3000)) if (id(k) && Array.isArray(r)) f.q[k] = r.slice(0, 6).map(x => num(x, 1e14)); if (Array.isArray(o.recent)) f.recent = o.recent.filter(x => typeof x === 'string' && id(x)).slice(-200);
   for (const [k, l] of Object.entries(ob(o.mocks))) if (has(TRACKS, k) && Array.isArray(l)) f.mocks[k] = l.slice(-20).map(m => ({ s: num(ob(m).s, 100), p: ob(m).p ? 1 : 0, d: num(ob(m).d) })); for (const [k, n] of Object.entries(ob(o.best)).slice(0, 60)) if (id(k)) f.best[k] = num(n); for (const [k, n] of Object.entries(ob(o.seen)).slice(0, 60)) if (id(k)) f.seen[k] = num(n);
   for (const k in ob(o.own)) if (has(VEHICLES, k) && o.own[k]) f.own[k] = 1; for (const k in ob(o.tops)) if (has(TOPPERS, k) && o.tops[k]) f.tops[k] = 1; for (const k in f.box) f.box[k] = num(ob(o.box)[k], 999); for (const k in f.set) f.set[k] = ob(o.set)[k] !== false;
+  for (let i = 1; i <= f.stop; i++) reach(f, i); /* a town's gift is there for everyone who has been, even if it was added later */
   if (f.own[o.car]) f.car = o.car; if (f.tops[o.top]) f.top = o.top; if (typeof o.track === 'string' && has(TRACKS, o.track)) f.track = o.track;
   const w = ob(o.wk), b = ob(o.bd), tx = (x, r) => typeof x === 'string' && r.test(x); f.wk = { n: num(w.n, 1e5), km: num(w.km), p: Array.isArray(w.p) ? [num(w.p[0], 1e5), num(w.p[1])] : null, o: Math.max(-2, Math.min(2, Math.round(Number(w.o)) || 0)) };
   if (tx(b.id, /^[a-z0-9]{6,16}$/) && tx(b.key, /^[a-z0-9]{16,40}$/)) f.bd = { id: b.id, key: b.key, name: String(b.name || '').replace(/[<>&"]/g, '').slice(0, 16), rank: num(b.rank), wk: num(b.wk, 1e5), won: ob(b.won).box ? { rank: num(b.won.rank), of: num(b.won.of), km: num(b.won.km), box: has(f.box, b.won.box) ? b.won.box : 'tin' } : null };
@@ -106,8 +107,14 @@ const STOPS = [
   { n: 'Thompson', km: 1664, th: 'winter', box: 'gold', nuts: 100, say: 'Last big gas station for a very long time.' },
   { n: 'Split Lake', km: 1809, th: 'north', box: 'chrome', nuts: 80, say: 'Gravel. Leave more room.' },
   { n: 'Gillam', km: 1960, th: 'north', box: 'gold', say: 'The road ends here. Load your car on the train.' },
-  { n: 'Churchill', km: 2256, th: 'north', box: 'gold', car: 'tund', say: 'You took the train. Everyone does. Watch for bears.' },
+  { n: 'Churchill', km: 2256, th: 'north', box: 'gold', say: 'You took the train. Everyone does. Watch for bears.' },
 ];
+/* some towns give away a vehicle or a roof topper. `at` in the art files says which, and nothing else ever hands those out */
+const GIFT = {}; for (const [k, T] of [['car', VEHICLES], ['top', TOPPERS]]) for (const id in T) if (T[id].at) { STOPS.find(p => p.n === T[id].at)[k] = id; GIFT[id] = T[id].at; }
+const gifts = p => [p.car && VEHICLES[p.car].n, p.top && TOPPERS[p.top].n].filter(Boolean);
+/* reached a town: everything it gives goes into the save */
+const reach = (s, i) => { const p = STOPS[i]; if (p.car) s.own[p.car] = 1; if (p.top) s.tops[p.top] = 1; return p; };
+const arrive = () => { const l = []; while (S0.stop < STOPS.length - 1 && S0.km >= STOPS[S0.stop + 1].km) { const p = reach(S0, ++S0.stop); if (p.box) S0.box[p.box]++; if (p.nuts) S0.nuts += p.nuts; l.push(p); } return l; };
 const kmFor = combo => combo >= 8 ? 2 : 1;
 /* km driven this week, for the leaderboard. Weeks start on Monday, Manitoba time, like the server's. */
 const weekNo = () => { let d; try { const p = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Winnipeg', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value; d = Date.UTC(+p.year, p.month - 1, +p.day) / 864e5; } catch (e) { d = dayNo(); } return Math.floor((d + 3) / 7) + (S0.wk.o || 0); };
@@ -121,13 +128,13 @@ const themeNow = () => STOPS[here()].th;
 
 /* ---- rewards ---- */
 const RAR = ['Common', 'Rare', 'Epic', 'Legendary'], RCOL = ['#7edb8b', '#59b7ff', '#c08bff', '#ffcb14'];
-const PRICE = { car: [300, 900, 2200, 5000], top: [150, 400, 900, 2000] };
+const PRICE = { car: [400, 1200, 3000, 7000], top: [200, 550, 1300, 3000] };
 const owned = (k, id) => k === 'car' ? !!S0.own[id] : !!S0.tops[id];
-const lootOf = (k, r) => Object.keys(k === 'car' ? VEHICLES : TOPPERS).filter(id => (k === 'car' ? VEHICLES : TOPPERS)[id].r === r && !owned(k, id) && id !== 'tund');
+const lootOf = (k, r) => Object.keys(k === 'car' ? VEHICLES : TOPPERS).filter(id => (k === 'car' ? VEHICLES : TOPPERS)[id].r === r && !owned(k, id) && !GIFT[id]);
 const give = (k, id) => { if (k === 'car') S0.own[id] = 1; else S0.tops[id] = 1; save(); };
 const rollBox = tier => {
   const base = { tin: [10, 22], chrome: [28, 50], gold: [80, 130] }[tier], out = [{ k: 'nuts', n: base[0] + rnd(base[1] - base[0]) }];
-  const odds = { tin: [[0, .3], [1, .05]], chrome: [[0, .26], [1, .28], [2, .08]], gold: [[1, .35], [2, .45], [3, .2]] }[tier]; let r = Math.random(), rar = -1; for (const [k, p] of odds) { if (r < p) { rar = k; break; } r -= p; } if (rar < 0 && !S0.seen.box1) rar = 0; S0.seen.box1 = 1; /* the first box always has something in it */
+  const odds = { tin: [[0, .26], [1, .04]], chrome: [[0, .24], [1, .24], [2, .05]], gold: [[1, .4], [2, .4], [3, .1]] }[tier]; let r = Math.random(), rar = -1; for (const [k, p] of odds) { if (r < p) { rar = k; break; } r -= p; } if (rar < 0 && !S0.seen.box1) rar = 0; S0.seen.box1 = 1; /* the first box always has something in it */
   if (rar >= 0) { for (const d of [0, 1, -1, 2, -2, 3, -3]) { const q = rar + d; if (q < 0 || q > 3) continue; const c = [...lootOf('car', q).map(id => ({ k: 'car', id, r: q })), ...lootOf('top', q).map(id => ({ k: 'top', id, r: q }))]; if (c.length) { out.push(pick(c)); break; } } if (out.length < 2) out.push({ k: 'nuts', n: 40 * (rar + 1), extra: 1 }); }
   return out;
 };

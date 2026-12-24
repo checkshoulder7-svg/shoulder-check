@@ -10,7 +10,7 @@ It works on iPhone, Android and computers. Open the link on a phone and it shows
 
 - Practice questions and timed practice tests for Class 5, motorcycle, Class 1 to 4 and air brakes
 - 107 road signs
-- Road test drills: shoulder checks, parallel parking, who goes first, walk-around
+- Road test drills: shoulder checks, parallel parking, angle parking, who goes first, walk-around
 - A 2,256 km road trip from Winnipeg to Churchill, one right answer at a time
 - A leaderboard that starts over every Monday
 
