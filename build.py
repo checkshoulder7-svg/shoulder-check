@@ -14,9 +14,10 @@ face = lambda name, path, weight: f"@font-face{{font-family:{name};src:url(data:
 fonts = face('Display', '@fontsource/red-hat-display/files/red-hat-display-latin-800-normal.woff2', '100 900') + face('UI', '@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2', '300 700') + face('Overpass', '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2', '100 900')
 PARTS = ['signs.js', 'bank_c5.js', 'bank_m6.js', 'bank_air.js', 'bank_pro.js', 'bank_road.js', 'soft.js', 'art.js', 'rear.js', 'garage.js', 'toppers.js', 'scene.js', 'marks.js', 'audio.js', 'core.js', 'fx.js', 'pics.js', 'views.js', 'mock.js', 'drills.js', 'park.js', 'boot.js']
 # kind: 'page' (one file), 'web' (the website), 'app' (inside the Android file)
+GUIDE = hashlib.sha256(open(R + 'guide/install-guide.pdf', 'rb').read()).hexdigest()[:8]
 def script(kind):
     p = PARTS[:-1] + {'web': ['board.js', 'web.js'], 'app': ['board.js', 'app.js']}.get(kind, []) + PARTS[-1:]
-    s = f"const VER = {json.dumps(VER)};\n" + '\n'.join(f"/* ==== {f} ==== */\n{rd(f)}" for f in p).replace('@SITE@', LIVE).replace('@API@', SCORES); assert '</script' not in s.lower(); return s
+    s = f"const VER = {json.dumps(VER)};\n" + '\n'.join(f"/* ==== {f} ==== */\n{rd(f)}" for f in p).replace('@SITE@', LIVE).replace('@API@', SCORES).replace('@GUIDE@', GUIDE); assert '</script' not in s.lower(); return s
 def styles(kind):
     c = rd('style.css') + (rd('web.css') if kind == 'web' else '')
     # vh fallback for phone browsers that don't know dvh
@@ -90,6 +91,7 @@ def site(out, web_html, hook=lambda h: h):
     """Writes one copy of the website. The build stamp is a fingerprint of everything in it, so any change makes a new version."""
     os.makedirs(out + 'icons', exist_ok=True)
     for f in os.listdir(R + 'web-icons'): shutil.copy(R + 'web-icons/' + f, out + 'icons/' + f)
+    shutil.copy(R + 'guide/install-guide.pdf', out + 'Shoulder-Check-Install-Guide.pdf') # what "Send it to a friend" sends
     man = json.dumps({'name': 'Shoulder Check: Manitoba driving quiz', 'short_name': 'Shoulder Check', 'description': DESC, 'lang': 'en-CA', 'start_url': './', 'scope': './', 'display': 'standalone', 'display_override': ['fullscreen', 'standalone'], 'background_color': '#141a30', 'theme_color': '#0f1427', 'categories': ['education', 'games'],
         'icons': [{'src': f'icons/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)] + [{'src': f'icons/mask-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'maskable'} for n in (192, 512)],
         'screenshots': [{'src': f'icons/shot-{i}.jpg', 'sizes': '780x1688', 'type': 'image/jpeg', 'form_factor': 'narrow', 'label': t} for i, t in ((1, 'Pick what to study'), (2, 'Every answer explained'), (3, 'Drive to Churchill')) if os.path.exists(R + f'web-icons/shot-{i}.jpg')]}, indent=1)
@@ -101,6 +103,6 @@ def site(out, web_html, hook=lambda h: h):
 if __name__ == '__main__':
     html = page('page'); put(R + 'out/index.html', html); put(R + 'out/test.html', expose(html)); put(R + 'out/app.html', page('app')); print('single page', round(len(html.encode()) / 1024), 'KB')
     for k in ('page', 'web', 'app'):
-        put(R + 'all.js', '{\n' + script(k) + '\n}'); r = subprocess.run(['node', '--check', R + 'all.js'], capture_output=True, text=True); print(k, 'script:', r.stderr[:1500] or 'ok')
+        put(R + 'all.js', '{\n' + script(k) + '\n}'); r = subprocess.run(['node', '--check', R + 'all.js'], capture_output=True, text=True); print(k, 'script:', r.stderr[:1500] or 'ok'); assert not r.returncode, 'the script does not parse'
     if os.path.isdir(R + 'web-icons'):
         w = page('web'); print('website version', VER['n'], 'build', site(R + 'site/', w), '| test copy', site(R + 'out/site/', w, expose))

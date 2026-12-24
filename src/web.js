@@ -13,7 +13,27 @@ const gl = k => `<i class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="curr
 WEB.view = () => { const c = ovl.hidden || $('.unbox', ovl) ? '#0f1427' : '#0a0d1c', m = $('meta[name=theme-color]'), s = $('#sbar'); if (m.content !== c) m.content = c; if (s) s.style.backgroundColor = c; };
 /* ---- sending the link ---- */
 const copyLink = async () => { try { await navigator.clipboard.writeText(LINK); return true; } catch (e) { const t = el(`<textarea readonly style="position:fixed;left:0;top:0;opacity:0">${LINK}</textarea>`); document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); return ok; } };
-const sendIt = async b => { tap(); if (navigator.share && isPhone) { try { await navigator.share({ title: 'Shoulder Check', text: 'Could you pass the Manitoba driving test? Try this free quiz game.', url: LINK }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } const ok = await copyLink(), t = b.innerHTML; b.textContent = ok ? 'Link copied' : LINK; setTimeout(() => { if (b.isConnected) b.innerHTML = t; }, 2600); };
+/* "Send it to a friend" sends the install guide, a PDF with the link and the steps for both kinds of phone. A phone only opens its
+   share menu right after a tap, so the file is fetched ahead of time. It's kept in a store of its own, so it downloads once. */
+const GUIDE = LINK + 'Shoulder-Check-Install-Guide.pdf', GUIDEV = '@GUIDE@', GNAME = 'Shoulder Check Install Guide.pdf';
+let guide = null, guideP = null;
+const getGuide = () => guideP || (guideP = (async () => {
+  const u = GUIDE + '?v=' + GUIDEV; let r = null, c = null; try { c = await caches.open('install-guide'); r = await c.match(u); } catch (e) {}
+  if (!r) { r = await fetch(u); if (!r.ok) throw new Error('no guide'); if (c) try { for (const k of await c.keys()) await c.delete(k); await c.put(u, r.clone()); } catch (e) {} }
+  return guide = new File([await r.blob()], GNAME, { type: 'application/pdf' });
+})().catch(e => { guideP = null; throw e; }));
+const canSendFile = f => { try { return !!(isPhone && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
+const PITCH = 'Could you pass the Manitoba driving test? Try this free quiz game. The PDF shows how to put it on your phone. ';
+const sendIt = async b => {
+  tap(); if (b.disabled) return; const t = b.dataset.t || (b.dataset.t = b.innerHTML), say = (x, ms = 2600) => { b.textContent = x; if (ms) setTimeout(() => { if (b.isConnected && b.textContent === x) b.innerHTML = t; }, ms); };
+  if (!guide) { say('Getting the guide', 0); b.disabled = true; try { await Promise.race([getGuide(), new Promise((_, no) => setTimeout(no, 12000))]); } catch (e) {} b.disabled = false; b.innerHTML = t; }
+  const gone = e => e && e.name === 'AbortError', late = e => e && e.name === 'NotAllowedError'; /* closed the menu; or the download took so long that the phone wants a new tap */
+  if (guide && canSendFile(guide)) { try { await navigator.share({ files: [guide], title: 'Shoulder Check', text: PITCH + LINK }); return; } catch (e) { if (gone(e)) return; if (late(e)) return say('Ready. Tap to send', 9000); } }
+  if (navigator.share && isPhone) { try { await navigator.share({ title: 'Shoulder Check', text: PITCH, url: guide ? GUIDE : LINK }); return; } catch (e) { if (gone(e)) return; if (late(e)) return say('Ready. Tap to send', 9000); } }
+  if (guide) { const a = document.createElement('a'), u = URL.createObjectURL(guide); a.href = u; a.download = GNAME; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3e4); }
+  const ok = await copyLink(); say(guide ? (ok ? 'Guide saved, link copied' : 'Guide saved') : ok ? 'Link copied' : LINK, 4000);
+};
+if (isPhone) setTimeout(() => { const c = navigator.connection; if (navigator.onLine !== false && !(c && c.saveData)) getGuide().catch(() => {}); }, 5000);
 /* ---- putting it on the phone ---- */
 let askInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; if ($('.inst', ovl)) installCard(); });
 addEventListener('appinstalled', () => { askInstall = null; $$('.getapp').forEach(x => x.remove()); if ($('.inst', ovl)) { closeOvl(); } });
