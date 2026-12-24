@@ -2,37 +2,22 @@
 import sys,time
 from playwright.sync_api import sync_playwright
 U='http://localhost:8123/?server=http://localhost:8787'
-def tapmain(g):
-    for a in ['no','settle','buy','roll','end','nobid','lots']:
-        if a=='lots':
-            if not g.query_selector('[data-a=fold]'): return
-            g.click('[data-a=lots]'); 
-            for _ in range(12):
-                e=g.query_selector('.sheet [data-a=mort]:not([disabled]),.sheet [data-a=sell]:not([disabled])')
-                if not e or g.query_selector('.sheet [data-a=settle]'): break
-                e.click(); g.wait_for_timeout(250)
-            if not g.query_selector('.sheet [data-a=settle]'):
-                g.click('.sheet [data-a=shut]'); g.click('[data-a=fold]'); g.click('[data-a=fold-now]')
-            return
-        e=g.query_selector(f'[data-a={a}]:not([disabled])')
-        if e:
-            try: e.click(timeout=400)
-            except Exception: pass
-            return
+import sys as _s; _s.path.insert(0,__file__.rsplit('/',1)[0])
+from multi_tap import tapmain
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     errs=[]
     def phone(n):
-        c=b.new_context(viewport={'width':390,'height':760},device_scale_factor=2,has_touch=True,is_mobile=True); g=c.new_page(); g.on('pageerror',lambda e:errs.append(n+': '+str(e))); g.goto(U); g.fill('#nm',n); return g
+        c=b.new_context(viewport={'width':390,'height':760},device_scale_factor=2,has_touch=True,is_mobile=True); c.add_init_script('window.CL_STILL=1'); g=c.new_page(); g.on('pageerror',lambda e:errs.append(n+': '+str(e))); g.goto(U); g.fill('#nm',n); return g
     a,c,d=phone('Ana'),phone('Bo'),phone('Cy')
-    a.click('[data-a=new]'); a.wait_for_selector('.code'); code=a.inner_text('.code'); print('code',code)
+    a.click('[data-a=new]'); a.wait_for_selector('.codebox .big'); code=a.inner_text('.codebox .big'); print('code',code)
     for g in (c,d):
-        g.click('[data-a=join]'); g.fill('#cd',code); g.click('[data-a=join-go]'); g.wait_for_selector('.pl >> nth=1')
-    a.wait_for_selector('.pl >> nth=2'); a.screenshot(path='/tmp/m1.png')
+        g.click('[data-a=join]'); g.fill('#cd',code); g.click('[data-a=join-go]'); g.wait_for_selector('.seat img >> nth=1')
+    a.wait_for_selector('.seat img >> nth=2'); a.screenshot(path='/tmp/m1.png')
     # colour + options reach everyone
-    d.click('[data-a=color][data-c="5"]'); a.click('[data-a=opt][data-k=rounds][data-v="0"]'); d.wait_for_timeout(300)
-    assert d.evaluate("__cl.S.opts.rounds")==0 and a.evaluate("__cl.S.players[2].c")==5
-    a.click('[data-a=start]'); [g.wait_for_selector('#board') for g in (a,c,d)]
+    d.click('[data-a=color][data-c="5"]'); a.click('[data-a=options]'); a.click('[data-a=opt][data-k=rounds][data-v="0"]'); a.wait_for_timeout(200); a.click('.sheet .fixed [data-a=shut]'); d.wait_for_timeout(300)
+    assert d.evaluate("__cl.S.opts.rounds")==0 and a.evaluate("__cl.S.players[2].c")==5 and len(set(a.evaluate('__cl.S.players.map(p=>p.tk)')))==3
+    a.click('[data-a=start]'); [g.wait_for_selector('#dock') for g in (a,c,d)]
     def play(gs,secs):
         t=time.time()
         while time.time()-t<secs:
@@ -50,8 +35,12 @@ with sync_playwright() as p:
         if not same: print('DRIFT',errs,g.evaluate("({b:__cl.busy,d:__cl.D.seq,s:__cl.S.seq,ev:__cl.S.ev,D:__cl.D.players,S:__cl.S.players,sc:__cl.screen,v:document.visibilityState})")); sys.exit(1)
     a.screenshot(path='/tmp/m2.png')
     # a trade offer
+    for _ in range(80): # wait for a moment with no card in the way
+        if a.query_selector('.acts [data-a=trade]:not([disabled])') and not a.query_selector('#card .dc') and not a.evaluate('__cl.busy'): break
+        for g in (a,c,d): tapmain(g)
+        a.wait_for_timeout(250)
     a.click('.acts [data-a=trade]'); a.click('[data-a=t-who] >> nth=0'); 
-    a.click('[data-a=t-cash][data-k=give][data-n="100"]:not([disabled])'); lots=a.query_selector_all('[data-a=t-lot][data-k=get]:not([disabled])')
+    a.click('[data-a=t-cash][data-k=give][data-n="1000"]:not([disabled])'); lots=a.query_selector_all('[data-a=t-lot][data-k=get]:not([disabled])')
     if lots: lots[0].click()
     a.screenshot(path='/tmp/m3.png'); a.click('[data-a=t-send]'); a.wait_for_timeout(900)
     who=[g for g in (c,d) if g.query_selector('[data-a=yes]')]; print('offer reached',len(who)); 
@@ -62,9 +51,9 @@ with sync_playwright() as p:
     d=None
     e=phone('Cy2'); e.click('[data-a=join]'); e.fill('#cd',code); e.click('[data-a=join-go]'); e.wait_for_selector('[data-a=seats]'); e.click('[data-a=seats]'); e.screenshot(path='/tmp/m5.png'); e.click(f'[data-a=sit][data-id={id}]'); e.wait_for_timeout(700); print('sat',e.evaluate('__cl.you')==id, st(a)['away'])
     # reload = same seat
-    c.reload(); c.wait_for_selector('[data-a=re-online]'); c.click('[data-a=re-online]'); c.wait_for_selector('#board'); print('back', c.evaluate('__cl.you'))
+    c.reload(); c.wait_for_selector('[data-a=re-online]'); c.click('[data-a=re-online]'); c.wait_for_selector('#dock'); print('back', c.evaluate('__cl.you'))
     # wrong code
     w=phone('Nob'); w.click('[data-a=join]'); w.fill('#cd','ZZZZ'); w.click('[data-a=join-go]'); w.wait_for_timeout(900); print('wrong code:',w.inner_text('#toast'))
     # leave
-    c.click('[data-a=menu]'); c.click('[data-a=leave]'); c.click('[data-a=leave-now]'); a.wait_for_timeout(600); print('left',st(a)['bot'])
+    c.evaluate('__cl.A.menu()'); c.click('[data-a=leave]'); c.click('[data-a=leave-now]'); a.wait_for_timeout(600); print('left',st(a)['bot'])
     print('errors',errs); b.close()

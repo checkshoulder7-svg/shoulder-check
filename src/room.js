@@ -6,7 +6,7 @@ const GONE = 25000 // how long the table waits for a dropped phone on its turn
 export const SAYS = ['Nice one', 'Ouch', 'Pay up', 'Deal?', 'No chance', 'Your turn!']
 
 export class Room {
-  constructor(io, data, seed) { this.io = io; this.S = data ? data.S : G.create(seed); this.keys = data ? data.keys : {}; this.nid = data ? data.nid : 1 }
+  constructor(io, data, seed) { this.io = io; if (data && data.S.v !== G.PROTO) data = null; this.S = data ? data.S : G.create(seed); this.keys = data ? data.keys : {}; this.nid = data ? data.nid : 1 }
   data() { return { S: this.S, keys: this.keys, nid: this.nid } }
   here(pid) { return this.io.conns().some(c => c.id === pid) }
   packet(pid, now) { return { t: 's', s: G.view(this.S), you: pid || null, now } }
@@ -20,7 +20,7 @@ export class Room {
       let pid = this.keys[key]; c.hi = true; c.key = key
       if (pid && !G.P(S, pid)) pid = null
       if (!pid && S.phase === 'lobby') {
-        const id = 'p' + this.nid, e = G.addPlayer(S, id, m.name)
+        const id = 'p' + this.nid, e = G.addPlayer(S, id, m.name, false, m.w)
         if (!e) { this.nid++; pid = this.keys[key] = id }
       }
       if (pid) this.seat(c, pid)
@@ -66,14 +66,16 @@ export class Room {
     if (S.auction) L.push([S.auction.ends, () => G.tick(S, Math.max(this.now, S.auction.ends))])
     const a = G.answers(S, now)
     if (a) L.push([t0 + a[2], () => G.act(S, a[0], a[1], this.now)])
+    const c = G.spotted(S); if (c) L.push([c.due, () => G.act(S, c.to, { t: 'collect', id: c.id }, this.now)])
     const w = G.waiting(S), p = w && G.P(S, w)
     if (p) {
-      const play = soft => () => { const m = G.houseMove(S, w, soft); let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e) G.act(S, w, { t: 'fold' }, this.now) }
+      const play = soft => () => { const m = G.houseMove(S, w, soft); let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
+      const stay = S.claims.length && S.step === 'manage' && !S.dues.length ? S.free + 350 + (S.seq * 137) % 1300 : 0 // hang around long enough for a landlord to notice
       // a computer player holds off while somebody reads its offer
       const asked = S.trades.some(t => t.from === w && !G.P(S, t.to).bot && !G.P(S, t.to).away)
-      if (p.bot) L.push([t0 + (asked ? 15000 : S.step === 'manage' ? 500 : 900), () => { if (asked) S.trades = S.trades.filter(t => t.from !== w); play(false)() }])
-      else if (p.away) L.push([Math.max(p.away + GONE, t0 + 1200), play(true)])
-      else if (S.opts.timer) L.push([t0 + S.opts.timer * 1000, play(true)])
+      if (p.bot) L.push([Math.max(stay, t0 + (asked ? 15000 : S.step === 'manage' ? 500 : 900)), () => { if (asked) S.trades = S.trades.filter(t => t.from !== w); play(false)() }])
+      else if (p.away) L.push([Math.max(p.away + GONE, t0 + 1200, stay), play(true)])
+      else if (S.opts.timer) L.push([Math.max(t0 + S.opts.timer * 1000, stay), play(true)])
     }
     return L.sort((x, y) => x[0] - y[0])[0] || null
   }

@@ -8,8 +8,8 @@ for (let g = 0; g < M; g++) {
   let now = 0, who = G.cur(S).id, rolls = 0, last = null, k = 0
   const fail = x => { bad++; why[x] = (why[x] || 0) + 1 }
   while (S.phase === 'play' && k++ < 30000) {
-    const a = G.answers(S, now); let id, m
-    if (a) { [id, m] = a; now += a[2] } else if (S.auction) { now = S.auction.ends; G.tick(S, now); continue } else { id = G.waiting(S); m = G.houseMove(S, id); now += 900 }
+    const a = G.answers(S, now), c = G.spotted(S); let id, m
+    if (c) { now = Math.max(now, c.due); id = c.to; m = { t: 'collect', id: c.id } } else if (a) { [id, m] = a; now += a[2] } else if (S.auction) { now = S.auction.ends; G.tick(S, now); continue } else { id = G.waiting(S); m = G.houseMove(S, id); now += 900; if (m.t === 'end' && S.claims.length) { if (G.act(S, id, m, S.free - 1) === undefined) fail('left before anyone could notice'); now = Math.max(now, S.free) } }
     const held = G.P(S, id).held
     if (m.t === 'roll') {
       if (rolls && !(last && last[0] === last[1])) fail('rolled again without a double')

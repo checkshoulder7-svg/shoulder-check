@@ -1,8 +1,8 @@
 def tapmain(g):
-    for a in ['no','settle','buy','roll','end','nobid','lots']:
+    for a in ['no','settle','collect','buy','roll','end','nobid','lots']:
         if a=='lots':
             if not g.query_selector('[data-a=fold]'): return
-            g.click('[data-a=lots]'); 
+            g.click('#card [data-a=lots]'); 
             for _ in range(12):
                 e=g.query_selector('.sheet [data-a=mort]:not([disabled]),.sheet [data-a=sell]:not([disabled])')
                 if not e or g.query_selector('.sheet [data-a=settle]'): break

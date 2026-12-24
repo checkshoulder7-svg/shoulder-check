@@ -1,6 +1,7 @@
 // Corner Lot online: one Durable Object per game, reached by its four-letter code.
 import { DurableObject } from 'cloudflare:workers'
 import { Room } from '../src/room.js'
+import { PROTO } from '../src/engine.js'
 
 const ABC = 'BCDFGHJKLMNPQRSTVWXZ', KEEP = 7 * 864e5
 const cors = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' }
@@ -9,7 +10,7 @@ export class Table extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env)
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
-    ctx.blockConcurrencyWhile(async () => { const d = await ctx.storage.get('room'); if (d) this.open(d) })
+    ctx.blockConcurrencyWhile(async () => { const d = await ctx.storage.get('room'); if (d && d.S && d.S.v === PROTO) this.open(d) }) // a game from an older version can't be carried on
   }
   open(d) {
     const wrap = ws => {

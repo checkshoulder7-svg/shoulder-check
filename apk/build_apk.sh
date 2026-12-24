@@ -35,7 +35,7 @@ cat > $A/AndroidManifest.xml <<'X'
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application android:allowBackup="true" android:appCategory="game" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:theme="@style/App">
-        <activity android:configChanges="density|fontScale|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="true" android:launchMode="singleTask" android:name="app.cornerlot.game.MainActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize">
+        <activity android:configChanges="density|fontScale|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="true" android:launchMode="singleTask" android:name="app.cornerlot.game.MainActivity" android:screenOrientation="fullUser" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -51,7 +51,7 @@ cat > $A/res/values/strings.xml <<'X'
 X
 cat > $A/res/values/colors.xml <<'X'
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="amber">#fff4f2ec</color><color name="night">#ff1d1f22</color><color name="clear">#00000000</color></resources>
+<resources><color name="amber">#ffdca673</color><color name="night">#ff07080d</color><color name="clear">#00000000</color></resources>
 X
 # full screen: no status bar, no navigation bar, and drawn right around the camera cutout
 S='<item name="android:windowBackground">@color/night</item><item name="android:windowFullscreen">true</item><item name="android:statusBarColor">@color/clear</item><item name="android:navigationBarColor">@color/clear</item><item name="android:colorAccent">@color/amber</item>'
@@ -116,7 +116,7 @@ cat > $A/smali/app/cornerlot/game/MainActivity.smali <<'M'
     const/16 v2, 0x80
     invoke-virtual {v1, v2}, Landroid/view/Window;->addFlags(I)V
 
-    const v2, -0xe2e0de
+    const v2, -0xf8f7f3
     invoke-virtual {v0, v2}, Landroid/webkit/WebView;->setBackgroundColor(I)V
     const/4 v2, 0x2
     invoke-virtual {v0, v2}, Landroid/webkit/WebView;->setOverScrollMode(I)V

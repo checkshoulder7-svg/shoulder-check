@@ -2,7 +2,7 @@ import { Room } from './room.js'
 import { PROTO } from './engine.js'
 export const store = { get(k, d) { try { const v = localStorage.getItem('cl.' + k); return v === null ? d : JSON.parse(v) } catch { return d } }, set(k, v) { try { v === undefined ? localStorage.removeItem('cl.' + k) : localStorage.setItem('cl.' + k, JSON.stringify(v)) } catch {} } }
 export const key = (() => { let k = store.get('key'); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('key', k) } return k })()
-const hi = name => ({ t: 'hi', v: PROTO, k: key, name })
+const hi = name => ({ t: 'hi', v: PROTO, k: key, name, w: store.get('piece', undefined) })
 
 // Every kind of game looks the same from the screens: link.send(obj), link.close(), and on({...}) for what comes back.
 export function online(server, code, name, on) {
@@ -32,7 +32,7 @@ export function local(kind, name, on, saved) {
     save: d => { if (!dead) store.set(kind, d) },
     wake: ms => { clearTimeout(timer); if (ms !== null && !dead) timer = setTimeout(() => room.tick(Date.now()), ms) }
   }, saved, crypto.getRandomValues(new Int32Array(1))[0])
-  if (saved) { room.S.actAt = Date.now(); if (room.S.auction) room.S.auction.ends = Date.now() + 10000; for (const p of room.S.players) if (!p.bot) p.away = Date.now() }
+  if (saved) { room.S.actAt = Date.now(); room.S.free = 0; for (const c of room.S.claims || []) c.due = Date.now() + 1500; if (room.S.auction) room.S.auction.ends = Date.now() + 10000; for (const p of room.S.players) if (!p.bot) p.away = Date.now() }
   const me = mk(m => queueMicrotask(() => { if (!dead) on.msg(JSON.parse(JSON.stringify(m))) }))
   queueMicrotask(() => { on.up(); room.message(me, hi(name), Date.now()) })
   return {
