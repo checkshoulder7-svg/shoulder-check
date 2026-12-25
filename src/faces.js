@@ -1,12 +1,12 @@
 // Every picture in the game, drawn in code: landmarks, tiles, postcards, the ground of the city.
 import { BOARD } from './engine.js'
-import { CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, ROAD, PAVE, CUT, AW, MAIN, OUT, side, spot } from './plan.js'
+import { CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, ROAD, PAVE, CUT, AW, MAIN, OUT, side, spot, HALF } from './plan.js'
 
 export const COLORS = ['#e0894a', '#5aa3dd', '#dcbd50', '#55bd8c', '#a087da', '#d66d9c']
 export const CNAMES = ['Orange', 'Blue', 'Yellow', 'Green', 'Purple', 'Pink']
 // [deep, mid, bright] for each set of cities: dusk colours, kept low so the board is easy to look at for an hour
 export const SETS = [['#0b1a22', '#17434b', '#62b3a6'], ['#1e0f1c', '#59294f', '#cd84ba'], ['#200f0e', '#652a27', '#d5736a'], ['#1d190d', '#56471a', '#ceb157'], ['#0c1527', '#26436f', '#78a3d1'], ['#20140a', '#673d15', '#dc9049'], ['#0d1b17', '#235040', '#8bb676'], ['#130f29', '#3e316f', '#9f8bda']]
-const OTHER = { hub: ['#11131f', '#2f3550', '#99a1c4'], svc: ['#0c1a24', '#1c4458', '#74aec2'], mail: ['#191420', '#43303f', '#b99585'], tax: ['#141420', '#34344a', '#9896b0'], payday: ['#1e1518', '#5c3a30', '#d8a562'], customs: ['#1b1015', '#50222b', '#c07d68'], layover: ['#0c1a22', '#1d4750', '#7fb8ae'], search: ['#1b1015', '#50222b', '#c07d68'] }
+const OTHER = { hub: ['#11131f', '#2f3550', '#99a1c4'], svc: ['#0c1a24', '#1c4458', '#74aec2'], news: ['#0f1722', '#26405c', '#8fb3cf'], mail: ['#191420', '#43303f', '#b99585'], tax: ['#141420', '#34344a', '#9896b0'], payday: ['#1e1518', '#5c3a30', '#d8a562'], customs: ['#1b1015', '#50222b', '#c07d68'], layover: ['#0c1a22', '#1d4750', '#7fb8ae'], search: ['#1b1015', '#50222b', '#c07d68'] }
 export const hues = i => BOARD[i].k === 'lot' ? SETS[BOARD[i].g] : OTHER[BOARD[i].k]
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c }
 
@@ -61,6 +61,7 @@ const LAND = {
   Customs(k) { k.R(8, 34, 25, 56, 2); k.P(4, 35, 20.5, 22, 37, 35); k.R(40, 62, 8, 28, 2); k.C(44, 60, 6); k.at(44, 60, 1, -.42, () => { k.R(0, -3.6, 58, 7.2, 3.6); k.cut(() => { for (let i = 0; i < 4; i++) k.P(12 + i * 12, -3.8, 18 + i * 12, -3.8, 15 + i * 12, 3.8, 9 + i * 12, 3.8) }) }); k.C(92, 38, 0); k.cut(() => { k.R(13, 42, 15, 13, 1.5); k.R(13, 62, 15, 28, 1.5) }); k.C(20.5, 50.5, 3.6); k.R(15, 45, 11, 3, 1); k.R(0, 88, 100, 3) },
   Layover(k) { k.D('M8 40C10 20 26 10 42 14C58 18 66 32 62 48C57 43 51 42 47 46C43 39 36 37 31 41C27 35 20 34 17 38C14 36 10 37 8 40z'); k.cut(() => { k.L(1, 'M42 14C36 22 32 32 31 41'); k.L(1, 'M42 14C46 24 48 36 47 46') }, .7); k.L(2.6, 'M37 26L25 90'); k.x.lineCap = 'round'; k.x.lineJoin = 'round'; k.L(5, 'M44 79L70 74L92 48'); k.L(3, 'M50 78V90M74 72L82 90M66 75V90'); k.C(83, 40, 0); k.soft(.6, () => k.R(0, 89, 100, 2.5)) },
   'Random search'(k) { k.soft(.55, () => { k.R(18, 38, 56, 42, 6); k.L(3.5, 'M37 38V31C37 27 39 26 42 26H50C53 26 55 27 55 31V38'); k.cut(() => { k.R(28, 38, 2.5, 42); k.R(62, 38, 2.5, 42) }) }); k.cut(() => k.C(48, 46, 29)); k.L(6, 'M48 20A26 26 0 1 1 47.9 20'); k.x.lineCap = 'round'; k.L(10, 'M69 67L87 87'); k.x.font = "700 38px 'Big Shoulders',sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('!', 48, 48) },
+  'Late news'(k) { k.R(8, 22, 66, 62, 3); k.R(70, 34, 20, 50, 3); k.cut(() => { k.R(15, 30, 52, 9, 1); k.R(15, 45, 24, 20, 1.5); for (let i = 0; i < 4; i++) k.R(44, 45 + i * 6.2, 23, 2.6); for (let i = 0; i < 2; i++) k.R(15, 70 + i * 6.2, 52, 2.6); k.R(73.5, 40, 2.6, 38) }); k.soft(.55, () => { k.C(27, 55, 6.5) }) },
   Pass(k) { k.D('M10 32H90V44C84 44 82 47 82 51S84 58 90 58V70H10V58C16 58 18 55 18 51S16 44 10 44z'); k.cut(() => { k.L(1.8, 'M66 36V66'); k.P(26, 51, 34, 43, 40, 49, 52, 38, 57, 43, 40, 60) }) }
 }
 const masks = {}
@@ -103,16 +104,16 @@ export function tileFace(cv, i, st = {}) {
   if (b.p) {
     const bg = soil(i), mx = A / 2, my = B / 2, ex = out[0] * u, ey = out[1] * u, g = x.createLinearGradient(mx - ex, my - ey, mx + ex, my + ey); g.addColorStop(0, mix(bg, '#ffffff', .05)); g.addColorStop(.46, bg); g.addColorStop(.60, mix(bg, '#07080d', .40)); g.addColorStop(1, mix(bg, '#07080d', .52)); x.fillStyle = g; x.fillRect(0, 0, A, B)
     face(mx - ex / 2, my - ey / 2, () => pic(0, u * .90, mix(c, '#ffffff', .16), mix(c, m, .18)))
-    face(mx + ex / 2, my + ey / 2, () => { x.globalAlpha = st.dim ? .5 : 1; word(x, b.n, st.text ? -u * .115 : 0, u * .865, u * .33, 640, '#efe8dc'); if (st.text) word(x, st.text, u * .275, u * .84, u * .22, st.own ? 640 : 520, st.own ? '#f0dfc0' : 'rgba(214,206,214,.70)', 1.35); x.globalAlpha = 1 })
+    face(mx + ex / 2, my + ey / 2, () => { x.globalAlpha = st.dim ? .5 : 1; word(x, b.n, st.text ? -u * .115 : 0, u * .865, u * .33, 640, '#efe8dc'); if (st.text) word(x, st.text, u * .275, u * .84, u * .22, st.own || st.hot ? 640 : 520, st.hot > 0 ? '#ffc46b' : st.hot < 0 ? '#8f8b9c' : st.own ? '#f0dfc0' : 'rgba(214,206,214,.70)', 1.35); x.globalAlpha = 1 })
     return cv
   }
   const W = q % 2 ? B : A, H = q % 2 ? A : B, big = !out[0] && !out[1], wide = W > H, bg = shade(i), g = x.createLinearGradient(0, 0, 0, B); g.addColorStop(0, mix(bg, '#1a1c28', .30)); g.addColorStop(1, mix(bg, '#08090e', .34)); x.fillStyle = g; x.fillRect(0, 0, A, B)
-  face(A / 2, B / 2, () => { const size = u * (big ? st.text ? .82 : .96 : wide ? .56 : .82), h = u * (big ? .27 : .25), p = st.text ? u * .19 : 0, gap = u * (big ? .10 : wide ? .06 : .12), all = size + gap + h + (p ? p + u * .07 : 0), top = -all / 2, flip = st.up && !big, y = flip ? top + h + gap + size / 2 : top + size / 2
+  face(A / 2, B / 2, () => { const size = u * (big ? st.text ? .74 : .86 : wide ? .56 : .82), h = u * (big ? .27 : .25), p = st.text ? u * .19 : 0, gap = u * (big ? .10 : wide ? .06 : .12), all = size + gap + h + (p ? p + u * .07 : 0), top = -all / 2, flip = st.up && !big, y = flip ? top + h + gap + size / 2 : top + size / 2
     pic(y, size, mix(c, DUSK, .20), mix(mix(c, m, .5), DUSK, .26)); word(x, b.n, flip ? top + h / 2 : top + size + gap + h / 2, W * .90, h, 560, '#bdb7c6'); if (p) word(x, st.text, top + size + gap + h + u * .07 + p / 2, W * .8, p, 600, '#e8c79a', 1.3) })
   return cv
 }
-export function ground() { // the city floor from above, 8 x 8 units: dark blocks, the roundabout, and streets with the lamps on
-  const S = 150, W = 8 * S, c = canvas(W, W), x = c.getContext('2d'), X = a => (a + 4) * S, bar = (a, b, w, d, f) => { x.fillStyle = f; x.fillRect(X(a), X(b), w * S, d * S) }, disc = (r, f) => { x.fillStyle = f; x.beginPath(); x.arc(X(0), X(0), r * S, 0, 7); x.fill() }, ring = (r, w, f, a = 0, b = 7) => { x.strokeStyle = f; x.lineWidth = w * S; x.beginPath(); x.arc(X(0), X(0), r * S, a, b); x.stroke() }
+export function ground() { // the city floor from above, 2 HALF across: dark blocks, the roundabout, and streets with the lamps on
+  const S = 150, W = 2 * HALF * S, c = canvas(W, W), x = c.getContext('2d'), X = a => (a + HALF) * S, bar = (a, b, w, d, f) => { x.fillStyle = f; x.fillRect(X(a), X(b), w * S, d * S) }, disc = (r, f) => { x.fillStyle = f; x.beginPath(); x.arc(X(0), X(0), r * S, 0, 7); x.fill() }, ring = (r, w, f, a = 0, b = 7) => { x.strokeStyle = f; x.lineWidth = w * S; x.beginPath(); x.arc(X(0), X(0), r * S, a, b); x.stroke() }
   const blob = (a, b, r, col, o) => { const g = x.createRadialGradient(X(a), X(b), 0, X(a), X(b), r * S); g.addColorStop(0, `rgba(${col},${o})`); g.addColorStop(.45, `rgba(${col},${o * .42})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(X(a) - r * S, X(b) - r * S, 2 * r * S, 2 * r * S) }
   const road = '#201e24', stone = '#1a1c26'
   x.fillStyle = '#0f1117'; x.fillRect(0, 0, W, W); const R = RIM + .115; bar(-R, -R, R * 2, R * 2, road); for (const [a, b, e, f] of BLOCKS) { x.fillStyle = '#12141c'; x.beginPath(); x.roundRect(X(a), X(b), (e - a) * S, (f - b) * S, 4); x.fill() }

@@ -2,10 +2,10 @@
 import * as G from '../src/engine.js'
 import assert from 'assert'
 { // eight sets of three, each on one side of the board and side by side
-  const side = i => i % 9 ? Math.floor(i / 9) : -1, B = G.BOARD; assert.equal(B.length, 36); assert.equal(G.GROUPS.length, 8)
+  const side = i => i % 10 ? Math.floor(i / 10) : -1, B = G.BOARD; assert.equal(B.length, 40); assert.equal(G.GROUPS.length, 8)
   G.GROUPS.forEach((n, g) => { const f = B.map((b, i) => b.g === g ? i : -1).filter(i => i >= 0); assert.equal(f.length, 3, n + ' has three cities'); assert.ok(side(f[0]) >= 0 && f.every(i => side(i) === side(f[0])), n + ' is on one side'); assert.ok(f[1] === f[0] + 1 && f[2] === f[0] + 2, n + ' is side by side'); assert.deepEqual(G.family(f[0]), f) })
-  for (let s = 0; s < 4; s++) { const row = B.slice(s * 9 + 1, s * 9 + 9); assert.equal(new Set(row.filter(b => b.k === 'lot').map(b => b.g)).size, 2, 'two sets on each side'); assert.ok(!row[7].p, 'the last space on each side is never for sale') }
-  for (const c of G.MAIL) if (c.to !== undefined) assert.ok(c.to >= 0 && c.to < 36, c.x); console.log('board fine: 8 sets of 3, two to a side')
+  for (let s = 0; s < 4; s++) { const row = B.slice(s * 10 + 1, s * 10 + 10); assert.equal(new Set(row.filter(b => b.k === 'lot').map(b => b.g)).size, 2, 'two sets on each side'); assert.ok(!row[0].p && !row[8].p, 'the first and last space on each side are never for sale') }
+  for (const c of G.MAIL) if (c.to !== undefined) assert.ok(c.to >= 0 && c.to < 40, c.x); console.log('board fine: 8 sets of 3, two to a side')
 }
 const W = ['Winnipeg', 'Oslo', 'Reykjavik'].map(G.at), [a1, a2, a3] = W
 const game = (lots, pos = 0) => { const S = G.create(3); G.addPlayer(S, 'a', 'Ana'); G.addPlayer(S, 'b', 'Bo'); G.act(S, 'a', { t: 'start' }, 0); S.players.sort((x, y) => x.id < y.id ? -1 : 1); S.turn = 0; for (const [i, o, l = 0, m = false] of lots) S.lots[i] = { o, l, m }; G.P(S, 'a').pos = pos; S.step = 'manage'; return S }

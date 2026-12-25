@@ -1,7 +1,7 @@
 import * as G from '../src/engine.js'
 const M=+process.argv[2]||400
 for (const [np,rounds] of [[2,0],[3,0],[4,0],[6,0],[4,25],[4,15]]) {
- let rs=[],out0=0,acts=0,trades=0,seat=Array(6).fill(0),long=0,sec=[],outs=0,caught=0,slipped=0,ow=Array(36).fill(0),wn=Array(36).fill(0)
+ let rs=[],out0=0,acts=0,trades=0,seat=Array(6).fill(0),long=0,sec=[],outs=0,caught=0,slipped=0,ow=Array(G.N).fill(0),wn=Array(G.N).fill(0)
  for(let g=0;g<M;g++){ const S=G.create(g*7919+np); G.addPlayer(S,'h','Host'); S.players[0].bot=true
   for(let i=1;i<np;i++) G.act(S,'h',{t:'bot'},0); G.act(S,'h',{t:'opts',o:{rounds}},0); G.act(S,'h',{t:'start'},0)
   const first=S.players.map(p=>p.id); let now=0,k=0

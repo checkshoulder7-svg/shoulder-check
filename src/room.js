@@ -3,10 +3,11 @@
 import * as G from './engine.js'
 
 const GONE = 45000, STEP = 120000, NUDGE = 20000, HALF = 432e5 // how long the table waits on somebody's turn: their connection dropped, or they switched to another app. After NUDGE the others can say "don't wait"
-export const SAYS = ['Nice one 👏', 'Ouch 😬', 'Pay up 💸', 'Deal? 🤝', 'No chance 🙅', 'Your turn! 🎲', 'Lucky! 🍀', 'Good game 🎉', '😂', '😭', '😡', '😎', '🔥', '👀', '🤔', '💀', '🤑', '🥳', '👍', '👎', '❤️', '💩'], FACES = 8 // the first six are what versions before 12 know (without the pictures); from FACES on they are a picture alone
+export const SAYS = ['Nice one', 'Ouch', 'Pay up', 'Deal?', 'No chance', 'Your turn!', 'Lucky!', 'Good game', 'Laughing', 'Crying', 'Angry', 'Cool', 'Fire', 'Watching', 'Hmm', 'Out cold', 'Money', 'Party', 'Thumbs up', 'Thumbs down', 'Love', 'Poop'], FACES = 8 // up to FACES a sentence, after that a face alone. The pictures are in says.js, in the same order. Versions before 12 know only the first six
 
 export class Room {
-  constructor(io, data, seed) { this.io = io; if (data && data.S.v !== G.PROTO) data = null; this.S = data ? data.S : G.create(seed); this.keys = data ? data.keys : {}; this.nid = data ? data.nid : 1; this.subs = data && data.subs || {}; this.pinged = data && data.pinged || {} }
+  constructor(io, data, seed) { this.io = io; if (data) data = { ...data, S: G.upgrade(data.S) }; if (data && data.S.v !== G.PROTO) data = null; // a game from version 12 or before moves to the bigger board
+    this.S = data ? data.S : G.create(seed); this.keys = data ? data.keys : {}; this.nid = data ? data.nid : 1; this.subs = data && data.subs || {}; this.pinged = data && data.pinged || {} }
   data() { return { S: this.S, keys: this.keys, nid: this.nid, subs: this.subs, pinged: this.pinged } }
   here(pid) { return this.io.conns().some(c => c.id === pid) }
   packet(pid, now, knows = G.TOKENS) { // a phone that hasn't updated yet knows fewer pieces: it is shown one it has

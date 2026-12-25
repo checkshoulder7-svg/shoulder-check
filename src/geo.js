@@ -111,7 +111,7 @@ void main(){
   } else {
     // a building somebody owns keeps its own dark stone; the owner shows in a breath of colour and a thin line round the roof
     vec3 w=c, own=mix(vec3(dot(uOwn,vec3(.35,.45,.20))),uOwn,.82); float mine=uLit*uCity; if(k==7) w=mix(c,own*.40,mine*.46); else if(k!=8) w=mix(c,own*.32,mine*.22);
-    o=w*L*mix(1.42,1.02,step(.9,uDeep))*(1.+.06*uHush); o*=mix(.42,1.,smoothstep(0.,uDeep,vY)); o+=w*vec3(1.9,1.15,.62)*exp(-vY*2.5/uDeep)*.62*(1.-up);
+    o=w*L*mix(1.42,1.02,step(.9,uDeep))*(1.+.06*min(uHush,1.))*mix(1.,.62,step(1.5,uHush)); o*=mix(.42,1.,smoothstep(0.,uDeep,vY)); o+=w*vec3(1.9,1.15,.62)*exp(-vY*2.5/uDeep)*.62*(1.-up);
     vec2 e=min(vU,vF.xy-vU); float d=min(e.x,e.y), a=fwidth(d)+1e-5;
     if(k==1){
       float sd=floor(vF.w*4.+.5)*.25, st=fract(sd*.6180), ch=h1(vec2(sd,3.7)); vec2 z=st<.32?vec2(.050,.048):st<.52?vec2(.165,.044):st<.76?vec2(.034,.060):vec2(.042,.038);
@@ -121,7 +121,7 @@ void main(){
       vec2 m=smoothstep(vec2(.16,.24),vec2(.16,.24)+fw,q)*(1.-smoothstep(vec2(.84,.78)-fw,vec2(.84,.78),q)); float in1=step(.012,e.x)*step(.012,e.y), mm=m.x*m.y;
       o=mix(o,o*.55,mm*in1*lod);
       vec3 warm=mix(vec3(.96,.64,.34),vec3(.93,.77,.55),h1(id*1.7+sd)); warm=mix(warm,vec3(.46,.61,.78),step(.89,h1(id*2.3+sd)));
-      o=mix(o,warm*(.46+.50*h1(id+5.1))*(1.-.22*uHush)*(1.+.75*smoothstep(.12,.50,max(fw.x,fw.y))),mix(den*.32,on*mm,lod)*in1); // small and far away, the lights carry a little further
+      o=mix(o,warm*(.46+.50*h1(id+5.1))*max(0.,1.-.22*uHush)*(1.+.75*smoothstep(.12,.50,max(fw.x,fw.y))),mix(den*.32,on*mm,lod)*in1); // small and far away, the lights carry a little further
     }
     if(k!=8){ float l=1.-smoothstep(.006,.006+max(a,.004),d); vec3 r=o*1.45+.014; if(k==7){ l=max(l,(1.-smoothstep(.011,.011+a,d))*mine); r=mix(r,own*.66,mine*.9); } o=mix(o,r,l*.75); }
   }

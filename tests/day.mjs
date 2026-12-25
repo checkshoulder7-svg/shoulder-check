@@ -1,7 +1,7 @@
 // an all-day game: nobody is ever played for, computers go on when everyone has left, no auctions, no timer, and it can be moved on after half a day
 import { Room } from '../src/room.js'; import * as G from '../src/engine.js'
 const ok = (n, v, x = '') => { console.log(v ? 'ok  ' : 'BAD ', n, x); if (!v) process.exitCode = 1 }
-let cs = [], wake = null; const r = new Room({ conns: () => cs, save() {}, wake: ms => { wake = ms } }, null, 5), join = (n, k) => { const c = { id: null, got: [], send(o) { this.got.push(o) }, close() {}, setId(i) { this.id = i } }; cs.push(c); r.message(c, { t: 'hi', v: 3, p: 14, k: k.repeat(10), name: n }, now); return c }; let now = 1000
+let cs = [], wake = null; const r = new Room({ conns: () => cs, save() {}, wake: ms => { wake = ms } }, null, 5), join = (n, k) => { const c = { id: null, got: [], send(o) { this.got.push(o) }, close() {}, setId(i) { this.id = i } }; cs.push(c); r.message(c, { t: 'hi', v: 4, p: 14, k: k.repeat(10), name: n }, now); return c }; let now = 1000
 const act = (c, m) => r.message(c, { t: 'a', a: m }, now), drop = c => { cs = cs.filter(x => x !== c); r.closed(c.id, now) }, S = r.S
 let a = join('Ann', 'a'), b = join('Bob', 'b'); act(a, { t: 'bot' }); act(a, { t: 'opts', o: { timer: 60 } }); act(a, { t: 'opts', o: { day: true } }); ok('all day turns the timer off', S.opts.day && !S.opts.timer); act(a, { t: 'start' }); ok('no clock', !S.clk)
 const run = (h, max = 4000) => { const end = now + h * 36e5; while (max-- && wake !== null && now + wake <= end) { now += Math.max(1, wake); r.tick(now) } now = end }

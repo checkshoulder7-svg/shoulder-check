@@ -1,7 +1,7 @@
 // Nightopoly online: one Durable Object per game, reached by its four-letter code.
 import { DurableObject } from 'cloudflare:workers'
 import { Room } from '../src/room.js'
-import { PROTO } from '../src/engine.js'
+import { PROTO, upgrade } from '../src/engine.js'
 import { clean, send, publicKey } from './push.js'
 
 const ABC = 'BCDFGHJKLMNPQRSTVWXZ', KEEP = 7 * 864e5
@@ -11,7 +11,7 @@ export class Table extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env)
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
-    ctx.blockConcurrencyWhile(async () => { const d = await ctx.storage.get('room'); this.code = await ctx.storage.get('code'); if (d && d.S && d.S.v === PROTO) this.open(d) }) // a game from an older version can't be carried on
+    ctx.blockConcurrencyWhile(async () => { const d = await ctx.storage.get('room'); this.code = await ctx.storage.get('code'); if (d && d.S && upgrade(d.S).v === PROTO) this.open(d) }) // a game from an older version can't be carried on
   }
   open(d) {
     const wrap = ws => {

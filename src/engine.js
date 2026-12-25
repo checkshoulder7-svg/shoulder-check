@@ -1,5 +1,5 @@
 // Nightopoly: the rules. No screen, no network. The same file runs on the phone that hosts a Wi-Fi game and on the server.
-export const PROTO = 3 // goes up whenever the board or the rules change, so phones on different versions never share a game
+export const PROTO = 4 // goes up whenever the board or the rules change, so phones on different versions never share a game
 // All money is in thousands: 20000 is $20M. Everything stays a multiple of 10, so it always prints cleanly.
 export const START_CASH = 20000, PAYDAY = 2500, FEE = 500, MAXP = 6, TOP = 4, TOKENS = 15
 export const LEVELS = ['Shops', 'Low-rise', 'Mid-rise', 'High-rise', 'Skyscraper']
@@ -7,44 +7,48 @@ export const money = n => { const a = Math.abs(Math.round(n)), m = n < 0 ? '\u22
 
 const lot = (n, g, p, r, b) => ({ k: 'lot', n, g, p, r, b })
 export const GROUPS = ['Northern lights', 'Thin air', 'Grand bazaars', 'Old stone', 'Canals', 'Fiesta', 'Big harbours', 'Bright lights']
-// A square: four corners and eight spaces a side. Every side holds two whole sets of three with something else between them, so a set never runs round a corner (the owner's rule).
-// The last space on each side is never for sale, so every city has room for its buildings beside it.
+// A square of 40: four corners and nine spaces a side. Every side holds two whole sets of three with something else between them, so a set never runs round a corner (the owner's rule).
+// The first and last space on each side are never for sale, so every city has room for its buildings beside it.
 export const BOARD = [
   { k: 'payday', n: 'Payday' },
+  { k: 'news', n: 'Late news' },
   lot('Winnipeg', 0, 800, [50, 350, 1100, 2700, 4400], 700),
   lot('Oslo', 0, 800, [50, 350, 1100, 2700, 4400], 700),
   lot('Reykjavik', 0, 1000, [80, 450, 1350, 3300, 5300], 700),
   { k: 'hub', n: 'Night Train', p: 2400 },
-  lot('La Paz', 1, 1100, [90, 500, 1500, 3500, 5700], 700),
-  lot('Cusco', 1, 1100, [90, 500, 1500, 3500, 5700], 700),
-  lot('Kathmandu', 1, 1300, [110, 580, 1750, 4000, 6300], 700),
+  lot('La Paz', 1, 1100, [80, 450, 1300, 3000, 4900], 800),
+  lot('Cusco', 1, 1100, [80, 450, 1300, 3000, 4900], 800),
+  lot('Kathmandu', 1, 1300, [100, 520, 1500, 3400, 5500], 800),
   { k: 'mail', n: 'Postcard' },
   { k: 'customs', n: 'Customs' },
-  lot('Marrakech', 2, 1500, [130, 700, 2000, 4600, 7300], 1000),
-  lot('Mumbai', 2, 1500, [130, 700, 2000, 4600, 7300], 1000),
-  lot('Istanbul', 2, 1700, [150, 800, 2250, 5100, 8000], 1000),
+  { k: 'news', n: 'Late news' },
+  lot('Marrakech', 2, 1500, [130, 700, 2000, 4500, 7000], 1000),
+  lot('Mumbai', 2, 1500, [130, 700, 2000, 4500, 7000], 1000),
+  lot('Istanbul', 2, 1700, [150, 800, 2250, 5000, 7800], 1000),
   { k: 'svc', n: 'Duty Free', p: 2000 },
   lot('Cairo', 3, 2000, [170, 950, 2700, 5900, 9000], 1200),
   lot('Athens', 3, 2000, [170, 950, 2700, 5900, 9000], 1200),
   lot('Rome', 3, 2300, [200, 1050, 3000, 6600, 10000], 1200),
   { k: 'mail', n: 'Postcard' },
   { k: 'layover', n: 'Layover' },
-  lot('Venice', 4, 2500, [230, 1200, 3500, 7500, 11000], 1500),
-  lot('Bangkok', 4, 2500, [230, 1200, 3500, 7500, 11000], 1500),
-  lot('Amsterdam', 4, 2800, [250, 1350, 3900, 8200, 12000], 1500),
+  { k: 'news', n: 'Late news' },
+  lot('Venice', 4, 2500, [230, 1200, 3500, 7500, 11000], 1300),
+  lot('Bangkok', 4, 2500, [230, 1200, 3500, 7500, 11000], 1300),
+  lot('Amsterdam', 4, 2800, [250, 1350, 3900, 8200, 12000], 1300),
   { k: 'hub', n: 'Red-eye', p: 2400 },
-  lot('Lisbon', 5, 3000, [280, 1450, 4300, 9000, 13000], 1900),
-  lot('Havana', 5, 3000, [280, 1450, 4300, 9000, 13000], 1900),
-  lot('Rio', 5, 3300, [300, 1650, 4800, 9800, 14000], 1900),
+  lot('Lisbon', 5, 3000, [280, 1500, 4400, 9000, 13000], 1500),
+  lot('Havana', 5, 3000, [280, 1500, 4400, 9000, 13000], 1500),
+  lot('Rio', 5, 3300, [300, 1700, 4900, 9800, 14000], 1500),
   { k: 'mail', n: 'Postcard' },
   { k: 'search', n: 'Random search' },
-  lot('Cape Town', 6, 3600, [330, 1800, 5300, 10500, 15000], 2100),
-  lot('Sydney', 6, 3600, [330, 1800, 5300, 10500, 15000], 2100),
-  lot('Hong Kong', 6, 4000, [370, 2050, 6000, 12000, 17000], 2100),
+  { k: 'news', n: 'Late news' },
+  lot('Cape Town', 6, 3600, [330, 1900, 5500, 10500, 15000], 1600),
+  lot('Sydney', 6, 3600, [330, 1900, 5500, 10500, 15000], 1600),
+  lot('Hong Kong', 6, 4000, [370, 2150, 6200, 12000, 17000], 1600),
   { k: 'hub', n: 'Last Ferry', p: 2400 },
-  lot('Paris', 7, 4500, [450, 2300, 6900, 13300, 19000], 2600),
-  lot('New York', 7, 4500, [450, 2300, 6900, 13300, 19000], 2600),
-  lot('Tokyo', 7, 5500, [600, 2800, 8200, 16000, 22500], 2600),
+  lot('Paris', 7, 4500, [450, 2500, 7200, 13300, 19000], 1800),
+  lot('New York', 7, 4500, [450, 2500, 7200, 13300, 19000], 1800),
+  lot('Tokyo', 7, 5500, [600, 3000, 8600, 16000, 22500], 1800),
   { k: 'tax', n: 'Property tax' }
 ]
 export const N = BOARD.length, at = n => BOARD.findIndex(b => b.n === n), CUSTOMS = at('Customs'), LAYOVER = at('Layover')
@@ -81,6 +85,24 @@ export const MAIL = [
   { x: 'Flight cancelled. Enjoy the layover.', to: LAYOVER }
 ]
 
+// Late news changes the city for everybody. Most of it lands on whoever is doing best: full sets, tall buildings, big money. That is what keeps a game open (the owner asked, version 14).
+// x: what it says. {g} the set, {c} the city, {p} the player.
+export const NEWS = [
+  { k: 'dark', x: 'The power is out all over {g}. No rent there for two rounds.' },
+  { k: 'dark', x: 'A film crew has closed every street in {g}. No rent there for two rounds.' },
+  { k: 'storm', x: 'A storm tears through {g}. Every building there loses a level.' },
+  { k: 'storm', x: 'The builders in {g} used the cheap concrete. Every building there loses a level.' },
+  { k: 'strike', x: 'Tenants are on strike. {p} can\u2019t collect rent for a whole round.' },
+  { k: 'strike', x: '{p} is all over the papers. No rent for {p} for a whole round.' },
+  { k: 'party', x: 'Everybody wants to go to {g}. Rent there is doubled for two rounds.' },
+  { k: 'party', x: 'The song of the summer is about {g}. Rent there is doubled for two rounds.' },
+  { k: 'check', x: 'Building inspectors, everywhere, all at once. $250K for every level you\u2019ve built.' },
+  { k: 'grant', x: 'The bank bets on the underdog. {p} gets $3M.' },
+  { k: 'grant', x: 'A rich stranger likes {p}\u2019s style. {p} gets $3M.' },
+  { k: 'cheap', x: 'Cranes are going cheap. Building costs half for two rounds.' }
+]
+export const LEVY = 250, GRANT = 3000
+
 export const ROUNDS = [15, 25, 40, 0], CASH = [15000, 20000, 30000]
 // Rent has to be asked for. A visitor can't end their turn for this long after landing, so a landlord always has a fair chance.
 export const GRACE = 2800 // how long a landlord always gets to notice, before the visitor may move on
@@ -97,7 +119,7 @@ const die = S => 1 + Math.floor(rnd(S) * 6)
 const shuffled = (S, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
 
 export function create(seed) {
-  return { v: PROTO, phase: 'lobby', rng: seed | 0, opts: defaults(), players: [], host: null, turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, trades: [], tid: 1, round: 1, pot: 0, seq: 0, ev: [], evMs: 0, actAt: 0, log: [], bt: {} }
+  return { v: PROTO, phase: 'lobby', rng: seed | 0, opts: defaults(), players: [], host: null, turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, trades: [], tid: 1, round: 1, pot: 0, news: [], paper: [], seq: 0, ev: [], evMs: 0, actAt: 0, log: [], bt: {} }
 }
 export const P = (S, id) => S.players.find(p => p.id === id)
 export const cur = S => S.players[S.turn]
@@ -112,7 +134,10 @@ export const sellValue = i => BOARD[i].b / 2
 // In a last-one-standing game rents climb after round 15 and paydays stop after round 30, so it always gets there.
 export const climb = S => S.opts && !S.opts.rounds && S.round > 15 ? 1 + .5 * Math.ceil((S.round - 15) / 5) : 1
 export const payday = S => !S.opts.rounds && S.round > 30 ? 0 : PAYDAY
-export const rent = (S, i, sum) => Math.round(baseRent(S, i, sum) * climb(S) / 10) * 10
+export const newsOn = (S, i) => { const o = S.lots[i] && S.lots[i].o; return (S.news || []).filter(n => n.k === 'strike' ? n.who === o : n.g !== undefined && BOARD[i].g === n.g) } // what's in the news about a city right now
+const swing = (S, i) => newsOn(S, i).reduce((m, n) => n.k === 'party' ? m * 2 : 0, 1)
+export const rent = (S, i, sum) => Math.round(baseRent(S, i, sum) * climb(S) * swing(S, i) / 10) * 10
+export const buildCost = (S, i) => (S.news || []).some(n => n.k === 'cheap') ? Math.round(BOARD[i].b / 20) * 10 : BOARD[i].b
 function baseRent(S, i, sum) {
   const L = S.lots[i], b = BOARD[i]
   if (!L || L.m) return 0
@@ -144,7 +169,7 @@ export const waiting = S => S.phase !== 'play' ? null : S.auction ? null : S.due
 const myTurn = (S, id) => cur(S).id === id && !S.auction && !S.dues.length
 
 // how long the phones take to show each thing, so nobody's computer player runs ahead of the picture
-const MS = { roll: 1650, card: 2700, pay: 650, buy: 900, tow: 2000, sold: 1300, out: 1700, climb: 1900, turn: 450, build: 450, deal: 800, slip: 1000, claim: 0, set: 1300 }
+const MS = { roll: 1650, card: 2700, pay: 650, buy: 900, tow: 2000, sold: 1300, out: 1700, climb: 1900, turn: 450, build: 450, deal: 800, news: 3600, slip: 1000, claim: 0, set: 1300 }
 function ev(S, t, o) { S.ev.push({ t, ...o }); S.evMs += (MS[t] || 0) + (t === 'move' ? o.jump ? 1700 : Math.min(12, Math.abs(o.n)) * 128 + 420 : 0) }
 function say(S, x, who) { S.log.push({ x, who }); if (S.log.length > 60) S.log.shift() }
 const $ = money
@@ -171,11 +196,12 @@ function tow(S, p) {
   ev(S, 'tow', { who: p.id, from: p.pos }); p.pos = CUSTOMS; p.held = 1; S.dbl = 0; S.step = 'manage'
   say(S, `${p.name} gets held at customs`, p.id)
 }
+export const behind = (S, p) => S.round > 1 && alive(S).length > 1 && alive(S).every(q => q === p || worth(S, q.id) > worth(S, p.id)) // whoever is worth the least gets a double payday
 function advance(S, p, n, jump) {
   const from = p.pos, to = ((from + n) % N + N) % N
   p.pos = to
   ev(S, 'move', { who: p.id, from, to, n, jump })
-  if (n > 0 && from + n >= N && payday(S)) { give(S, p.id, PAYDAY, 'payday'); say(S, `${p.name} collects ${$(PAYDAY)} on payday`, p.id) }
+  if (n > 0 && from + n >= N && payday(S)) { const m = PAYDAY * (behind(S, p) ? 2 : 1); give(S, p.id, m, 'payday'); say(S, `${p.name} collects ${$(m)} on payday${m > PAYDAY ? ', double for being last' : ''}`, p.id) }
   land(S, p)
 }
 const goTo = (S, p, to) => advance(S, p, (to - p.pos + N) % N || N, true)
@@ -192,6 +218,7 @@ function land(S, p) {
   else if (b.k === 'search') tow(S, p)
   else if (b.k === 'layover') { if (S.opts.pot && S.pot) { const n = S.pot; S.pot = 0; give(S, p.id, n, 'the pot'); say(S, `${p.name} picks up the pot, ${$(n)}`, p.id) } }
   else if (b.k === 'mail') mail(S, p)
+  else if (b.k === 'news') news(S, p)
 }
 export function taxFor(S, id) { let n = 0; for (const i of lotsOf(S, id)) n += 250 + S.lots[i].l * 250; return Math.max(600, n) }
 function mail(S, p) {
@@ -209,6 +236,22 @@ function mail(S, p) {
   else if (c.tow) tow(S, p)
   else if (c.pass) p.passes++
 }
+function news(S, p) {
+  const by = alive(S).map(q => [worth(S, q.id), q]).sort((a, b) => b[0] - a[0]), top = by[0][1], last = by[by.length - 1][1], roll = L => L[Math.floor(rnd(S) * L.length)], cities = GROUPS.map((_, g) => members[g])
+  const levels = g => cities[g].reduce((n, i) => n + (S.lots[i] ? S.lots[i].l : 0), 0), whole = g => { const L = S.lots[cities[g][0]]; return L && hasSet(S, L.o, cities[g][0]) ? L.o : null }, busy = g => S.news.some(n => n.g === g), all = GROUPS.map((_, g) => g)
+  for (let t = 0; t < NEWS.length * 2; t++) {
+    if (!S.paper.length) S.paper = shuffled(S, NEWS.map((_, i) => i)); const c = NEWS[S.paper.pop()], o = { k: c.k }
+    if (c.k === 'dark') { const L = all.filter(g => whole(g) && !busy(g)); if (!L.length) continue; o.g = L.sort((a, b) => rent(S, cities[b][2]) - rent(S, cities[a][2]))[rnd(S) < .6 ? 0 : Math.floor(rnd(S) * L.length)]; o.till = S.round + 2 }
+    else if (c.k === 'storm') { const L = all.filter(g => levels(g)); if (!L.length) continue; o.g = L.sort((a, b) => levels(b) * BOARD[cities[b][0]].b - levels(a) * BOARD[cities[a][0]].b)[rnd(S) < .6 ? 0 : Math.floor(rnd(S) * L.length)]; for (const i of cities[o.g]) if (S.lots[i].l) S.lots[i].l-- }
+    else if (c.k === 'strike') { if (!lotsOf(S, top.id).length || S.news.some(n => n.who === top.id) || S.round < 3) continue; o.who = top.id; o.till = S.round + 1 }
+    else if (c.k === 'party') { const L = all.filter(g => !busy(g) && cities[g].some(i => S.lots[i] && !S.lots[i].m && S.lots[i].o !== top.id)); if (!L.length) continue; o.g = roll(L); o.till = S.round + 2 }
+    else if (c.k === 'check') { if (!all.some(levels)) continue; for (const q of alive(S)) owe(S, q.id, null, lotsOf(S, q.id).reduce((n, i) => n + S.lots[i].l, 0) * LEVY, 'the inspectors') }
+    else if (c.k === 'grant') { if (S.round < 3) continue; o.who = last.id }
+    else { if (S.news.some(n => n.k === 'cheap')) continue; o.till = S.round + 2 }
+    const x = c.x.replace('{g}', GROUPS[o.g]).replace(/\{p\}/g, o.who ? P(S, o.who).name : ''); if (o.till) S.news.push(o)
+    ev(S, 'news', { ...o, x, by: p.id }); say(S, `Late news: ${x}`, p.id); if (c.k === 'grant') give(S, last.id, GRANT, 'being the underdog'); return
+  }
+}
 function lapse(S) { // the turn is passing: whatever wasn't collected is lost
   for (const c of S.claims) { const p = P(S, c.who), o = P(S, c.to); if (p.out || o.out) continue; ev(S, 'slip', { who: p.id, to: o.id, i: c.i, n: c.n }); say(S, `${p.name} slips out of ${BOARD[c.i].n}. ${o.name} misses ${$(c.n)}`, p.id) } S.claims = []
 }
@@ -220,7 +263,7 @@ function nextTurn(S) {
   do { k++; if (k >= S.players.length) { k = 0; S.round++ } } while (S.players[k].out)
   if (k <= S.turn && climb(S) > 1 && S.round % 5 === 1) { say(S, `Everyone\u2019s rents are now \u00d7${climb(S)}`); ev(S, 'climb', { n: Math.round((climb(S) - 1) * 100), stop: S.round === 31 }) }
   if (S.opts.rounds && S.round > S.opts.rounds) { S.round = S.opts.rounds; return finish(S) }
-  S.turn = k
+  S.turn = k; S.news = S.news.filter(n => S.round <= n.till)
   ev(S, 'turn', { who: S.players[k].id })
 }
 function checkOver(S) { if (S.phase === 'play' && alive(S).length < 2) { finish(S); return true } return S.phase === 'over' }
@@ -314,7 +357,7 @@ export function act(S, id, a, now) {
     if (T === 'start') {
       if (S.players.length < 2) return 'You need at least two players.'
       go(); S.phase = 'play'; S.players = shuffled(S, S.players); S.players.forEach(q => { Object.assign(q, { cash: S.opts.cash, pos: 0, held: 0, passes: 0, out: false }); delete q.rank; delete q.worth })
-      Object.assign(S, { turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, trades: [], round: 1, pot: 0, log: [], bt: {} })
+      Object.assign(S, { turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, trades: [], round: 1, pot: 0, news: [], paper: [], log: [], bt: {} })
       ev(S, 'turn', { who: S.players[0].id }); say(S, `${S.players[0].name} goes first`); return
     }
     return 'Not now.'
@@ -373,7 +416,7 @@ export function act(S, id, a, now) {
   if (T === 'build' || T === 'sell' || T === 'mort' || T === 'clear') {
     if (!short && !myTurn(S, id)) return 'You can do that on your turn.'
     const i = a.i, L = S.lots[i]; if (!L || L.o !== id) return 'That isn\u2019t your city.'
-    if (T === 'build') { if (short) return 'Pay what you owe first.'; if (BOARD[i].k === 'lot' && !hasSet(S, id, i)) return 'You need the whole set to build there.'; if (!canBuild(S, id, i)) return 'You can\u2019t build there yet.'; if (p.cash < BOARD[i].b) return 'You can\u2019t afford that yet.'; go(); p.cash -= BOARD[i].b; L.l++; ev(S, 'build', { who: id, i, l: L.l }); say(S, `${p.name} builds a ${LEVELS[L.l].toLowerCase()} in ${BOARD[i].n}`, id); return }
+    if (T === 'build') { if (short) return 'Pay what you owe first.'; if (BOARD[i].k === 'lot' && !hasSet(S, id, i)) return 'You need the whole set to build there.'; if (!canBuild(S, id, i)) return 'You can\u2019t build there yet.'; const n = buildCost(S, i); if (p.cash < n) return 'You can\u2019t afford that yet.'; go(); p.cash -= n; L.l++; ev(S, 'build', { who: id, i, l: L.l }); say(S, `${p.name} builds a ${LEVELS[L.l].toLowerCase()} in ${BOARD[i].n}`, id); return }
     if (T === 'sell') { if (!canSell(S, id, i)) return 'Sell from the tallest city in the set first.'; go(); p.cash += sellValue(i); L.l--; ev(S, 'build', { who: id, i, l: L.l }); return }
     if (T === 'mort') { if (!canMort(S, id, i)) return 'Sell the buildings in this set first.'; go(); L.m = true; p.cash += mortValue(i); ev(S, 'mort', { who: id, i }); return }
     if (!L.m) return 'That one isn\u2019t mortgaged.'; if (p.cash < clearCost(i)) return 'You can\u2019t afford that yet.'; if (short) return 'Pay what you owe first.'
@@ -468,7 +511,7 @@ export function houseMove(S, id, soft) { // soft: only standing in for a person,
   const mine = lotsOf(S, id)
   const m = mine.filter(i => S.lots[i].m && cash - clearCost(i) > safe + 1300).sort((a, b) => countIn(S, id, b) - countIn(S, id, a) || BOARD[b].p - BOARD[a].p)[0]
   if (m !== undefined) return { t: 'clear', i: m }
-  const b = mine.filter(i => canBuild(S, id, i) && cash - BOARD[i].b > safe + (soft ? 2700 : 0)).sort((x, y) => S.lots[x].l - S.lots[y].l || BOARD[y].p - BOARD[x].p)[0]
+  const b = mine.filter(i => canBuild(S, id, i) && cash - buildCost(S, i) > safe + (soft ? 2700 : 0)).sort((x, y) => S.lots[x].l - S.lots[y].l || BOARD[y].p - BOARD[x].p)[0]
   if (b !== undefined) return { t: 'build', i: b }
   if (!soft && !S.trades.some(t => t.from === id) && S.round >= 3 && (S.bt[id] || 0) <= S.round - 2) { const o = dream(S, id); S.bt[id] = S.round; if (o) return o }
   return { t: 'end' }
@@ -508,4 +551,10 @@ export function answers(S, now) { // computer players' replies to offers and auc
 // Rent that a computer player spots, or that the house collects for somebody whose phone has dropped
 export const spotted = S => S.phase === 'play' && !S.auction ? S.claims.filter(c => { const o = P(S, c.to); return o.away && !o.bot || o.bot && !c.miss }).sort((a, b) => a.due - b.due)[0] || null : null
 // What everybody is allowed to see
-export function view(S) { const { rng, deck, bt, ...o } = S; o.claims = S.claims.map(({ id, who, to, i, n }) => ({ id, who, to, i, n })); return o }
+// A saved game from the board before this one (36 spaces, up to version 12) carries on: everything keeps its place, by name.
+const OLD36 = () => { const L = BOARD.map((_, i) => i).filter(i => BOARD[i].k !== 'news'); return L.length === 36 ? L : null }
+export function upgrade(S) {
+  if (!S || S.v !== 3) return S; const to = OLD36(), T = i => to[i], side = s => ({ ...s, lots: s.lots.map(T) })
+  return { ...S, v: PROTO, news: [], paper: [], lots: Object.fromEntries(Object.entries(S.lots).map(([i, L]) => [T(+i), L])), players: S.players.map(p => ({ ...p, pos: T(p.pos) })), claims: (S.claims || []).map(c => ({ ...c, i: T(c.i) })), auction: S.auction && { ...S.auction, i: T(S.auction.i) }, trades: (S.trades || []).map(t => ({ ...t, give: side(t.give), get: side(t.get) })), ev: [], evMs: 0 }
+}
+export function view(S) { const { rng, deck, bt, paper, ...o } = S; o.claims = S.claims.map(({ id, who, to, i, n }) => ({ id, who, to, i, n })); return o }
