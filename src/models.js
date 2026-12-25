@@ -2,7 +2,7 @@
 import { TorusGeometry, CircleGeometry, Quaternion, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { KIND } from './city.js'
-import { GARDENS } from './plan.js'
+import { GARDENS, CUTOFF } from './plan.js'
 import { soil } from './faces.js'
 import { Geo, M, rgb, FLAT, WIN, OWN, GLOW, SHINE, SHOWN, EDGE, ROOF, LEAF, SOIL } from './geo.js'
 
@@ -67,37 +67,44 @@ const PATH = rgb('#262833'), LAMP = rgb('#d9a86c'), DOOR = rgb('#c99a66'), STONE
 const tree = (g, x, z, h = .2, c = 0) => { const L = [rgb('#2b5148'), rgb('#355840'), rgb('#264948')][c % 3]; g.rod([x, 0, z], [x, h * .45, z], h * .05, rgb('#2c2425'), FLAT, 5); g.turn([[h * .30, 1e-5], [h * .40, h * .30], [h * .62, h * .36], [h * .86, h * .22], [h, 1e-5]].map(([y, r]) => [y, r, r, x, z]), 7, L, LEAF) }
 // How a lot fills in: -1 nobody owns it, 0 to .99 bought (more goes up as you own more of the set), then the four building steps.
 export const heightOf = l => l < 0 ? .12 : l < 1 ? .20 : [0, .40, .74, 1.24, 1.80][l]
-// [across, in or out (out is toward the space), width, depth, height]; the long lots first, then the square ones in the corners
+// [across, in or out (out is toward the space), width, depth, height]: on a full lot, on one with its inner right corner sliced off, and on the shallow ones in the corners
 const FILL = {
-  long: { 0: [[[-.24, .47, .38, .36, .15], [.23, .45, .36, .40, .19], [-.25, .02, .36, .36, .13]], [[.24, -.03, .34, .32, .16], [-.24, -.48, .38, .36, .17]], [[.24, -.48, .36, .36, .14]]],
-    1: [[-.28, .50, .34, .36, .30], [.09, .52, .32, .32, .38], [.365, .46, .19, .44, .27], [-.30, .07, .30, .40, .34], [.31, .01, .28, .36, .30], [-.28, -.44, .34, .48, .37], [.19, -.48, .46, .38, .28]],
-    2: [[-.25, .48, .38, .38, .56], [.21, .50, .42, .36, .72], [.31, .07, .26, .40, .46], [-.29, .03, .30, .42, .62], [-.24, -.47, .40, .42, .50], [.23, -.46, .38, .40, .68]],
-    3: [[-.36, .60, .18, .20, .46], [.34, .59, .22, .22, .38], [-.25, -.50, .38, .36, .60], [.24, -.50, .36, .36, .46]],
-    4: [[-.37, .61, .16, .18, .40], [.36, .60, .18, .20, .52], [-.26, -.53, .36, .32, .72], [.25, -.53, .36, .32, .58]] },
-  square: { 0: [[[-.25, -.24, .34, .30, .14], [.21, -.27, .36, .26, .18], [-.27, .21, .28, .34, .12]], [[.25, .19, .30, .30, .16]], [[0, .37, .20, .15, .11]]],
-    1: [[-.29, -.28, .32, .32, .30], [.05, -.30, .30, .28, .38], [.345, -.25, .22, .38, .28], [-.33, .10, .24, .36, .25], [.335, .16, .24, .34, .33], [-.12, .345, .38, .20, .22]],
-    2: [[-.29, -.27, .32, .34, .58], [.10, -.28, .38, .32, .72], [.35, .10, .21, .36, .46], [-.31, .16, .28, .42, .42], [.05, .32, .32, .24, .34]],
-    3: [[-.34, -.29, .21, .30, .55], [-.34, .20, .22, .46, .42], [.34, .31, .22, .24, .38], [0, .36, .34, .16, .22]],
-    4: [[-.36, .30, .18, .24, .55], [.36, .31, .18, .22, .68], [-.37, -.34, .16, .20, .42]] }
+  long: { 0: [[[-.24, .36, .36, .30, .15], [.23, .34, .36, .34, .19]], [[-.25, -.04, .34, .32, .16], [.24, -.08, .34, .30, .13]], [[-.22, -.40, .38, .26, .17], [.25, -.40, .32, .26, .14]]],
+    1: [[-.28, .38, .32, .30, .32], [.08, .40, .30, .26, .42], [.355, .35, .19, .34, .28], [-.28, 0, .32, .36, .38], [.10, .02, .32, .36, .30], [.365, -.05, .17, .34, .38], [-.22, -.40, .42, .28, .42], [.24, -.40, .40, .26, .30]],
+    2: [[-.25, .36, .38, .34, .58], [.22, .38, .42, .30, .76], [-.29, -.04, .30, .36, .68], [.14, -.02, .44, .34, .52], [-.22, -.42, .44, .24, .50], [.27, -.41, .34, .26, .74]],
+    3: [[-.36, .47, .17, .16, .46], [.36, .47, .18, .16, .36], [-.24, -.42, .38, .24, .60], [.24, -.42, .36, .24, .46]], 4: [[-.37, .485, .15, .13, .42], [.365, .485, .17, .13, .54], [-.25, -.445, .36, .20, .74], [.25, -.445, .34, .20, .60]] },
+  cut: { 0: [[[-.24, .36, .36, .30, .15], [.23, .36, .36, .30, .19]], [[-.26, -.02, .34, .30, .16]], [[-.34, -.38, .20, .28, .14], [.10, .06, .24, .20, .13]]],
+    1: [[-.28, .38, .32, .30, .32], [.08, .40, .30, .26, .42], [.355, .36, .19, .30, .28], [-.29, 0, .30, .36, .38], [.04, .07, .26, .28, .30], [-.34, -.38, .20, .30, .42]],
+    2: [[-.25, .36, .38, .34, .58], [.22, .38, .42, .30, .76], [-.28, -.04, .32, .36, .68], [.06, .07, .26, .26, .52], [-.35, -.39, .18, .28, .50]],
+    3: [[.34, .42, .18, .20, .46], [-.36, -.36, .18, .30, .58], [-.14, -.24, .18, .13, .40]], 4: [[.33, .45, .20, .17, .58], [-.36, -.38, .17, .28, .74], [.34, .24, .17, .13, .42]] },
+  short: { 0: [[[-.28, 0, .28, .28, .15]], [[.06, 0, .28, .30, .19]], [[.34, 0, .18, .28, .13]]], 1: [[-.32, 0, .24, .34, .32], [-.05, 0, .24, .34, .42], [.175, 0, .16, .34, .30], [.365, 0, .16, .34, .38]],
+    2: [[-.30, 0, .28, .36, .60], [.02, 0, .28, .36, .76], [.32, 0, .24, .36, .54]], 3: [[-.35, 0, .20, .34, .50], [.35, 0, .20, .34, .62]], 4: [[-.36, 0, .18, .34, .66], [.36, 0, .18, .34, .80]] }
 }
+const TOWER = { long: [[0, .08, .50, 1.02], [0, .06, .55, 1.56]], cut: [[-.12, .17, .44, 1.02], [-.14, .17, .46, 1.56]], short: [[0, 0, .34, .94], [0, 0, .34, 1.40]] } // [across, in or out, width, height] of the big one on high-rise and skyscraper lots
+const GREEN = { long: [[[-.27, .30], [.29, -.10], [-.20, -.38]], [[.28, .34], [-.28, .02], [.22, -.36]], [[-.05, .34], [.28, .04], [-.28, -.24]]], cut: [[[-.27, .32], [.24, .30], [-.30, -.30]]], short: [[[-.27, .04], [.31, -.03]], [[.24, .05], [-.08, -.04]]] }
 const TALL = ['step', 'round', 'deco', 'slab', 'twist', 'taper', 'crown'] // the shape each set of cities builds up to
 // the land itself: a thin slab, the same colour as the space it belongs to. The number tells the shader which edges have a neighbour and need no line.
-const land = (g, p, col) => { const D = p.d - .07, W = .93, H = .030, o = -D / 2, n = p.notch, sheet = (x, z, w, d, m) => { g.box(x, 0, z, w, H, d, col.map(v => v * .5), SOIL, 15, col, SOIL); const q = g.f.length; for (let k = 1; k <= 4; k++) g.f[q - k * 4 + 3] = m }
-  if (!n) return sheet(0, 0, W, D, 0); const h = D - .5, z = o + .5 + h / 2; sheet(-n * W / 4, z, W / 2, h, (n > 0 ? 2 : 1) | 8); sheet(n * W / 4, z, W / 2, h, n > 0 ? 1 : 2); sheet(-n * W / 4, o + .25, W / 2, .5, 4) }
+const land = (g, p, col) => { const hw = .465, hd = (p.d - .07) / 2, H = .030, dark = col.map(v => v * .5), sheet = (x, z, x1, z1, m) => { g.box((x + x1) / 2, 0, (z + z1) / 2, x1 - x, H, z1 - z, dark, SOIL, 15, col, SOIL); const q = g.f.length; for (let k = 1; k <= 4; k++) g.f[q - k * 4 + 3] = m }
+  if (!p.cut) return sheet(-hw, -hd, hw, hd, 0)
+  const c = p.cut, k = .5 - (-p.d / 2 + CUTOFF) - .07, cz = hw - k, cx = k - hd, R = (a, b) => c > 0 ? [a, b] : [-b, -a] // the slanted edge runs along z = x - k, with half a street taken off
+  { const [a, b] = R(-hw, hw); sheet(a, cz, b, hd, 8) } { const [a, b] = R(-hw, cx); sheet(a, -hd, b, cz, 4 | (c > 0 ? 2 : 1)) }
+  const P = [[cx, cz], [hw, cz], [cx, -hd]].map(([x, z]) => [c * x, H, z]), far = (hw - cx) / Math.SQRT2, n = P.map(([x, y, z], i) => g.v(x, y, z, 0, 1, 0, col, i ? 0 : far, 9, 99, 99, SOIL, 14)); c > 0 ? g.i.push(n[0], n[1], n[2]) : g.i.push(n[0], n[2], n[1]); const [, A, B] = P; c > 0 ? g.quad([B[0], 0, B[2]], [A[0], 0, A[2]], A, B, dark, SOIL, 15) : g.quad([A[0], 0, A[2]], [B[0], 0, B[2]], B, A, dark, SOIL, 15)
+}
+const kindOf = p => p.d < 1 ? 'short' : p.cut ? 'cut' : 'long'
 export function district(set, l, seed, p) { // everything on one city's lot
-  const g = new Geo(), r = rand(seed * 977 + 5), c = WALL[set], t = TOP[set], s = seed * 3, long = p.d > 1.2, F = FILL[long ? 'long' : 'square'], lost = (x, z) => p.notch && x * p.notch > .02 && z < -.22, green = P => P.forEach(([x, z], i) => lost(x, z) || tree(g, x, z, .13 + r() * .06, seed + i))
-  const put = L => L.forEach(([x, z, w, d, h], i) => { if (lost(x, z)) return; h *= .92 + r() * .16; const q = h > .36 && (i + seed) % 3 === 0; g.box(x, .030, z, w, q ? h * .66 : h, d, c, WIN, s + i * 5, t, ROOF); if (q) g.box(x - w * .10, .030 + h * .66, z - d * .10, w * .72, h * .34, d * .72, c, WIN, s + i * 5 + 2, t, ROOF) })
+  const g = new Geo(), r = rand(seed * 977 + 5), c = WALL[set], t = TOP[set], s = seed * 3, kind = kindOf(p), F = FILL[kind], m = p.cut < 0 ? -1 : 1, green = P => P.forEach(([x, z], i) => tree(g, x * m, z, .13 + r() * .06, seed + i))
+  const put = L => L.forEach(([x, z, w, d, h], i) => { x *= m; h *= .92 + r() * .16; const q = h > .36 && (i + seed) % 3 === 0; g.box(x, .030, z, w, q ? h * .66 : h, d, c, WIN, s + i * 5, t, ROOF); if (q) g.box(x - w * .10, .030 + h * .66, z - d * .10, w * .72, h * .34, d * .72, c, WIN, s + i * 5 + 2, t, ROOF) })
   land(g, p, rgb(soil(seed)))
-  if (l < 0) { green(long ? [[[-.27, .40], [.29, -.12], [-.22, -.46]], [[.28, .44], [-.28, .02], [.24, -.44]], [[-.05, .46], [.28, .06], [-.28, -.28]]][seed % 3] : [[-.27, -.26], [.29, .22], [-.24, .20]]); return g.build() } // an empty lot, waiting
-  if (l < 1) { F[0].slice(0, Math.round(l * 3) + 1).forEach(put); if (l < .3) green(long ? [[.20, -.02], [.31, -.42], [-.20, -.50]] : [[.18, .14], [.31, .29]]); return g.build() }
-  put(F[l]); if (l < 3) { green(long ? [[0, .24], [.02, -.18]] : [[0, .04]]); return g.build() }
-  const h = l === 3 ? 1.02 : 1.56, w = long ? l === 3 ? .52 : .60 : l === 3 ? .44 : .50, x = long ? 0 : l === 3 ? .06 : 0, z = long ? .13 : l === 3 ? -.10 : -.05; g.box(x, .030, z, w * 1.30, .11, w * 1.24, c, WIN, s, t, ROOF); g.with(M(x, .14, z), () => KIND[TALL[set]](g, w, w, h, c, t, s, ROOF)); g.box(x, .036, z + w * .622, .16, .05, .008, DOOR, GLOW); return g.build()
+  if (l < 0) { green(GREEN[kind][seed % GREEN[kind].length]); return g.build() } // an empty lot, waiting
+  if (l < 1) { const n = Math.round(l * 3) + 1; F[0].slice(0, n).forEach(put); if (n === 1 && kind !== 'short') green(kind === 'long' ? [[-.20, -.06], [.31, -.34], [-.22, -.42]] : [[-.28, -.10], [-.34, -.40]]); return g.build() }
+  put(F[l]); if (l < 3) return g.build()
+  const [x, z, w, h] = TOWER[kind][l - 3], X = x * m, deep = Math.min(w * 1.24, p.d - .08); g.box(X, .030, z, w * 1.30, .11, deep, c, WIN, s, t, ROOF); g.with(M(X, .14, z), () => KIND[TALL[set]](g, w, w, h, c, t, s, ROOF)); g.box(X, .036, z + deep / 2 + .004, .16, .05, .008, DOOR, GLOW); return g.build()
 }
 export function gardens() { const g = new Geo(), r = rand(41); GARDENS.forEach(([x, z, w, d], k) => { g.box(x, .014, z, w - .07, .024, d - .07, LAWN, SOIL, 15); const n = Math.round(w * d * 7); for (let i = 0; i < n; i++) tree(g, x + (r() - .5) * (w - .3), z + (r() - .5) * (d - .3), .12 + r() * .09, i + k) }); return g.build() }
 export function kiosk(i, p) { // the station, the shop, the airfield, the power plant and the pier
-  const g = new Geo(), w = rgb('#3b4052'), r = rgb('#525a72'), dark = rgb('#23242f'), long = p.d > 1.2; land(g, p, rgb(soil(i)))
-  if (long) { const q = rand(i * 71 + 3); [[-.26, -.50, .32, .30, .16], [.20, -.52, .40, .26, .11]].forEach(([x, z, a, b, h], n) => g.box(x, .030, z, a, h, b, w, WIN, i + n * 3, r, ROOF)); for (const [x, z] of [[-.02, -.36], [.34, -.33], [-.38, -.30]]) tree(g, x, z, .12 + q() * .06, i) }
-  g.with(M(0, 0, long ? .235 : 0), () => {
+  const g = new Geo(), w = rgb('#3b4052'), r = rgb('#525a72'), dark = rgb('#23242f'), long = p.d > 1; land(g, p, rgb(soil(i)))
+  if (long) { [[-.23, -.47, .40, .15, .13], [.24, -.47, .34, .15, .10]].forEach(([x, z, a, b, h], n) => g.box(x, .030, z, a, h, b, w, WIN, i + n * 3, r, ROOF)) } else { [[-.35, .02, .18, .28, .14], [.36, -.02, .17, .30, .18]].forEach(([x, z, a, b, h], n) => g.box(x, .030, z, a, h, b, w, WIN, i + n * 3, r, ROOF)) }
+  g.with(long ? M(0, 0, .10) : M(0, .014, 0, 0, 0, 0, .52), () => {
   if (i === 5) { for (const z of [-.30, .30]) g.box(0, .034, z, .94, .012, .10, dark, FLAT); for (let a = -4; a < 5; a++) for (const z of [-.30, .30]) g.box(a * .1, .044, z, .03, .006, .13, STONE, FLAT); g.box(0, .034, 0, .66, .17, .34, w, WIN, 3, r, ROOF); const V = [], n = 12; for (let a = 0; a <= n; a++) { const t = a / n * Math.PI; V.push([Math.cos(t) * .25, .20 + Math.sin(t) * .21]) } for (let a = 0; a < n; a++) g.quad([-.36, V[a][1], V[a][0]], [.36, V[a][1], V[a][0]], [.36, V[a + 1][1], V[a + 1][0]], [-.36, V[a + 1][1], V[a + 1][0]], a % 3 === 1 ? rgb('#7d6550') : r, a % 3 === 1 ? FLAT : ROOF); for (const s of [1, -1]) for (let a = 1; a < n; a++) s > 0 ? g.tri([.355, .20, .25], [.355, V[a + 1][1], V[a + 1][0]], [.355, V[a][1], V[a][0]], LAMP, GLOW) : g.tri([-.355, .20, .25], [-.355, V[a][1], V[a][0]], [-.355, V[a + 1][1], V[a + 1][0]], LAMP, GLOW); for (const q of [-.22, 0, .22]) g.box(q, .04, .172, .10, .11, .012, DOOR, GLOW); for (const [x, c] of [[-.26, W], [.02, W], [.30, W]]) { g.box(x, .05, .30, .25, .10, .10, W, OWN); g.box(x, .088, .352, .19, .035, .004, LAMP, GLOW) } }
   else if (i === 10) { g.box(0, .034, -.04, .74, .20, .62, w, WIN, 5, r, ROOF); g.box(0, .034, .275, .50, .13, .02, LAMP, GLOW); g.box(0, .17, .32, .78, .025, .14, W, OWN); g.box(0, .234, -.06, .48, .14, .40, w, WIN, 8, r, ROOF); g.with(M(0, .55, -.06, 0, .785, 0), () => { g.turn([[-.17, 1e-5], [.04, .17], [.11, .11], [.11, 1e-5]], 6, W, OWN, 0, true) }); g.rod([0, .37, -.06], [0, .40, -.06], .02, STONE, FLAT, 6) }
   else if (i === 14) { g.box(0, .034, .22, .92, .008, .30, dark, FLAT); for (let a = -3; a < 4; a++) g.box(a * .13, .043, .22, .06, .004, .016, LAMP, GLOW); g.box(-.10, .034, -.24, .66, .15, .28, w, WIN, 4, r, ROOF); g.turn([[.034, .055], [.42, .045]].map(([y, q]) => [y, q, q, .33, -.24]), 10, w, EDGE); g.turn([[.42, .05], [.46, .10], [.53, .10], [.53, .05]].map(([y, q]) => [y, q, q, .33, -.24]), 12, DOOR, GLOW); g.turn([[.53, .115], [.555, .115], [.58, 1e-5]].map(([y, q]) => [y, q, q, .33, -.24]), 12, W, OWN); g.with(M(-.08, .085, .20, 0, .5, 0), () => { g.loft([[-.24, .01, 0, .008], [-.18, 0, 0, .032], [.12, 0, 0, .034], [.20, .01, 0, .012]].map(([z, y, , a]) => [0, y, z, a]), 8, rgb('#c9cbd8'), SHINE); for (const s of [1, -1]) { const A = [s * .02, 0, .06], B = [s * .24, .01, -.06], C = [s * .24, .01, -.10], D = [s * .02, 0, -.05]; g.quad(A, B, C, D, W, OWN); g.quad(D, C, B, A, W, OWN) } g.tri([0, .02, -.14], [0, .13, -.23], [0, .02, -.23], W, OWN, 0, 1) }) }

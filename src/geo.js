@@ -75,10 +75,10 @@ export class Geo {
 
 export const U = { uTime: { value: 0 }, uRight: { value: new Vector3(1, 0, 0) }, uNight: { value: 1 } } // shared by everything
 const VS = `
-attribute vec3 col; attribute vec4 f; uniform float uGrow; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
-void main(){ vec3 p=position; p.y*=uGrow; vY=p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; vC=col; vF=f; vU=uv; if(abs(normal.y)<.5&&f.y<90.){ vU.y*=uGrow; vF.y*=uGrow; } gl_Position=projectionMatrix*viewMatrix*w; }`
+attribute vec3 col; attribute vec4 f; uniform float uGrow,uLift; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
+void main(){ vec3 p=position; p.y*=uGrow; vY=p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; vC=col; vF=f; vU=uv; if(abs(normal.y)<.5&&f.y<90.){ vU.y*=uGrow; vF.y*=uGrow; } vec4 v=viewMatrix*w; v.xyz*=1.-uLift/max(length(v.xyz),2.); gl_Position=projectionMatrix*v; }` // uLift brings something forward without moving it on screen
 const FS = `
-precision highp float; uniform vec3 uOwn,uRight; uniform float uLit,uTime,uFade,uCity,uPop,uDeep,uHush; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
+precision highp float; uniform vec3 uOwn,uRight; uniform float uLit,uTime,uFade,uCity,uPop,uDeep,uHush,uKey; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(41.31,289.17)))*43758.5453); }
 void main(){
   int k=int(vF.z+.5); vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; float s=dot(N,uRight), up=max(N.y,0.);
@@ -93,6 +93,7 @@ void main(){
   else if(k==9){ o=c*(.22+.78*pow(.5+.5*sin(uTime*1.5+vW.x*7.+vW.z*5.),3.)); }
   else if(k==4||k==5){
     vec3 L2=vec3(.36,.36,.47)+vec3(.72,.44,.34)*max(-s,0.)*.55+vec3(.24,.36,.62)*max(s,0.)*.50+vec3(.44,.45,.56)*up*.74;
+    if(uKey>0.){ L2+=uKey*vec3(1.,.95,.88)*(.30+.70*max(dot(N,V),0.)); L2/=1.+max(L2-.70,0.)*.80; } // a piece carries its own lamp, held where you are, but never glares
     o=c*L2; vec3 H=normalize(normalize(-uRight*.45+vec3(0.,1.,0.)+V*.35)+V); o+=vec3(1.,.95,.90)*pow(max(dot(N,H),0.),40.)*.34*(1.-.85*smoothstep(.78,.96,V.y));
     o+=mix(vec3(.62,.36,.28),vec3(.24,.40,.72),s*.5+.5)*pow(1.-max(dot(N,V),0.),3.)*.30;
   } else {
@@ -115,4 +116,4 @@ void main(){
   o+=(uOwn*.45+.18)*uPop;
   gl_FragColor=vec4(o,uFade);
 }`
-export const solid = (o = {}) => new ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: o.both ? DoubleSide : 0, transparent: !!o.clear, uniforms: { ...U, uOwn: { value: new Color(...rgb(o.own || '#8f7bff')) }, uLit: { value: o.lit ?? 1 }, uFade: { value: 1 }, uGrow: { value: 1 }, uCity: { value: o.city ?? 1 }, uPop: { value: 0 }, uDeep: { value: o.deep ?? .42 }, uHush: { value: 0 } } })
+export const solid = (o = {}) => new ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: o.both ? DoubleSide : 0, transparent: !!o.clear, uniforms: { ...U, uOwn: { value: new Color(...rgb(o.own || '#8f7bff')) }, uLit: { value: o.lit ?? 1 }, uFade: { value: 1 }, uGrow: { value: 1 }, uCity: { value: o.city ?? 1 }, uPop: { value: 0 }, uDeep: { value: o.deep ?? .42 }, uHush: { value: 0 }, uKey: { value: o.key ?? 0 }, uLift: o.lift || { value: 0 } } })
