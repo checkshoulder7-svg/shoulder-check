@@ -1,4 +1,4 @@
-// The pieces: eight little objects and six chessmen, cast in silver, each on a dark foot. The metal does the talking. The player's colour is only an accent, but a lit one:
+// The pieces: nine little objects and six chessmen, cast in silver, each on a dark foot. The metal does the talking. The player's colour is only an accent, but a lit one:
 // a slim ring in the foot, and one small detail on each object. All original, all made from simple parts.
 import { TorusGeometry, ExtrudeGeometry, Shape, Vector3 } from 'three'
 import { Geo, M, rgb, SHINE, GLOW, METAL, LIT } from './geo.js'
@@ -168,10 +168,28 @@ const CHARMS = [
       g.with(M(s * (out(.100, .606) - .002), .606, .100, .92, 0, 0, .55, 1, 1), () => ball(g, 0, 0, 0, .0125, INK, SHINE, 12, .52, 1.5)); g.with(M(s * (out(.100, .615) - .003), .6150, .101, .82, 0, 0, .50, 1, 1), () => ball(g, 0, 0, 0, .0165, SILVER, K, 12, .42, 1.75)); g.with(M(s * (out(.219, .438) - .002), .438, .219, .7), () => ball(g, 0, 0, 0, .0062, DARK, K, 8, .7, 1.8))
       g.with(M(s * .034, .660, .004, .16, 0, s * -.10), () => lathe(g, [[-.012, .021, .026], [.022, .023, .025], [.052, .016, .018], [.076, .005, .006], [.080, 1e-5, 1e-5]], 14, SILVER)) } },
   g => { // pawn
-    stem(g, .400, .056); wide(g, () => { collar(g, .408, .094); lathe(g, [[.4385, .060], [.4425, .072], [.4505, .072], [.4545, .060]], 28, W, LIT); ball(g, 0, .548, 0, .108, PEWTER, K, 32, 1, 1, 16) }) }
+    stem(g, .400, .056); wide(g, () => { collar(g, .408, .094); lathe(g, [[.4385, .060], [.4425, .072], [.4505, .072], [.4545, .060]], 28, W, LIT); ball(g, 0, .548, 0, .108, PEWTER, K, 32, 1, 1, 16) }) },
+  g => { // cowboy boot, with a spur
+    const F = [[.128, .768], [.118, .690], [.104, .605], [.090, .515], [.080, .435], [.086, .368], [.118, .316], [.166, .272], [.216, .228], [.262, .182], [.300, .140]], B = [[-.140, .768], [-.130, .690], [-.116, .605], [-.103, .515], [-.100, .430], [-.112, .345], [-.120, .262], [-.098, .192], [.030, .160], [.180, .122], [.296, .118]], T = [.122, .116, .107, .097, .085, .079, .083, .088, .086, .062, .014]
+    const along = (L, x) => { const i = Math.min(L.length - 2, x | 0), f = x - i, p = L[Math.max(0, i - 1)], q = L[i], r = L[i + 1], s = L[Math.min(L.length - 1, i + 2)], h = (a, b, c, d) => .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f); return typeof q === 'number' ? h(p, q, r, s) : [0, 1].map(k => h(p[k], q[k], r[k], s[k])) }
+    const at = (x, a, k = 1) => { const f = along(F, x), b = along(B, x), w = along(T, x) * k, c = Math.cos(a), s = Math.sin(a), e = Math.sign(c) * Math.pow(Math.abs(c), .92) * k, up = Math.max(0, 1 - x / 1.5) ** 2 * (.062 * s * s - (c > 0 ? .040 : .022) * Math.pow(Math.abs(c), 3)); return [w * Math.sign(s) * Math.pow(Math.abs(s), .92), (f[1] + b[1]) / 2 + (f[1] - b[1]) / 2 * e + up, (f[0] + b[0]) / 2 + (f[0] - b[0]) / 2 * e] } // the top is cut in a dip front and back, high at the sides
+    const m = 34, turn = (x, k, d = 0) => Array.from({ length: m }, (_, j) => { const p = at(x, j / m * 2 * PI, k); return [p[0], p[1] - d, p[2]] }), P = [turn(.9, .02), turn(.9, .80), turn(.3, .84), turn(.3, .84), turn(0, .87, .004), turn(0, .92, -.007), turn(0, .98, -.007), turn(.03, 1.02)]; for (let i = 1; i <= 34; i++) P.push(turn(.03 + i / 34 * 9.92, 1)); P.push(turn(10, .3))
+    skin(g, P, i => i < 3 ? INK : SILVER, i => i < 3 ? SHINE : K, { wrap: true, flip: true })
+    const line = (pts, r, c = PEWTER) => { for (let i = 0; i < pts.length - 1; i++) rod(g, pts[i], pts[i + 1], r, c, K, 4) }, seam = (n, fn, r, c) => line(Array.from({ length: n + 1 }, (_, i) => { const [x, a] = fn(i / n); return at(x, a, 1.012) }), r, c)
+    seam(26, t => [.32, t * 2 * PI], .0055)
+    for (const s of [1, -1]) { // the stitching: three flames, one inside the other, up each side
+      for (const [w, lo, hi] of [[1.0, 3.75, .75], [.60, 3.15, 1.30], [.24, 2.60, 1.80]]) seam(24, t => { const u = t < .5 ? t * 2 : 2 - t * 2; return [lo + (hi - lo) * u, s * PI / 2 + (t < .5 ? 1 : -1) * w * Math.pow(Math.sin(PI * u), .85) * (.62 - .38 * Math.cos(2 * PI * Math.min(1, u * 1.15)))] }, .0042)
+      g.with(M(...at(.02, s * PI / 2, 1.05), 0, 0, s * -.06), () => cube(g, 0, -.022, 0, .012, .092, .046, .005, STEEL)) } // the straps to pull it on by
+    seam(10, t => [7.55 - .5 * Math.sin(t * PI), (t - .5) * 2.2], .005); seam(8, t => [8.1 - .35 * Math.sin(t * PI), (t - .5) * 1.5], .0045)
+    // the sole, a thin plate that lifts over the arch, and the slanted heel
+    const Z = [-.132, -.120, -.08, -.03, .03, .09, .15, .205, .25, .285, .312], Y = [.180, .180, .176, .166, .150, .124, .104, .098, .100, .105, .112], Q = [.038, .062, .076, .074, .070, .080, .089, .080, .058, .034, .010], S = []; for (let i = 0; i <= 30; i++) { const x = i / 30 * 9.999, y = along(Y, x), z = along(Z, x), w = Math.max(.006, along(Q, x)) + .007; S.push([[w, y + .008, z], [w + .004, y + .001, z], [w - .003, y - .010, z], [0, y - .011, z], [-w + .003, y - .010, z], [-w - .004, y + .001, z], [-w, y + .008, z], [0, y + .012, z]]) } skin(g, S, DARK, K, { wrap: true, flip: true })
+    plate(g, poly([-.126, .172], [-.018, .160], [-.036, .084], [-.106, .084]), .112, .007, M(0, 0, 0, 0, -PI / 2, 0), DARK, K, 1)
+    // the spur: a strap over the instep, a yoke round the heel, and a star in the player's colour
+    seam(18, t => [5.72, (t - .5) * 3.5], .0085, STEEL); for (const s of [1, -1]) { line([at(5.72, s * 1.75, 1.04), at(6.15, s * 2.35, 1.07), at(6.15, s * 2.85, 1.07), [0, .262, -.136]], .0095, PEWTER); disc(g, ...at(5.72, s * 1.75, 1.05), .019, .010, PEWTER, K, 0, 0, PI / 2, 14) }
+    rod(g, [0, .262, -.130], [0, .276, -.196], .0115, PEWTER, K, 8, .009); const star = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, r = i % 2 ? .030 : .062; star.push([Math.cos(a) * r, Math.sin(a) * r]) } plate(g, poly(...star), .012, .004, M(0, .280, -.232, 0, -PI / 2, 0), W, LIT, 1); disc(g, 0, .280, -.232, .014, .034, PEWTER, K, 0, 0, PI / 2, 12) }
 ]
-export const TOKEN_NAMES = ['Taxi', 'Sailing boat', 'Plane', 'Door key', 'Coffee pot', 'Gramophone', 'Saxophone', 'Umbrella', 'King', 'Queen', 'Rook', 'Bishop', 'Knight', 'Pawn']
-export const SIDE = [-.82, -1.10, -.72, -.30, -1.05, -.42, 0, .75, 0, 0, .3, 1.15, -.95, 0] // the way each one looks best
+export const TOKEN_NAMES = ['Taxi', 'Sailing boat', 'Plane', 'Door key', 'Coffee pot', 'Gramophone', 'Saxophone', 'Umbrella', 'King', 'Queen', 'Rook', 'Bishop', 'Knight', 'Pawn', 'Cowboy boot']
+export const SIDE = [-.82, -1.10, -.72, -.30, -1.05, -.42, 0, .75, 0, 0, .3, 1.15, -.95, 0, -1.05] // the way each one looks best
 export const make = i => { const g = new Geo(); foot(g); CHARMS[i](g); tidy(g); return g.build() }
 const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 export const token = i => { const g = make(i), f = g.attributes.f.array, s = SHADE[i] || ''; if (s.length === f.length / 4) for (let k = 0; k < s.length; k++) f[k * 4 + 3] = A64.indexOf(s[k]) / 63; return g } // the darkness in the creases is worked out once, by art/shade.mjs, because it takes a while
