@@ -190,6 +190,8 @@ const CHARMS = [
 ]
 export const TOKEN_NAMES = ['Taxi', 'Sailing boat', 'Plane', 'Door key', 'Coffee pot', 'Gramophone', 'Saxophone', 'Umbrella', 'King', 'Queen', 'Rook', 'Bishop', 'Knight', 'Pawn', 'Cowboy boot']
 export const SIDE = [-.82, -1.10, -.72, -.30, -1.05, -.42, 0, .75, 0, 0, .3, 1.15, -.95, 0, -1.05] // the way each one looks best
-export const make = i => { const g = new Geo(); foot(g); CHARMS[i](g); tidy(g); return g.build() }
+// None stands much taller than the others, so that none is drawn over the next square: how much each one is scaled above its foot. The feet are all the same.
+const FIT = [1, .86, .88, .88, .95, .83, .93, .86, .90, .90, .90, .90, .90, .90, .90]
+export const make = i => { const g = new Geo(), k = FIT[i]; foot(g); g.with(M(0, .08 * (1 - k), 0, 0, 0, 0, k, k, k), () => CHARMS[i](g)); tidy(g); return g.build() }
 const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 export const token = i => { const g = make(i), f = g.attributes.f.array, s = SHADE[i] || ''; if (s.length === f.length / 4) for (let k = 0; k < s.length; k++) f[k * 4 + 3] = A64.indexOf(s[k]) / 63; return g } // the darkness in the creases is worked out once, by art/shade.mjs, because it takes a while
