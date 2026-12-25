@@ -11,7 +11,7 @@ A property trading game for 2 to 6 friends, online or on the same Wi-Fi with no 
 - `src/main.js` screens, `style.css`, `icons.js`, `sound.js`. `server/worker.js` the server.
 - `src/world.js` the 3D table: camera, pieces, dice, touch. `plan.js` where everything stands (spaces, plots, blocks, avenues, how tall the city may get). `city.js` the towers. `models.js` pieces, plots and dice. `geo.js` the mesh builder and the one lighting shader. `faces.js` every flat picture: spaces, streets, badges, postcards. `flat.js` for phones without 3D.
 - `src/full.js` full screen, and getting it back after the phone has been away.
-- Raise `PROTO` in engine.js if saved games or messages change shape; older phones are then told to reopen.
+- Raise `PROTO` in engine.js if the board, the rules, saved games or messages change; phones on another version are then told to reopen, and games in progress are dropped. The server has to be put online at the same time.
 
 ## Look (what the owner asked for)
 Night in the city: dark, moody, easy on the eyes. No vaporwave sun, no neon outlines, no toy houses. Text is low-key: Big Shoulders (tall and narrow like the towers) for names, money and headings; Overpass (from road signs) for everything else, mostly regular weight. One warm light: whatever is lit is the thing to press, everything else is dark glass.
@@ -19,7 +19,7 @@ A square board, and the properties are what you should see first. The owner play
 The lettering turns to face whichever side you look from. The board starts at a steep angle on a phone held upright (about 66 degrees) and a lower one sideways.
 Pieces have to stand out (the owner asked, version 7): they nearly fill the picture square, carry their own lamp (`uKey`), and have a thin pale edge all round (six copies pushed outward, `rimOf`), a dark patch behind them when the board is seen whole, and a ring in their colour that breathes under whoever's turn it is. Several on one space all stay on the picture, so the name is never covered.
 Camera: it stays exactly where the player leaves it (`seat` in world.js), and turning and tilting always pivot on the middle of the board. One finger turns and tilts, two slide, pinch and twist; a pinch zooms toward the middle, and zooming back out brings the middle back. Turning is deliberately slow (`TURN`, `TILT`). Near the top it clicks into the view from above. It moves by itself only for your own roll, move and purchase, then goes back to your seat; turning it meanwhile doesn't leave it off-centre, zooming or sliding takes it over for the rest of the turn. Other people's dice and pieces move while the view stays still. If the roundabout can't be seen, dice tumble in front of everything instead.
-Sets: every list, trade and card uses the set's colour for outlines, and shows who has the rest of the set. Tapping a city opens a small card (owner, what's built, rent, next step, the set) without covering the board.
+Sets: the two on a side never share a similar colour with each other or with the next side. Every list, trade and card uses the set's colour for outlines, and shows who has the rest of the set. Tapping a city opens a small card (owner, what's built, rent, next step, the set) without covering the board.
 
 ## Full screen
 - Android browser tab: the first tap fills the screen (`full.js`), and so does the first tap after coming back. Stepping out on purpose is respected. Switch in the menu.
@@ -28,18 +28,22 @@ Sets: every list, trade and card uses the set's colour for outlines, and shows w
 - iPhone: only from the Home Screen icon. `#sbar` colours the area behind the clock; no status-bar-style tag on purpose.
 
 ## Rules that are ours
-- 36 spaces: four corners, eight a side. The last space on each side is never for sale, so every city has room beside it.
+- 36 spaces: four corners, eight a side. Eight sets of three, and every side holds two whole sets: three cities side by side, one other space (train, Duty Free, plane, ferry), three more, then a space that is never for sale, so every city has room beside it. A set never runs round a corner (the owner asked, version 8). `build.mjs` checks this.
 - Rent has to be asked for. The landlord taps Collect before the turn passes, or the visitor slips away. The visitor can't end the turn for 4 seconds (`GRACE`). Computers forget 7 to 24% of the time, less for big rents. Phones that dropped off still collect.
-- Building (`opts.build`): `pair` (default) two of a set up to mid-rise and the third unlocks the rest; `set` the whole set first; `land` one step each time you stop on your own city. With `set` and nobody trading, only about 1 in 6 four-player games ever saw a building.
+- Building: only once you own the whole set, evenly, one step at a time, and not while one of the three is mortgaged. The owner asked for this in version 8, so there is no setting for it any more. It makes trading matter: in simulated four-player games of 25 rounds somebody builds in 99% when all four are computers, 87% when one person never trades, and only 17% when nobody ever trades. So the game points at useful trades: the button in My cities when one city is missing, "your missing third" in the list of who to trade with, "has 2 of 3" on the buying card, and a moment for everyone when a set is finished (the `set` event).
 - In "To the end" games rents climb 50% every 5 rounds after round 15 and paydays stop after round 30, so games finish (about 30 rounds in simulations).
 
 ## Build and check
 `npm install`, `node build.mjs` (makes `site/` and `server/out/worker.js`), `./apk/build_apk.sh` (needs `apk/key.jks`, `apk/key.pass`, which are never in this project, plus apktool 2.10.0 and uber-apk-signer 1.3.0 in `apk/dl/tools`). Raise `n` in `src/version.json` each release. The Android app only shows the website, so it needs a new file only when the shell itself changes. New icons and link picture: see the top of `art/make.py`.
 Checks after `node build.mjs test`, with `node tests/serve.mjs out 8123` and `node tests/online.mjs` running:
-- rules: `turns.mjs` (nobody rolls without earning it), `rent.mjs`, `build.mjs`, `sim.mjs N set|pair|land` (balance)
+- rules: `turns.mjs` (nobody rolls without earning it), `rent.mjs`, `build.mjs` (the board, the building rules, and what they do to whole games), `sim.mjs N` (balance)
 - full screen: `full.py` (run under `xvfb-run -s "-screen 0 500x900x24"`), Safari's engine: `safari.py` (needs `webkit2gtk-driver`, also under xvfb)
-- screens: `play.py` (table and game agree), `whole.py` (a full game at speed), `hands.py` (touch, and whose moves the camera follows), `gallery.py 390x844` (photographs every screen), `flat.py`
+- screens: `play.py` (table and game agree), `whole.py rounds speed` (a full game at speed), `hands.py` (touch, and whose moves the camera follows), `gallery.py 390x844` (photographs every screen), `flat.py`
+- `sets.py` (two of three can't build, trade for the third, then all three can), `update.py OLD_SITE NEW_SITE` (a phone on an older version: opening, coming back, joining a newer game, in the middle of a game)
 - phones: `multi.py` (three online), `lan.py` (three, no server), `offline.py` (needs `node build.mjs` and `node tests/serve.mjs site 8124`)
+
+## Updating itself
+`web.js` asks for a new version whenever the game is opened, comes back into view or returns to its opening screen, and swaps only there, never in the middle of a game. Don't rely on the browser to look by itself (up to version 7 the game did). Someone on an older version who joins a newer game gets the update and then goes straight to that game (`next` in main.js).
 
 ## Putting it online
 The workspace can't reach Cloudflare directly. Push here, then a throwaway loader Worker copies `site/` and `server/out/worker.js` from this branch at one commit into a throwaway D1 table, and the Cloudflare connector uploads them as static assets plus the Worker. Delete the loader and the table afterwards. The first upload made the Durable Object class (`migrations` v1); leave `migrations` out after that.

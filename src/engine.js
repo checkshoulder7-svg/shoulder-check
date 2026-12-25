@@ -1,58 +1,58 @@
 // Corner Lot: the rules. No screen, no network. The same file runs on the phone that hosts a Wi-Fi game and on the server.
-export const PROTO = 2
+export const PROTO = 3 // goes up whenever the board or the rules change, so phones on different versions never share a game
 // All money is in thousands: 20000 is $20M. Everything stays a multiple of 10, so it always prints cleanly.
-export const START_CASH = 20000, PAYDAY = 2500, FEE = 500, TICKET = 1000, MAXP = 6, TOP = 4, TOKENS = 8
+export const START_CASH = 20000, PAYDAY = 2500, FEE = 500, MAXP = 6, TOP = 4, TOKENS = 8
 export const LEVELS = ['Shops', 'Low-rise', 'Mid-rise', 'High-rise', 'Skyscraper']
 export const money = n => { const a = Math.abs(Math.round(n)), m = n < 0 ? '\u2212$' : '$'; return a < 1000 ? m + a + 'K' : m + String(Math.round(a / 10) / 100) + 'M' }
 
 const lot = (n, g, p, r, b) => ({ k: 'lot', n, g, p, r, b })
-export const GROUPS = ['Northern lights', 'Grand bazaars', 'Old stone', 'Canals', 'Fiesta', 'Big harbours', 'Bright lights']
-// A square: four corners and eight spaces a side. The last space on each side is never for sale, so every city has room for its buildings beside it.
+export const GROUPS = ['Northern lights', 'Thin air', 'Grand bazaars', 'Old stone', 'Canals', 'Fiesta', 'Big harbours', 'Bright lights']
+// A square: four corners and eight spaces a side. Every side holds two whole sets of three with something else between them, so a set never runs round a corner (the owner's rule).
+// The last space on each side is never for sale, so every city has room for its buildings beside it.
 export const BOARD = [
   { k: 'payday', n: 'Payday' },
   lot('Winnipeg', 0, 800, [50, 350, 1100, 2700, 4400], 700),
-  { k: 'mail', n: 'Postcard' },
   lot('Oslo', 0, 800, [50, 350, 1100, 2700, 4400], 700),
   lot('Reykjavik', 0, 1000, [80, 450, 1350, 3300, 5300], 700),
   { k: 'hub', n: 'Night Train', p: 2400 },
-  lot('Marrakech', 1, 1400, [120, 650, 1900, 4400, 7000], 800),
-  lot('Mumbai', 1, 1400, [120, 650, 1900, 4400, 7000], 800),
-  { k: 'ticket', n: 'Baggage fees' },
+  lot('La Paz', 1, 1100, [90, 500, 1500, 3500, 5700], 700),
+  lot('Cusco', 1, 1100, [90, 500, 1500, 3500, 5700], 700),
+  lot('Kathmandu', 1, 1300, [110, 580, 1750, 4000, 6300], 700),
+  { k: 'mail', n: 'Postcard' },
   { k: 'customs', n: 'Customs' },
+  lot('Marrakech', 2, 1500, [130, 700, 2000, 4600, 7300], 1000),
+  lot('Mumbai', 2, 1500, [130, 700, 2000, 4600, 7300], 1000),
+  lot('Istanbul', 2, 1700, [150, 800, 2250, 5100, 8000], 1000),
   { k: 'svc', n: 'Duty Free', p: 2000 },
-  lot('Istanbul', 1, 1700, [150, 800, 2250, 5100, 8000], 800),
-  lot('Cairo', 2, 2000, [170, 950, 2700, 5900, 9000], 1200),
-  lot('Athens', 2, 2000, [170, 950, 2700, 5900, 9000], 1200),
-  { k: 'hub', n: 'Red-eye', p: 2400 },
-  lot('Rome', 2, 2300, [200, 1050, 3000, 6600, 10000], 1200),
-  lot('Venice', 3, 2500, [230, 1200, 3500, 7500, 11000], 1500),
+  lot('Cairo', 3, 2000, [170, 950, 2700, 5900, 9000], 1200),
+  lot('Athens', 3, 2000, [170, 950, 2700, 5900, 9000], 1200),
+  lot('Rome', 3, 2300, [200, 1050, 3000, 6600, 10000], 1200),
   { k: 'mail', n: 'Postcard' },
   { k: 'layover', n: 'Layover' },
-  lot('Bangkok', 3, 2500, [230, 1200, 3500, 7500, 11000], 1500),
-  lot('Amsterdam', 3, 2800, [250, 1350, 3900, 8200, 12000], 1500),
-  { k: 'mail', n: 'Postcard' },
-  lot('Lisbon', 4, 3000, [280, 1450, 4300, 9000, 13000], 1900),
-  lot('Havana', 4, 3000, [280, 1450, 4300, 9000, 13000], 1900),
-  { k: 'svc', n: 'Neon Power', p: 2000 },
-  lot('Rio', 4, 3300, [300, 1650, 4800, 9800, 14000], 1900),
+  lot('Venice', 4, 2500, [230, 1200, 3500, 7500, 11000], 1500),
+  lot('Bangkok', 4, 2500, [230, 1200, 3500, 7500, 11000], 1500),
+  lot('Amsterdam', 4, 2800, [250, 1350, 3900, 8200, 12000], 1500),
+  { k: 'hub', n: 'Red-eye', p: 2400 },
+  lot('Lisbon', 5, 3000, [280, 1450, 4300, 9000, 13000], 1900),
+  lot('Havana', 5, 3000, [280, 1450, 4300, 9000, 13000], 1900),
+  lot('Rio', 5, 3300, [300, 1650, 4800, 9800, 14000], 1900),
   { k: 'mail', n: 'Postcard' },
   { k: 'search', n: 'Random search' },
-  lot('Cape Town', 5, 3600, [330, 1800, 5300, 10500, 15000], 2100),
-  lot('Sydney', 5, 3600, [330, 1800, 5300, 10500, 15000], 2100),
-  lot('Hong Kong', 5, 4000, [370, 2050, 6000, 12000, 17000], 2100),
+  lot('Cape Town', 6, 3600, [330, 1800, 5300, 10500, 15000], 2100),
+  lot('Sydney', 6, 3600, [330, 1800, 5300, 10500, 15000], 2100),
+  lot('Hong Kong', 6, 4000, [370, 2050, 6000, 12000, 17000], 2100),
   { k: 'hub', n: 'Last Ferry', p: 2400 },
-  lot('Paris', 6, 4500, [450, 2300, 6900, 13300, 19000], 2600),
-  lot('New York', 6, 4500, [450, 2300, 6900, 13300, 19000], 2600),
-  lot('Tokyo', 6, 5500, [600, 2800, 8200, 16000, 22500], 2600),
+  lot('Paris', 7, 4500, [450, 2300, 6900, 13300, 19000], 2600),
+  lot('New York', 7, 4500, [450, 2300, 6900, 13300, 19000], 2600),
+  lot('Tokyo', 7, 5500, [600, 2800, 8200, 16000, 22500], 2600),
   { k: 'tax', n: 'Property tax' }
 ]
 export const N = BOARD.length, at = n => BOARD.findIndex(b => b.n === n), CUSTOMS = at('Customs'), LAYOVER = at('Layover')
 export const owns = BOARD.map((b, i) => (b.p ? i : -1)).filter(i => i >= 0)
 const members = GROUPS.map((_, g) => BOARD.map((b, i) => (b.g === g ? i : -1)).filter(i => i >= 0))
 export const HUBS = BOARD.map((b, i) => (b.k === 'hub' ? i : -1)).filter(i => i >= 0)
-export const SVCS = BOARD.map((b, i) => (b.k === 'svc' ? i : -1)).filter(i => i >= 0)
-export const DUTY = SVCS[0], HUB_RENT = [0, 350, 1000, 2700], SVC_RENT = [0, 70, 160]
-export const family = i => BOARD[i].k === 'lot' ? members[BOARD[i].g] : BOARD[i].k === 'hub' ? HUBS : SVCS
+export const DUTY = at('Duty Free'), HUB_RENT = [0, 350, 1000, 2700], DUTY_RENT = 100 // Duty Free charges this much for every dot on the dice
+export const family = i => BOARD[i].k === 'lot' ? members[BOARD[i].g] : BOARD[i].k === 'hub' ? HUBS : [DUTY]
 
 export const MAIL = [
   { x: 'Somebody in Lisbon finally pays you back.', cash: 1300 },
@@ -82,11 +82,9 @@ export const MAIL = [
 ]
 
 export const ROUNDS = [15, 25, 40, 0], CASH = [15000, 20000, 30000]
-// When you may build. set: own the whole set. pair: two of a set are enough for the first two steps. land: one step each time you stop on your own city.
-export const BUILD = ['set', 'pair', 'land']
 // Rent has to be asked for. A visitor can't end their turn for this long after landing, so a landlord always has a fair chance.
 export const GRACE = 4000
-export const defaults = () => ({ rounds: 25, auction: true, pot: false, timer: 0, ask: true, build: 'pair', cash: START_CASH })
+export const defaults = () => ({ rounds: 25, auction: true, pot: false, timer: 0, ask: true, cash: START_CASH })
 
 function rnd(S) { // mulberry32, kept in the state so a saved game carries on the same way
   let t = (S.rng = (S.rng + 0x6d2b79f5) | 0)
@@ -98,7 +96,7 @@ const die = S => 1 + Math.floor(rnd(S) * 6)
 const shuffled = (S, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
 
 export function create(seed) {
-  return { v: PROTO, phase: 'lobby', rng: seed | 0, opts: defaults(), players: [], host: null, turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, up: -1, trades: [], tid: 1, round: 1, pot: 0, seq: 0, ev: [], evMs: 0, actAt: 0, log: [], bt: {} }
+  return { v: PROTO, phase: 'lobby', rng: seed | 0, opts: defaults(), players: [], host: null, turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, trades: [], tid: 1, round: 1, pot: 0, seq: 0, ev: [], evMs: 0, actAt: 0, log: [], bt: {} }
 }
 export const P = (S, id) => S.players.find(p => p.id === id)
 export const cur = S => S.players[S.turn]
@@ -119,7 +117,7 @@ function baseRent(S, i, sum) {
   if (!L || L.m) return 0
   if (b.k === 'lot') return L.l ? b.r[L.l] : b.r[0] * (hasSet(S, L.o, i) ? 2 : 1)
   if (b.k === 'hub') return HUB_RENT[countIn(S, L.o, i)]
-  return (sum || 7) * SVC_RENT[countIn(S, L.o, i)]
+  return (sum || 7) * DUTY_RENT
 }
 export function worth(S, id) {
   const p = P(S, id); let w = p.cash
@@ -133,11 +131,9 @@ export function raisable(S, id) {
 }
 const kin = (S, id, i) => family(i).filter(j => S.lots[j] && S.lots[j].o === id) // your own cities in this set
 const built = (S, i) => kin(S, S.lots[i].o, i).some(j => S.lots[j].l)
-export const topFor = (S, id, i) => hasSet(S, id, i) || S.opts.build === 'land' ? TOP : S.opts.build === 'pair' && countIn(S, id, i) === 2 ? 2 : 0 // how far this city could go right now
+// You can only build once you own the whole set, one step at a time all round it, and not while one of the three is mortgaged.
 export const canBuild = (S, id, i) => {
-  const L = S.lots[i], b = BOARD[i]; if (!L || b.k !== 'lot' || L.o !== id || L.m || L.l >= topFor(S, id, i)) return false
-  if (S.up === i) return true
-  return (S.opts.build !== 'land' || hasSet(S, id, i)) && kin(S, id, i).every(j => !S.lots[j].m && S.lots[j].l >= L.l)
+  const L = S.lots[i]; return !!L && BOARD[i].k === 'lot' && L.o === id && !L.m && L.l < TOP && hasSet(S, id, i) && family(i).every(j => !S.lots[j].m && S.lots[j].l >= L.l)
 }
 export const canSell = (S, id, i) => { const L = S.lots[i]; return !!L && L.o === id && L.l > 0 && kin(S, id, i).every(j => S.lots[j].l <= L.l) }
 export const canMort = (S, id, i) => { const L = S.lots[i]; return !!L && L.o === id && !L.m && !built(S, i) }
@@ -147,7 +143,7 @@ export const waiting = S => S.phase !== 'play' ? null : S.auction ? null : S.due
 const myTurn = (S, id) => cur(S).id === id && !S.auction && !S.dues.length
 
 // how long the phones take to show each thing, so nobody's computer player runs ahead of the picture
-const MS = { roll: 1650, card: 2700, pay: 650, buy: 900, tow: 2000, sold: 1300, out: 1700, climb: 1900, turn: 450, build: 450, deal: 800, slip: 1000, claim: 0 }
+const MS = { roll: 1650, card: 2700, pay: 650, buy: 900, tow: 2000, sold: 1300, out: 1700, climb: 1900, turn: 450, build: 450, deal: 800, slip: 1000, claim: 0, set: 1300 }
 function ev(S, t, o) { S.ev.push({ t, ...o }); S.evMs += (MS[t] || 0) + (t === 'move' ? o.jump ? 1700 : Math.min(12, Math.abs(o.n)) * 128 + 420 : 0) }
 function say(S, x, who) { S.log.push({ x, who }); if (S.log.length > 60) S.log.shift() }
 const $ = money
@@ -171,12 +167,12 @@ function settle(S) {
 const dutyFee = (S, p) => { const L = S.lots[DUTY]; owe(S, p.id, L && !L.m && L.o !== p.id ? L.o : null, FEE, 'the customs fee') }
 
 function tow(S, p) {
-  ev(S, 'tow', { who: p.id, from: p.pos }); S.up = -1; p.pos = CUSTOMS; p.held = 1; S.dbl = 0; S.step = 'manage'
+  ev(S, 'tow', { who: p.id, from: p.pos }); p.pos = CUSTOMS; p.held = 1; S.dbl = 0; S.step = 'manage'
   say(S, `${p.name} gets held at customs`, p.id)
 }
 function advance(S, p, n, jump) {
   const from = p.pos, to = ((from + n) % N + N) % N
-  p.pos = to; S.up = -1
+  p.pos = to
   ev(S, 'move', { who: p.id, from, to, n, jump })
   if (n > 0 && from + n >= N && payday(S)) { give(S, p.id, PAYDAY, 'payday'); say(S, `${p.name} collects ${$(PAYDAY)} on payday`, p.id) }
   land(S, p)
@@ -187,13 +183,11 @@ function land(S, p) {
   if (b.p) {
     const L = S.lots[i]
     if (!L) { S.step = 'buy'; return }
-    if (L.o === p.id && b.k === 'lot' && S.opts.build === 'land') S.up = i
     if (L.o !== p.id && !L.m) {
       const n = rent(S, i, S.dice[0] + S.dice[1]), o = P(S, L.o); if (!S.opts.ask) return owe(S, p.id, L.o, n, `rent in ${b.n}`)
       S.claims.push({ id: S.tid++, who: p.id, to: L.o, i, n, wait: 700 + Math.floor(rnd(S) * 2600), miss: rnd(S) < (n >= 5000 ? .07 : n >= 1500 ? .14 : .24) }); ev(S, 'claim', { who: p.id, to: o.id, i, n }); say(S, `${p.name} lands on ${o.name}\u2019s ${b.n}`, p.id)
     }
-  } else if (b.k === 'ticket') owe(S, p.id, null, TICKET, 'baggage fees')
-  else if (b.k === 'tax') owe(S, p.id, null, taxFor(S, p.id), 'property tax')
+  } else if (b.k === 'tax') owe(S, p.id, null, taxFor(S, p.id), 'property tax')
   else if (b.k === 'search') tow(S, p)
   else if (b.k === 'layover') { if (S.opts.pot && S.pot) { const n = S.pot; S.pot = 0; give(S, p.id, n, 'the pot'); say(S, `${p.name} picks up the pot, ${$(n)}`, p.id) } }
   else if (b.k === 'mail') mail(S, p)
@@ -220,7 +214,7 @@ function lapse(S) { // the turn is passing: whatever wasn't collected is lost
 function nextTurn(S) {
   if (checkOver(S)) return
   lapse(S)
-  S.dbl = 0; S.dice = null; S.step = 'roll'; S.up = -1
+  S.dbl = 0; S.dice = null; S.step = 'roll'
   let k = S.turn
   do { k++; if (k >= S.players.length) { k = 0; S.round++ } } while (S.players[k].out)
   if (k <= S.turn && climb(S) > 1 && S.round % 5 === 1) { say(S, `Everyone\u2019s rents are now \u00d7${climb(S)}`); ev(S, 'climb', { n: Math.round((climb(S) - 1) * 100), stop: S.round === 31 }) }
@@ -245,12 +239,17 @@ function fold(S, p, to) {
   S.trades = S.trades.filter(t => t.from !== p.id && t.to !== p.id); S.claims = S.claims.filter(c => c.who !== p.id && c.to !== p.id)
   ev(S, 'out', { who: p.id, to: c ? c.id : undefined }); say(S, c ? `${p.name} is out. ${c.name} takes everything` : `${p.name} is out`, p.id)
   if (checkOver(S)) return
+  if (c && !c.out) gotSet(S, c.id, lots)
   settle(S)
   if (cur(S) === p) nextTurn(S)
 }
+// The last city of a set just changed hands. Building starts here, so everybody stops for a moment to see it.
+function gotSet(S, id, lots) {
+  for (const g of new Set(lots.filter(i => BOARD[i].k === 'lot' && hasSet(S, id, i)).map(i => BOARD[i].g))) { const f = owns.filter(j => BOARD[j].g === g && BOARD[j].k === 'lot'); ev(S, 'set', { who: id, g, m: f.some(j => S.lots[j].m) }); say(S, `${P(S, id).name} has all of ${GROUPS[g]}`, id) }
+}
 function sellLot(S, i, id, n) {
   const p = P(S, id); p.cash -= n; S.lots[i] = { o: id, l: 0, m: false }
-  ev(S, 'buy', { who: id, i, n }); say(S, `${p.name} buys ${BOARD[i].n} for ${$(n)}`, id)
+  ev(S, 'buy', { who: id, i, n }); say(S, `${p.name} buys ${BOARD[i].n} for ${$(n)}`, id); gotSet(S, id, [i])
 }
 function afterMove(S, now) { settle(S); if (S.claims.length) { S.free = now + S.evMs + GRACE; for (const c of S.claims) c.due ??= now + S.evMs + c.wait } }
 function hammer(S) {
@@ -305,7 +304,6 @@ export function act(S, id, a, now) {
       if (ROUNDS.includes(o.rounds)) S.opts.rounds = o.rounds
       if (CASH.includes(o.cash)) S.opts.cash = o.cash
       if ([0, 60, 120].includes(o.timer)) S.opts.timer = o.timer
-      if (BUILD.includes(o.build)) S.opts.build = o.build
       for (const k of ['auction', 'pot', 'ask']) if (typeof o[k] === 'boolean') S.opts[k] = o[k]
       return
     }
@@ -314,7 +312,7 @@ export function act(S, id, a, now) {
     if (T === 'start') {
       if (S.players.length < 2) return 'You need at least two players.'
       go(); S.phase = 'play'; S.players = shuffled(S, S.players); S.players.forEach(q => { Object.assign(q, { cash: S.opts.cash, pos: 0, held: 0, passes: 0, out: false }); delete q.rank; delete q.worth })
-      Object.assign(S, { turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, up: -1, trades: [], round: 1, pot: 0, log: [], bt: {} })
+      Object.assign(S, { turn: 0, step: 'roll', dice: null, dbl: 0, lots: {}, deck: [], auction: null, dues: [], claims: [], free: 0, trades: [], round: 1, pot: 0, log: [], bt: {} })
       ev(S, 'turn', { who: S.players[0].id }); say(S, `${S.players[0].name} goes first`); return
     }
     return 'Not now.'
@@ -364,7 +362,7 @@ export function act(S, id, a, now) {
     f.passes += t.get.pass - t.give.pass; p.passes += t.give.pass - t.get.pass
     for (const i of t.give.lots) S.lots[i].o = id
     for (const i of t.get.lots) S.lots[i].o = f.id
-    ev(S, 'deal', { who: id, to: f.id, a: t.give, b: t.get }); say(S, `${f.name} and ${p.name} make a trade`, f.id)
+    ev(S, 'deal', { who: id, to: f.id, a: t.give, b: t.get }); say(S, `${f.name} and ${p.name} make a trade`, f.id); gotSet(S, p.id, t.give.lots); gotSet(S, f.id, t.get.lots)
     S.trades = S.trades.filter(q => !tradeProblem(S, q)); S.claims = S.claims.filter(c => S.lots[c.i] && S.lots[c.i].o === c.to)
     return
   }
@@ -373,7 +371,7 @@ export function act(S, id, a, now) {
   if (T === 'build' || T === 'sell' || T === 'mort' || T === 'clear') {
     if (!short && !myTurn(S, id)) return 'You can do that on your turn.'
     const i = a.i, L = S.lots[i]; if (!L || L.o !== id) return 'That isn\u2019t your city.'
-    if (T === 'build') { if (short) return 'Pay what you owe first.'; if (!canBuild(S, id, i)) return 'You can\u2019t build there yet.'; if (p.cash < BOARD[i].b) return 'You can\u2019t afford that yet.'; go(); p.cash -= BOARD[i].b; L.l++; if (S.up === i) S.up = -1; ev(S, 'build', { who: id, i, l: L.l }); say(S, `${p.name} builds a ${LEVELS[L.l].toLowerCase()} in ${BOARD[i].n}`, id); return }
+    if (T === 'build') { if (short) return 'Pay what you owe first.'; if (BOARD[i].k === 'lot' && !hasSet(S, id, i)) return 'You need the whole set to build there.'; if (!canBuild(S, id, i)) return 'You can\u2019t build there yet.'; if (p.cash < BOARD[i].b) return 'You can\u2019t afford that yet.'; go(); p.cash -= BOARD[i].b; L.l++; ev(S, 'build', { who: id, i, l: L.l }); say(S, `${p.name} builds a ${LEVELS[L.l].toLowerCase()} in ${BOARD[i].n}`, id); return }
     if (T === 'sell') { if (!canSell(S, id, i)) return 'Sell from the tallest city in the set first.'; go(); p.cash += sellValue(i); L.l--; ev(S, 'build', { who: id, i, l: L.l }); return }
     if (T === 'mort') { if (!canMort(S, id, i)) return 'Sell the buildings in this set first.'; go(); L.m = true; p.cash += mortValue(i); ev(S, 'mort', { who: id, i }); return }
     if (!L.m) return 'That one isn\u2019t mortgaged.'; if (p.cash < clearCost(i)) return 'You can\u2019t afford that yet.'; if (short) return 'Pay what you owe first.'
@@ -423,7 +421,7 @@ export const again = S => S.dbl > 0 && !cur(S).held
 export function tick(S, now) { if (S.phase === 'play' && S.auction && now >= S.auction.ends) { S.ev = []; S.evMs = 0; S.seq++; S.actAt = now; hammer(S); return true } return false }
 
 // ---- computer players ("the house" also uses this when somebody's phone drops) ----
-const bonus = (S, id, i) => { const c = countIn(S, id, i), f = family(i), sum = f.reduce((n, j) => n + BOARD[j].p, 0); return c === f.length ? sum * (BOARD[i].k === 'lot' ? .9 : .5) : c === f.length - 1 && f.length > 2 ? sum * .15 : 0 }
+const bonus = (S, id, i) => { const c = countIn(S, id, i), f = family(i), sum = f.reduce((n, j) => n + BOARD[j].p, 0); return f.length < 2 ? 0 : c === f.length ? sum * (BOARD[i].k === 'lot' ? .9 : .5) : c === f.length - 1 && f.length > 2 ? sum * .15 : 0 }
 function hold(S, id) { // what a player's lots are worth to them
   let w = 0; const seen = new Set()
   for (const i of lotsOf(S, id)) { const L = S.lots[i]; w += L.m ? BOARD[i].p * .55 : BOARD[i].p + (L.l ? L.l * BOARD[i].b : 0); const k = family(i)[0]; if (!seen.has(k)) { seen.add(k); w += bonus(S, id, i) } }
@@ -441,7 +439,7 @@ function gain(S, t, id) { // what the trade is worth to id, minus a share of wha
 function threat(S, id) { let m = 0; for (const i of owns) { const L = S.lots[i]; if (L && L.o !== id) m = Math.max(m, rent(S, i)) } return m }
 const wantUpTo = (S, id, i) => {
   const f = family(i), mine = countIn(S, id, i), rival = Math.max(0, ...S.players.filter(q => q.id !== id && !q.out).map(q => countIn(S, q.id, i)))
-  return BOARD[i].p * (1 + (mine === f.length - 1 ? .9 : mine ? .25 : 0) + (rival === f.length - 1 ? .45 : 0))
+  return BOARD[i].p * (1 + (f.length < 2 ? 0 : (mine === f.length - 1 ? .9 : mine ? .25 : 0) + (rival === f.length - 1 ? .45 : 0)))
 }
 export function houseMove(S, id, soft) { // soft: only standing in for a person, so no trades and no building sprees
   const p = P(S, id), cash = p.cash, safe = Math.min(6500, 1100 + threat(S, id) * .35)

@@ -3,7 +3,7 @@ import { WebGLRenderer, Scene, PerspectiveCamera, Mesh, Group, PlaneGeometry, Sh
 import { Geo, M, U, rgb, solid, OWN, SHINE, GLOW, FLAT } from './geo.js'
 import { token, district, kiosk, gardens, dieShape, dieTurn, heightOf } from './models.js'
 import { downtown, PEAK } from './city.js'
-import { T, HALF, S as FAR, CORNERS, spot, stand, side, PLOT, RIM, ROUND, CUT, LOTS, roofline } from './plan.js'
+import { T, HALF, S as FAR, CORNERS, spot, stand, side, PLOT, GARDENS, RIM, ROUND, CUT, LOTS, roofline } from './plan.js'
 import * as F from './faces.js'
 import { BOARD, N, money, rent, countIn, family } from './engine.js'
 
@@ -72,7 +72,7 @@ export function makeWorld(cv, { tap, low, onView } = {}) {
   const setPlot = (i, lv) => { i = +i; const p = plots[i]; if (p.lv === lv) return false; p.m.geometry.dispose(); p.m.geometry = BOARD[i].k === 'lot' ? district(BOARD[i].g, lv, i, PLOT[i]) : kiosk(i, PLOT[i]); p.lv = lv; return true }
   const stoop = (now, dt = 1) => { const h = .55 + .45 * Math.max(0, Math.min(1, (view.p - 1) / .5)), f = (quarter + 2) % 4; for (const k in plots) { const p = plots[k], to = side(+k) === f && BOARD[k].k === 'lot' ? 1 - (1 - h) * Math.max(0, Math.min(1, (heightOf(p.lv) - .3) / .9)) : 1; p.m.scale.y += (to - p.m.scale.y) * (now ? 1 : 1 - Math.exp(-dt * 6)) } } // the tall ones in whichever row is far away keep low, so they never hide their own spaces
   const city = new Mesh(downtown(), solid({ lit: 0, city: 0, deep: .95 })), cityU = city.material.uniforms; let high = 1; const SKY = 2.24; const skyline = (now, dt = 1) => { const to = mode === 'home' ? 1 : 0; high += (to - high) * (now ? 1 : 1 - Math.exp(-dt * 3)); if (Math.abs(to - high) < .002) high = to; cityU.uGrow.value = 1 + (SKY - 1) * high; cityU.uHush.value = 1 - high; uShow.value = 1 - high * .97; city.scale.x = city.scale.z = 1 + .34 * high } // on the board it keeps low and quiet; the home screen is the one place it stands tall, with the spaces in the dark so no lettering shows behind the menu
-  board.add(city, new Mesh(gardens(), solid({ lit: 0, city: 0 })))
+  board.add(city); if (GARDENS.length) board.add(new Mesh(gardens(), solid({ lit: 0, city: 0 })))
   { // headlights and tail lights, up and down the avenues and round the roundabout
     const each = low ? 3 : 6, P = [], A = [], C = [], H = [], WARM = [.95, .76, .52], RED = [.80, .20, .13], lane = (x0, z0, x1, z1, many = each) => { const dx = Math.sign(z1 - z0) * .028, dz = -Math.sign(x1 - x0) * .028; for (const d of [1, -1]) for (let i = 0; i < many; i++) { const n = P.length / 3, r = Math.abs(Math.sin(n * 78.233) * 43758.5) % 1; P.push(0, 0, 0); d > 0 ? A.push(x0 - dx, z0 - dz, x1 - dx, z1 - dz) : A.push(x1 + dx, z1 + dz, x0 + dx, z0 + dz); H.push((i + r * .8) / many, (.022 + r * .016) * RIM * 2 / Math.hypot(x1 - x0, z1 - z0), 0); C.push(...(d > 0 ? WARM : RED)) } }
     for (const k of [-CUT, CUT, -RIM, RIM]) { lane(k, -RIM, k, RIM); lane(-RIM, k, RIM, k) } for (const k of [-1, 1]) { lane(0, k * ROUND, 0, k * RIM, each >> 1); lane(k * ROUND, 0, k * RIM, 0, each >> 1) }
