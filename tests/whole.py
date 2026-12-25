@@ -13,7 +13,7 @@ with sync_playwright() as p:
         q=g.evaluate('__cl.S.seq'); last=(q,time.time()) if q!=last[0] else last
         if time.time()-last[1]>15: print('STUCK',g.evaluate("JSON.stringify({you:__cl.you,busy:__cl.busy,sheet:__cl.sheet,turn:__cl.S.players[__cl.S.turn].id,step:__cl.S.step,dues:__cl.S.dues,claims:__cl.S.claims,auction:__cl.S.auction,trades:__cl.S.trades.length,cash:__cl.S.players.map(p=>p.cash),dock:(document.querySelector('.acts')||{}).innerText,card:(document.querySelector('#card')||{}).innerText,sh:(document.querySelector('#sh')||{}).innerText})")[:1500]); g.screenshot(path='/tmp/stuck.png'); break
         if g.evaluate("!!document.querySelector('.end')"): break
-        if g.query_selector('.acts [data-a=build]'): seen.add('build prompt'); g.click('.acts [data-a=build]',timeout=500) if not g.query_selector('#card .dc') else None
+        if g.query_selector('.acts [data-a=build]'): seen.add('build prompt'); g.evaluate("(document.querySelector('#card .dc')?null:document.querySelector('.acts [data-a=build]'))?.click()")
         elif g.query_selector('.acts .badge') and not g.query_selector('#card .dc') and not g.evaluate('__cl.sheet'):
             try:
                 g.click('.acts [data-a=lots]',timeout=400); g.wait_for_timeout(60); e=g.query_selector('.sheet [data-a=build]:not([disabled])')

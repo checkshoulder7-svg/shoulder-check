@@ -1,6 +1,6 @@
 // Every picture in the game, drawn in code: landmarks, tiles, postcards, the ground of the city.
 import { BOARD } from './engine.js'
-import { CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, CUT, AW, MAIN } from './plan.js'
+import { T, CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, CUT, AW, MAIN } from './plan.js'
 
 export const COLORS = ['#e0894a', '#5aa3dd', '#dcbd50', '#55bd8c', '#a087da', '#d66d9c']
 export const CNAMES = ['Orange', 'Blue', 'Yellow', 'Green', 'Purple', 'Pink']
@@ -85,19 +85,22 @@ function scene(x, W, H, i, horizon, cx, size, sunR) { // sky, sun, water and the
   x.drawImage(tinted(LABEL[BOARD[i].n] || BOARD[i].n, Math.round(size), mix(a, '#0d0a1c', .6), '#07050f'), cx - size / 2, horizon - size * .895)
 }
 const LABEL = {}
-export const tileSize = i => CORNERS.includes(i) ? [432, 432] : i < 9 || i > 18 && i < 27 ? [432, 320] : [320, 432]
+const WD = 320, DP = Math.round(WD * T / 4) * 4 // a space is one unit wide and T deep
+export const tileSize = i => CORNERS.includes(i) ? [DP, DP] : i < 9 || i > 18 && i < 27 ? [DP, WD] : [WD, DP]
+export const soil = i => { const [a, m] = hues(i); return mix(mix(a, m, .44), DUSK, .30) } // the land behind a space, in the same colour
 const DUSK = '#0f1119', BG = i => { const [a, m] = hues(i); return mix(mix(a, m, .16), DUSK, .52) }
 // One size of lettering for every space, thin and dim, so the board stays quiet. st: own (colour), text (rent or price), dim, turn (quarter turns, so it reads the right way up from any side), up (words at the top, for the far row), plain (no words at all, for when it's small)
 export function tileFace(cv, i, st = {}) {
-  const A = cv.width, B = cv.height, x = cv.getContext('2d'), b = BOARD[i], q = st.turn || 0, W = q % 2 ? B : A, H = q % 2 ? A : B, u = Math.max(W, H) / 432, wide = W > H, corner = W === H, [, m, c] = hues(i)
+  const A = cv.width, B = cv.height, x = cv.getContext('2d'), b = BOARD[i], q = st.turn || 0, W = q % 2 ? B : A, H = q % 2 ? A : B, wide = W > H, corner = W === H, u = Math.min(W, H) / (corner ? DP : WD), [, m, c] = hues(i)
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, A, B); x.save(); if (q === 1) x.setTransform(0, -1, 1, 0, 0, B); if (q === 2) x.setTransform(-1, 0, 0, -1, A, B); if (q === 3) x.setTransform(0, 1, -1, 0, A, 0)
   let bg = BG(i); if (st.own) bg = mix(bg, st.own, .13); let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(bg, '#1a1c28', .30)); g.addColorStop(1, mix(bg, '#08090e', .34)); x.fillStyle = g; x.fillRect(0, 0, W, H)
   const has = !!st.text && !st.plain, pic = (cx, cy, size, k) => { x.globalAlpha = st.dim ? .3 : 1; x.drawImage(tinted(b.n, Math.max(24, Math.round(size)), mix(c, DUSK, .16 + k), mix(mix(c, m, .5), DUSK, .22 + k)), cx - size / 2, cy - size / 2, size, size); x.globalAlpha = 1 }
-  if (st.plain) { pic(W / 2, H * .49, Math.min(W, H) * (corner ? .60 : .66), .06); x.restore(); return cv }
-  const fs = (corner ? 70 : wide ? 82 : 74) * u, ps = (wide ? 56 : 54) * u, tall = !wide && !corner, size = (corner ? has ? 230 : 262 : tall ? has ? 226 : 262 : has ? 158 : 196) * u, block = fs * .94 + (has ? ps * 1.04 : 0), gap = (wide ? 6 : 20) * u, top = (H - size - block - gap) / 2, words = st.up ? top : top + size + gap, py = st.up ? top + block + gap + size / 2 : top + size / 2
-  pic(W / 2, py, size, 0); x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = st.dim ? .45 : 1
-  const put = (t, y, s, w, col) => { let z = s; do { x.font = `${w} ${z}px ${NARROW}`; if (x.measureText(t).width <= W - 26 * u) break; z -= 2 } while (z > 12); x.fillStyle = col; x.fillText(t, W / 2, y) }
-  put(b.n, words + fs * .50, fs, 550, '#bdb8c6'); if (has) put(st.text, words + fs * .94 + ps * .52, ps, st.own ? 600 : 480, st.own ? mix(st.own, '#f4ecdf', .30) : 'rgba(158,154,176,.78)')
+  if (st.plain) { pic(W / 2, H * (wide || corner ? .50 : .48), Math.min(W, H) * (corner ? .66 : .90), .04); x.restore(); return cv }
+  const fs = (corner ? 80 : wide ? 88 : 84) * u, ps = (wide ? 74 : 62) * u, beside = wide && has, size = (corner ? has ? 250 : 300 : wide ? 206 : has ? 284 : 300) * u, block = fs * .94 + (has && !wide ? ps * 1.04 : 0), gap = (wide ? 2 : 16) * u, top = (H - size - block - gap) / 2, words = st.up ? top : top + size + gap, py = st.up ? top + block + gap + size / 2 : top + size / 2
+  x.textAlign = 'center'; x.textBaseline = 'middle'
+  const put = (t, cx, y, s, w, col, room = W - 26 * u) => { let z = s; do { x.font = `${w} ${z}px ${NARROW}`; if (x.measureText(t).width <= room) break; z -= 2 } while (z > 12); x.fillStyle = col; x.fillText(t, cx, y) }
+  const price = [st.own ? 600 : 480, st.own ? mix(st.own, '#f4ecdf', .30) : 'rgba(158,154,176,.80)']; let side = 0; if (beside) { x.font = `${price[0]} ${ps}px ${NARROW}`; side = Math.min(200 * u, x.measureText(st.text).width) + 18 * u } // a space on the left or right is wide, so its price sits beside the picture and both can be bigger
+  pic((W - side) / 2, py, size, 0); x.globalAlpha = st.dim ? .45 : 1; put(b.n, W / 2, words + fs * .50, fs, 550, '#c4bfcd'); if (has) beside ? put(st.text, (W - side) / 2 + size / 2 + 18 * u + (side - 18 * u) / 2, py + size * .06, ps, ...price, 200 * u) : put(st.text, W / 2, words + fs * .94 + ps * .52, ps, ...price)
   x.restore(); return cv
 }
 export function ground() { // the city floor from above, 8 x 8 units: dark blocks, the roundabout, and streets with the lamps on
@@ -111,10 +114,10 @@ export function ground() { // the city floor from above, 8 x 8 units: dark block
   for (const r of [.26, .44, .60, .73]) ring(r, .010, 'rgba(210,200,190,.09)'); x.strokeStyle = 'rgba(210,200,190,.08)'; x.lineWidth = 1.6; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, q = k % 2 ? .44 : .26; x.beginPath(); x.moveTo(X(Math.cos(a) * q), X(Math.sin(a) * q)); x.lineTo(X(Math.cos(a) * .73), X(Math.sin(a) * .73)); x.stroke() }
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? .19 : .27, q = .052; x.fillStyle = k % 2 ? 'rgba(210,180,140,.13)' : 'rgba(224,176,120,.27)'; x.beginPath(); x.moveTo(X(Math.cos(a) * r), X(Math.sin(a) * r)); x.lineTo(X(Math.cos(a + .785) * q), X(Math.sin(a + .785) * q)); x.lineTo(X(0), X(0)); x.lineTo(X(Math.cos(a - .785) * q), X(Math.sin(a - .785) * q)); x.closePath(); x.fill() }
   x.setLineDash([9, 12]); ring(ROUND, .009, 'rgba(214,190,150,.24)'); x.setLineDash([])
-  for (const k in PLOT) blob(PLOT[k][0], PLOT[k][1], .74, '4,5,9', .8)
+  for (const k in PLOT) { const [a, b] = PLOT[k], e = PLOT[k].d / 2 - .5, t = PLOT[k].rot % Math.PI ? [e, 0] : [0, e]; for (const q of e ? [-1, 1] : [0]) blob(a + t[0] * q, b + t[1] * q, .74, '4,5,9', .8) }
   // the lamps run together into long warm lines
   x.globalCompositeOperation = 'lighter'; const lamp = (a, b, r, o) => blob(a, b, r, '255,158,88', o), dot = (a, b) => blob(a, b, .026, '255,206,146', .75)
-  for (let k = -16; k <= 16; k++) { const t = k * RIM / 16, odd = k % 2, q = (k % 4 === 1 || k % 4 === -3 ? 1 : -1); for (const v of [-CUT, CUT]) { lamp(v, t, .20, .17); lamp(t, v, .20, .17); if (odd) { dot(v + q * AW * .42, t); dot(t, v + q * AW * .42) } } if (Math.abs(t) > ROUND + .12) { lamp(0, t, .25, .19); lamp(t, 0, .25, .19); if (odd) for (const e of [-1, 1]) { dot(e * MAIN * .46, t); dot(t, e * MAIN * .46) } } for (const v of [-RIM, RIM]) { lamp(v, t, .24, .15); lamp(t, v, .24, .15); if (odd) { dot(v * .972, t); dot(t, v * .972) } } }
+  for (let k = -16; k <= 16; k++) { const t = k * RIM / 16, odd = k % 2, q = (k % 4 === 1 || k % 4 === -3 ? 1 : -1); for (const v of [-CUT, CUT]) { lamp(v, t, .19, .15); lamp(t, v, .19, .15); if (odd) { dot(v + q * AW * .42, t); dot(t, v + q * AW * .42) } } if (Math.abs(t) > ROUND + .12) { lamp(0, t, .25, .19); lamp(t, 0, .25, .19); if (odd) for (const e of [-1, 1]) { dot(e * MAIN * .46, t); dot(t, e * MAIN * .46) } } for (const v of [-RIM, RIM]) { lamp(v, t, .22, .115); lamp(t, v, .22, .115); if (odd) { dot(v * .972, t); dot(t, v * .972) } } }
   for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; lamp(Math.cos(a) * ROUND, Math.sin(a) * ROUND, .22, .15); if (k % 2) dot(Math.cos(a) * (PLAZA + .02), Math.sin(a) * (PLAZA + .02)) } blob(0, 0, .95, '255,170,104', .10)
   x.globalCompositeOperation = 'source-over'; return c
 }

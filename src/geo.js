@@ -1,7 +1,7 @@
 // A small mesh builder and the one shader nearly everything solid is drawn with.
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Matrix3, Vector3, Quaternion, Euler, Color, ShaderMaterial, DoubleSide } from 'three'
 
-export const FLAT = 0, WIN = 1, OWN = 2, GLOW = 3, SHINE = 4, SHOWN = 5, EDGE = 6, ROOF = 7, LEAF = 8, BLINK = 9
+export const FLAT = 0, WIN = 1, OWN = 2, GLOW = 3, SHINE = 4, SHOWN = 5, EDGE = 6, ROOF = 7, LEAF = 8, BLINK = 9, SOIL = 10
 export const rgb = h => { const c = parseInt(h.slice(1), 16); return [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255] }
 export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sy = s, sz = s) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(s, sy, sz))
 const a = new Vector3(), b = new Vector3(), n = new Vector3()
@@ -76,9 +76,9 @@ export class Geo {
 export const U = { uTime: { value: 0 }, uRight: { value: new Vector3(1, 0, 0) }, uNight: { value: 1 } } // shared by everything
 const VS = `
 attribute vec3 col; attribute vec4 f; uniform float uGrow; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
-void main(){ vec3 p=position; p.y*=uGrow; vY=p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; vC=col; vF=f; vU=uv; gl_Position=projectionMatrix*viewMatrix*w; }`
+void main(){ vec3 p=position; p.y*=uGrow; vY=p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; vC=col; vF=f; vU=uv; if(abs(normal.y)<.5&&f.y<90.){ vU.y*=uGrow; vF.y*=uGrow; } gl_Position=projectionMatrix*viewMatrix*w; }`
 const FS = `
-precision highp float; uniform vec3 uOwn,uRight; uniform float uLit,uTime,uFade,uCity,uPop,uDeep; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
+precision highp float; uniform vec3 uOwn,uRight; uniform float uLit,uTime,uFade,uCity,uPop,uDeep,uHush; varying vec3 vC,vN,vW; varying vec4 vF; varying vec2 vU; varying float vY;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(41.31,289.17)))*43758.5453); }
 void main(){
   int k=int(vF.z+.5); vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; float s=dot(N,uRight), up=max(N.y,0.);
@@ -87,6 +87,9 @@ void main(){
   vec3 L=vec3(.30,.31,.37)+vec3(.60,.38,.28)*max(-s,0.)*.60+vec3(.27,.34,.48)*max(s,0.)*.55+vec3(.46,.47,.55)*up*.68;
   if(k==2){ o=mix(c*.07+vec3(.03,.03,.045),c*(.30+.16*up+.08*abs(s)),uLit); }
   else if(k==3){ o=c*.86; }
+  else if(k==10){ // the land a property stands on: the colour of its space, and the owner's line round it. The number says which edges have no line
+    int m=int(vF.w+.5); vec4 D=vec4(vU,vF.xy-vU); float d=9.; if((m&1)==0) d=min(d,D.x); if((m&2)==0) d=min(d,D.z); if((m&4)==0) d=min(d,D.y); if((m&8)==0) d=min(d,D.w); float a=fwidth(d)+1e-5;
+    o=mix(c,uOwn,.15*uLit)+uOwn*uLit*.05*exp(-d*8.); if(m<15) o=mix(o,mix(c*1.35+.012,uOwn*.62,uLit),1.-smoothstep(.014,.014+a,d)); }
   else if(k==9){ o=c*(.22+.78*pow(.5+.5*sin(uTime*1.5+vW.x*7.+vW.z*5.),3.)); }
   else if(k==4||k==5){
     vec3 L2=vec3(.36,.36,.47)+vec3(.72,.44,.34)*max(-s,0.)*.55+vec3(.24,.36,.62)*max(s,0.)*.50+vec3(.44,.45,.56)*up*.74;
@@ -95,7 +98,7 @@ void main(){
   } else {
     // a building somebody owns keeps its own dark stone; the owner shows in a breath of colour and a thin line round the roof
     vec3 w=c, own=mix(vec3(dot(uOwn,vec3(.35,.45,.20))),uOwn,.82); float mine=uLit*uCity; if(k==7) w=mix(c,own*.40,mine*.46); else if(k!=8) w=mix(c,own*.32,mine*.22);
-    o=w*L*mix(1.42,1.02,step(.9,uDeep)); o*=mix(.42,1.,smoothstep(0.,uDeep,vY)); o+=w*vec3(1.9,1.15,.62)*exp(-vY*2.5/uDeep)*.62*(1.-up);
+    o=w*L*mix(1.42,1.02,step(.9,uDeep))*(1.+.06*uHush); o*=mix(.42,1.,smoothstep(0.,uDeep,vY)); o+=w*vec3(1.9,1.15,.62)*exp(-vY*2.5/uDeep)*.62*(1.-up);
     vec2 e=min(vU,vF.xy-vU); float d=min(e.x,e.y), a=fwidth(d)+1e-5;
     if(k==1){
       float sd=floor(vF.w*4.+.5)*.25, st=fract(sd*.6180), ch=h1(vec2(sd,3.7)); vec2 z=st<.32?vec2(.050,.048):st<.52?vec2(.165,.044):st<.76?vec2(.034,.060):vec2(.042,.038);
@@ -105,11 +108,11 @@ void main(){
       vec2 m=smoothstep(vec2(.16,.24),vec2(.16,.24)+fw,q)*(1.-smoothstep(vec2(.84,.78)-fw,vec2(.84,.78),q)); float in1=step(.012,e.x)*step(.012,e.y), mm=m.x*m.y;
       o=mix(o,o*.55,mm*in1*lod);
       vec3 warm=mix(vec3(.96,.64,.34),vec3(.93,.77,.55),h1(id*1.7+sd)); warm=mix(warm,vec3(.46,.61,.78),step(.89,h1(id*2.3+sd)));
-      o=mix(o,warm*(.46+.50*h1(id+5.1))*(1.+.75*smoothstep(.12,.50,max(fw.x,fw.y))),mix(den*.32,on*mm,lod)*in1); // small and far away, the lights carry a little further
+      o=mix(o,warm*(.46+.50*h1(id+5.1))*(1.-.22*uHush)*(1.+.75*smoothstep(.12,.50,max(fw.x,fw.y))),mix(den*.32,on*mm,lod)*in1); // small and far away, the lights carry a little further
     }
     if(k!=8){ float l=1.-smoothstep(.006,.006+max(a,.004),d); vec3 r=o*1.45+.014; if(k==7){ l=max(l,(1.-smoothstep(.011,.011+a,d))*mine); r=mix(r,own*.66,mine*.9); } o=mix(o,r,l*.75); }
   }
   o+=(uOwn*.45+.18)*uPop;
   gl_FragColor=vec4(o,uFade);
 }`
-export const solid = (o = {}) => new ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: o.both ? DoubleSide : 0, transparent: !!o.clear, uniforms: { ...U, uOwn: { value: new Color(...rgb(o.own || '#8f7bff')) }, uLit: { value: o.lit ?? 1 }, uFade: { value: 1 }, uGrow: { value: 1 }, uCity: { value: o.city ?? 1 }, uPop: { value: 0 }, uDeep: { value: o.deep ?? .42 } } })
+export const solid = (o = {}) => new ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: o.both ? DoubleSide : 0, transparent: !!o.clear, uniforms: { ...U, uOwn: { value: new Color(...rgb(o.own || '#8f7bff')) }, uLit: { value: o.lit ?? 1 }, uFade: { value: 1 }, uGrow: { value: 1 }, uCity: { value: o.city ?? 1 }, uPop: { value: 0 }, uDeep: { value: o.deep ?? .42 }, uHush: { value: 0 } } })

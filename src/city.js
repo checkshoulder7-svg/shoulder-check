@@ -9,7 +9,7 @@ const rand = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffff)
 export const PEAK = [0, 0, 0] // the very top of the tallest tower, filled in below; the winner stands there
 
 const crownline = (g, y, w, d, c) => g.frame(0, y, 0, w, .016, d, c, GLOW, .012)
-const beacon = (g, x, y, z, l = .3) => { g.rod([x, y, z], [x, y + l, z], .007, STONE, FLAT, 5); g.ball(x, y + l + .01, z, .017, RED, BLINK, 6) }
+const beacon = (g, x, y, z, l = .3) => { g.rod([x, y, z], [x, y + l, z], .007, STONE, FLAT, 5); g.ball(x, y + l + .008, z, .016, RED, BLINK, 6, .6) }
 export const KIND = { // each stands on the ground at the middle of its lot and returns the height of its roof
   box(g, w, d, h, c, t, s, K = EDGE) { g.box(0, 0, 0, w, h, d, c, WIN, s, t, K); return h },
   step(g, w, d, h, c, t, s, K = EDGE) { let y = 0; const q = s % 2 ? 1 : -1;[[1, .56], [.78, .27], [.56, .17]].forEach(([k, e], i) => { g.box(q * w * (1 - k) * .42, y, -d * (1 - k) * .42, w * k, h * e, d * k, c, WIN, s + i * 3, t, K); y += h * e }); return h },
