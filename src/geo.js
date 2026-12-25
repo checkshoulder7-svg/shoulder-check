@@ -90,7 +90,7 @@ void main(){
   else if(k==9){ o=c*(.22+.78*pow(.5+.5*sin(uTime*1.5+vW.x*7.+vW.z*5.),3.)); }
   else if(k==4||k==5){
     vec3 L2=vec3(.36,.36,.47)+vec3(.72,.44,.34)*max(-s,0.)*.55+vec3(.24,.36,.62)*max(s,0.)*.50+vec3(.44,.45,.56)*up*.74;
-    o=c*L2; vec3 H=normalize(normalize(-uRight*.45+vec3(0.,1.,0.)+V*.35)+V); o+=vec3(1.,.95,.90)*pow(max(dot(N,H),0.),40.)*.34;
+    o=c*L2; vec3 H=normalize(normalize(-uRight*.45+vec3(0.,1.,0.)+V*.35)+V); o+=vec3(1.,.95,.90)*pow(max(dot(N,H),0.),40.)*.34*(1.-.85*smoothstep(.78,.96,V.y));
     o+=mix(vec3(.62,.36,.28),vec3(.24,.40,.72),s*.5+.5)*pow(1.-max(dot(N,V),0.),3.)*.30;
   } else {
     // a building somebody owns keeps its own dark stone; the owner shows in a breath of colour and a thin line round the roof

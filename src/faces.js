@@ -1,6 +1,6 @@
 // Every picture in the game, drawn in code: landmarks, tiles, postcards, the ground of the city.
 import { BOARD } from './engine.js'
-import { CORNERS, PLOT, BLOCKS, PARK, RIM, AX, AZ, AW } from './plan.js'
+import { CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, CUT, AW, MAIN } from './plan.js'
 
 export const COLORS = ['#e0894a', '#5aa3dd', '#dcbd50', '#55bd8c', '#a087da', '#d66d9c']
 export const CNAMES = ['Orange', 'Blue', 'Yellow', 'Green', 'Purple', 'Pink']
@@ -100,14 +100,22 @@ export function tileFace(cv, i, st = {}) {
   put(b.n, words + fs * .50, fs, 550, '#bdb8c6'); if (has) put(st.text, words + fs * .94 + ps * .52, ps, st.own ? 600 : 480, st.own ? mix(st.own, '#f4ecdf', .30) : 'rgba(158,154,176,.78)')
   x.restore(); return cv
 }
-export function ground() { // the city floor from above, 8 x 8 units: dark blocks, and streets with the lamps on
-  const S = 150, W = 8 * S, c = canvas(W, W), x = c.getContext('2d'), X = a => (a + 4) * S, bar = (a, b, w, d, f) => { x.fillStyle = f; x.fillRect(X(a), X(b), w * S, d * S) }
+export function ground() { // the city floor from above, 8 x 8 units: dark blocks, the roundabout, and streets with the lamps on
+  const S = 150, W = 8 * S, c = canvas(W, W), x = c.getContext('2d'), X = a => (a + 4) * S, bar = (a, b, w, d, f) => { x.fillStyle = f; x.fillRect(X(a), X(b), w * S, d * S) }, disc = (r, f) => { x.fillStyle = f; x.beginPath(); x.arc(X(0), X(0), r * S, 0, 7); x.fill() }, ring = (r, w, f, a = 0, b = 7) => { x.strokeStyle = f; x.lineWidth = w * S; x.beginPath(); x.arc(X(0), X(0), r * S, a, b); x.stroke() }
   const blob = (a, b, r, col, o) => { const g = x.createRadialGradient(X(a), X(b), 0, X(a), X(b), r * S); g.addColorStop(0, `rgba(${col},${o})`); g.addColorStop(.45, `rgba(${col},${o * .42})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(X(a) - r * S, X(b) - r * S, 2 * r * S, 2 * r * S) }
-  x.fillStyle = '#0f1117'; x.fillRect(0, 0, W, W); const R = RIM + .115; bar(-R, -R, R * 2, R * 2, '#201e24'); BLOCKS.forEach(([a, b, e, f], k) => { x.fillStyle = k === PARK ? '#141d1c' : '#12141c'; x.beginPath(); x.roundRect(X(a), X(b), (e - a) * S, (f - b) * S, 4); x.fill() })
+  const road = '#201e24', stone = '#1a1c26'
+  x.fillStyle = '#0f1117'; x.fillRect(0, 0, W, W); const R = RIM + .115; bar(-R, -R, R * 2, R * 2, road); for (const [a, b, e, f] of BLOCKS) { x.fillStyle = '#12141c'; x.beginPath(); x.roundRect(X(a), X(b), (e - a) * S, (f - b) * S, 4); x.fill() }
+  // the roundabout: pavement, road, and the island with its grass and star
+  disc(ROUND + .20, '#1c1e29'); disc(ROUND + .125, road); for (const [a, b, w, d] of [[-MAIN / 2, ROUND, MAIN, .3], [-MAIN / 2, -ROUND - .3, MAIN, .3], [ROUND, -MAIN / 2, .3, MAIN], [-ROUND - .3, -MAIN / 2, .3, MAIN]]) bar(a, b, w, d, road)
+  disc(PLAZA + .035, '#2a2c39'); disc(PLAZA, stone); for (let k = 0; k < 4; k++) ring(PLAZA - .12, .11, '#15211e', k * Math.PI / 2 + .16, (k + 1) * Math.PI / 2 - .16)
+  for (const r of [.26, .44, .60, .73]) ring(r, .010, 'rgba(210,200,190,.09)'); x.strokeStyle = 'rgba(210,200,190,.08)'; x.lineWidth = 1.6; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, q = k % 2 ? .44 : .26; x.beginPath(); x.moveTo(X(Math.cos(a) * q), X(Math.sin(a) * q)); x.lineTo(X(Math.cos(a) * .73), X(Math.sin(a) * .73)); x.stroke() }
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? .19 : .27, q = .052; x.fillStyle = k % 2 ? 'rgba(210,180,140,.13)' : 'rgba(224,176,120,.27)'; x.beginPath(); x.moveTo(X(Math.cos(a) * r), X(Math.sin(a) * r)); x.lineTo(X(Math.cos(a + .785) * q), X(Math.sin(a + .785) * q)); x.lineTo(X(0), X(0)); x.lineTo(X(Math.cos(a - .785) * q), X(Math.sin(a - .785) * q)); x.closePath(); x.fill() }
+  x.setLineDash([9, 12]); ring(ROUND, .009, 'rgba(214,190,150,.24)'); x.setLineDash([])
   for (const k in PLOT) blob(PLOT[k][0], PLOT[k][1], .74, '4,5,9', .8)
   // the lamps run together into long warm lines
   x.globalCompositeOperation = 'lighter'; const lamp = (a, b, r, o) => blob(a, b, r, '255,158,88', o), dot = (a, b) => blob(a, b, .026, '255,206,146', .75)
-  for (let k = -16; k <= 16; k++) { const t = k * RIM / 16; for (const v of AX) { lamp(v, t, .20, .17); if (k % 2) dot(v + (k % 4 === 1 ? 1 : -1) * AW * .42, t) } for (const v of AZ) { lamp(t, v, .20, .17); if (k % 2) dot(t, v + (k % 4 === 1 ? 1 : -1) * AW * .42) } for (const v of [-RIM, RIM]) { lamp(v, t, .24, .15); lamp(t, v, .24, .15); if (k % 2) { dot(v * .972, t); dot(t, v * .972) } } }
+  for (let k = -16; k <= 16; k++) { const t = k * RIM / 16, odd = k % 2, q = (k % 4 === 1 || k % 4 === -3 ? 1 : -1); for (const v of [-CUT, CUT]) { lamp(v, t, .20, .17); lamp(t, v, .20, .17); if (odd) { dot(v + q * AW * .42, t); dot(t, v + q * AW * .42) } } if (Math.abs(t) > ROUND + .12) { lamp(0, t, .25, .19); lamp(t, 0, .25, .19); if (odd) for (const e of [-1, 1]) { dot(e * MAIN * .46, t); dot(t, e * MAIN * .46) } } for (const v of [-RIM, RIM]) { lamp(v, t, .24, .15); lamp(t, v, .24, .15); if (odd) { dot(v * .972, t); dot(t, v * .972) } } }
+  for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; lamp(Math.cos(a) * ROUND, Math.sin(a) * ROUND, .22, .15); if (k % 2) dot(Math.cos(a) * (PLAZA + .02), Math.sin(a) * (PLAZA + .02)) } blob(0, 0, .95, '255,170,104', .10)
   x.globalCompositeOperation = 'source-over'; return c
 }
 export function cloud() { const c = canvas(256, 128), x = c.getContext('2d'); for (const [a, b, r, o] of [[70, 78, 44, .5], [112, 58, 52, .6], [158, 70, 48, .55], [196, 84, 34, .4], [40, 90, 28, .35], [130, 86, 50, .5]]) { const g = x.createRadialGradient(a, b, 2, a, b, r); g.addColorStop(0, `rgba(255,255,255,${o})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 128) } return c }

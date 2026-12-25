@@ -15,8 +15,8 @@ with sync_playwright() as p:
         g.click('[data-a=join]'); g.fill('#cd',code); g.click('[data-a=join-go]'); g.wait_for_selector('.seat img >> nth=1')
     a.wait_for_selector('.seat img >> nth=2'); a.screenshot(path='/tmp/m1.png')
     # colour + options reach everyone
-    d.click('[data-a=color][data-c="5"]'); a.click('[data-a=options]'); a.click('[data-a=opt][data-k=rounds][data-v="0"]'); a.wait_for_timeout(200); a.click('.sheet .fixed [data-a=shut]'); d.wait_for_timeout(300)
-    assert d.evaluate("__cl.S.opts.rounds")==0 and a.evaluate("__cl.S.players[2].c")==5 and len(set(a.evaluate('__cl.S.players.map(p=>p.tk)')))==3
+    free=d.locator('[data-a=color]:not([disabled])').last; pick=int(free.get_attribute('data-c')); free.click(); a.click('[data-a=options]'); a.click('[data-a=opt][data-k=rounds][data-v="0"]'); a.wait_for_timeout(200); a.click('.sheet .fixed [data-a=shut]'); d.wait_for_timeout(300)
+    assert d.evaluate("__cl.S.opts.rounds")==0 and a.evaluate("__cl.S.players[2].c")==pick and len(set(a.evaluate('__cl.S.players.map(p=>p.tk)')))==3
     a.click('[data-a=start]'); [g.wait_for_selector('#dock') for g in (a,c,d)]
     def play(gs,secs):
         t=time.time()

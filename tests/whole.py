@@ -8,7 +8,10 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--ignore-gpu-blocklist']); c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,has_touch=True,is_mobile=True); c.add_init_script(FAST); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)[:300]))
     g.goto('http://localhost:8123/'); g.wait_for_function('window.__cl&&__cl.world',timeout=60000); g.fill('#nm','Sam'); g.evaluate("__cl.A.solo()"); g.wait_for_selector('[data-a=start]:not([disabled])'); g.wait_for_timeout(300); g.evaluate("([m,r])=>{__cl.A.opt({dataset:{k:'build',v:m}});setTimeout(()=>__cl.A.opt({dataset:{k:'rounds',v:''+r}}),900)}",[mode,rounds]); g.wait_for_timeout(700)
     print('options', g.evaluate('__cl.S.opts')); g.click('[data-a=start]'); g.wait_for_selector('#dock'); t=time.time(); built=0; seen=set(); bad=0
+    last=(0,time.time())
     while time.time()-t<240:
+        q=g.evaluate('__cl.S.seq'); last=(q,time.time()) if q!=last[0] else last
+        if time.time()-last[1]>15: print('STUCK',g.evaluate("JSON.stringify({you:__cl.you,busy:__cl.busy,sheet:__cl.sheet,turn:__cl.S.players[__cl.S.turn].id,step:__cl.S.step,dues:__cl.S.dues,claims:__cl.S.claims,auction:__cl.S.auction,trades:__cl.S.trades.length,cash:__cl.S.players.map(p=>p.cash),dock:(document.querySelector('.acts')||{}).innerText,card:(document.querySelector('#card')||{}).innerText,sh:(document.querySelector('#sh')||{}).innerText})")[:1500]); g.screenshot(path='/tmp/stuck.png'); break
         if g.evaluate("!!document.querySelector('.end')"): break
         if g.query_selector('.acts [data-a=build]'): seen.add('build prompt'); g.click('.acts [data-a=build]',timeout=500) if not g.query_selector('#card .dc') else None
         elif g.query_selector('.acts .badge') and not g.query_selector('#card .dc') and not g.evaluate('__cl.sheet'):
