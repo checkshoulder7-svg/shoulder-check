@@ -83,8 +83,9 @@ export const MAIL = [
 
 export const ROUNDS = [15, 25, 40, 0], CASH = [15000, 20000, 30000]
 // Rent has to be asked for. A visitor can't end their turn for this long after landing, so a landlord always has a fair chance.
-export const GRACE = 4000
-export const defaults = () => ({ rounds: 0, /* to the end, unless the host changes it (the owner asked) */ auction: true, pot: false, timer: 0, ask: true, cash: START_CASH })
+export const GRACE = 2800 // how long a landlord always gets to notice, before the visitor may move on
+export const TIMES = [0, 30, 60, 120] // seconds for a whole turn
+export const defaults = () => ({ rounds: 0, /* to the end, unless the host changes it (the owner asked) */ auction: true, pot: false, timer: 0, day: false, /* all day: it waits for everybody, however long they take */ ask: true, cash: START_CASH })
 
 function rnd(S) { // mulberry32, kept in the state so a saved game carries on the same way
   let t = (S.rng = (S.rng + 0x6d2b79f5) | 0)
@@ -184,8 +185,8 @@ function land(S, p) {
     const L = S.lots[i]
     if (!L) { S.step = 'buy'; return }
     if (L.o !== p.id && !L.m) {
-      const n = rent(S, i, S.dice[0] + S.dice[1]), o = P(S, L.o); if (!S.opts.ask) return owe(S, p.id, L.o, n, `rent in ${b.n}`)
-      S.claims.push({ id: S.tid++, who: p.id, to: L.o, i, n, wait: 700 + Math.floor(rnd(S) * 2600), miss: rnd(S) < (n >= 5000 ? .07 : n >= 1500 ? .14 : .24) }); ev(S, 'claim', { who: p.id, to: o.id, i, n }); say(S, `${p.name} lands on ${o.name}\u2019s ${b.n}`, p.id)
+      const n = rent(S, i, S.dice[0] + S.dice[1]), o = P(S, L.o); if (!S.opts.ask || S.opts.day) return owe(S, p.id, L.o, n, `rent in ${b.n}`)
+      S.claims.push({ id: S.tid++, who: p.id, to: L.o, i, n, wait: 500 + Math.floor(rnd(S) * 1800), miss: rnd(S) < (n >= 5000 ? .07 : n >= 1500 ? .14 : .24) }); ev(S, 'claim', { who: p.id, to: o.id, i, n }); say(S, `${p.name} lands on ${o.name}\u2019s ${b.n}`, p.id)
     }
   } else if (b.k === 'tax') owe(S, p.id, null, taxFor(S, p.id), 'property tax')
   else if (b.k === 'search') tow(S, p)
@@ -303,7 +304,8 @@ export function act(S, id, a, now) {
       const o = a.o || {}; go()
       if (ROUNDS.includes(o.rounds)) S.opts.rounds = o.rounds
       if (CASH.includes(o.cash)) S.opts.cash = o.cash
-      if ([0, 60, 120].includes(o.timer)) S.opts.timer = o.timer
+      if (TIMES.includes(o.timer)) { S.opts.timer = o.timer; if (o.timer) S.opts.day = false }
+      if (typeof o.day === 'boolean') { S.opts.day = o.day; if (o.day) S.opts.timer = 0 }
       for (const k of ['auction', 'pot', 'ask']) if (typeof o[k] === 'boolean') S.opts[k] = o[k]
       return
     }
@@ -389,7 +391,8 @@ export function act(S, id, a, now) {
   }
   if (T === 'roll') {
     if (S.step !== 'roll') return 'You\u2019ve already rolled.'
-    go(); const d = S.dice = [die(S), die(S)], two = d[0] === d[1]
+    if (S.claims.length && now < S.free) return 'Not so fast. Give them a second to notice.' // after a double too: rolling again is slipping by
+    go(); lapse(S); const d = S.dice = [die(S), die(S)], two = d[0] === d[1]
     ev(S, 'roll', { who: id, d })
     if (p.held) {
       S.step = 'manage'
@@ -406,7 +409,7 @@ export function act(S, id, a, now) {
   if (T === 'buy' || T === 'skip') {
     const i = p.pos; if (S.step !== 'buy') return 'Nothing to buy here.'
     if (T === 'buy') { if (p.cash < BOARD[i].p) return 'You can\u2019t afford that yet.'; go(); sellLot(S, i, id, BOARD[i].p); rest(S) }
-    else { go(); rest(S); if (S.opts.auction) { S.trades = []; ev(S, 'auction', { i }); S.auction = { i, bid: 0, by: null, no: [], ends: now + 14000 } } }
+    else { go(); rest(S); if (S.opts.auction && !S.opts.day) { S.trades = []; ev(S, 'auction', { i }); S.auction = { i, bid: 0, by: null, no: [], ends: now + 14000 } } }
     return
   }
   if (T === 'end') {
@@ -440,6 +443,9 @@ function threat(S, id) { let m = 0; for (const i of owns) { const L = S.lots[i];
 const wantUpTo = (S, id, i) => {
   const f = family(i), mine = countIn(S, id, i), rival = Math.max(0, ...S.players.filter(q => q.id !== id && !q.out).map(q => countIn(S, q.id, i)))
   return BOARD[i].p * (1 + (f.length < 2 ? 0 : (mine === f.length - 1 ? .9 : mine ? .25 : 0) + (rival === f.length - 1 ? .45 : 0)))
+}
+export function lateMove(S, id) { // the clock ran out: pay what's owed, otherwise roll if it hasn't been done, buy nothing, and end
+  return S.dues.length ? houseMove(S, id, true) : cur(S).id !== id ? null : { t: S.step === 'buy' ? 'skip' : S.step === 'roll' ? 'roll' : 'end' }
 }
 export function houseMove(S, id, soft) { // soft: only standing in for a person, so no trades and no building sprees
   const p = P(S, id), cash = p.cash, safe = Math.min(6500, 1100 + threat(S, id) * .35)

@@ -5,7 +5,7 @@ import { createHash } from 'crypto'
 const test = process.argv[2] === 'test', V = JSON.parse(fs.readFileSync('src/version.json'))
 const SITE = V.site, SERVER = V.server, out = test ? 'out' : 'site'
 fs.mkdirSync(out, { recursive: true })
-const js = (await build({ entryPoints: ['src/main.js'], bundle: true, minify: !test, format: 'iife', target: 'es2022', write: false, define: { __SERVER__: JSON.stringify(SERVER), __SITE__: JSON.stringify(SITE), __APK__: JSON.stringify(V.apk ? 'Nightopoly.apk' : '') } })).outputFiles[0].text
+const js = (await build({ entryPoints: ['src/main.js'], bundle: true, minify: !test, format: 'iife', target: 'es2022', write: false, define: { __N__: JSON.stringify(V.n), __SERVER__: JSON.stringify(SERVER), __SITE__: JSON.stringify(SITE), __APK__: JSON.stringify(V.apk ? 'Nightopoly.apk' : '') } })).outputFiles[0].text
 const face = (n, w, f) => `@font-face{font-family:"${n}";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync('node_modules/' + f).toString('base64')}) format("woff2")}`
 // phones whose browser is a little older can't mix colours, so each mix gets a plain colour in front of it
 const plain = s => s.replace(/([a-z-]+):([^;{}]*color-mix\([^;{}]*)(?=[;}])/g, (m, k, v) => `${k}:${v.replace(/color-mix\(in srgb,\s*var\(--\w+\) \d+%,\s*(#\w+|transparent)\)/g, (_, b) => b === 'transparent' ? 'rgba(190,196,222,.16)' : '#1b1d28')};${m}`)

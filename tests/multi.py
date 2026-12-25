@@ -51,7 +51,7 @@ with sync_playwright() as p:
     d=None
     e=phone('Cy2'); e.click('[data-a=join]'); e.fill('#cd',code); e.click('[data-a=join-go]'); e.wait_for_selector('[data-a=seats]'); e.click('[data-a=seats]'); e.screenshot(path='/tmp/m5.png'); e.click(f'[data-a=sit][data-id={id}]'); e.wait_for_timeout(700); print('sat',e.evaluate('__cl.you')==id, st(a)['away'])
     # reload = same seat
-    c.reload(); c.wait_for_selector('[data-a=re-online]'); c.click('[data-a=re-online]'); c.wait_for_selector('#dock'); print('back', c.evaluate('__cl.you'))
+    c.reload(); c.wait_for_selector('#dock'); print('back', c.evaluate('__cl.you'))
     # wrong code
     w=phone('Nob'); w.click('[data-a=join]'); w.fill('#cd','ZZZZ'); w.click('[data-a=join-go]'); w.wait_for_timeout(900); print('wrong code:',w.inner_text('#toast'))
     # leave

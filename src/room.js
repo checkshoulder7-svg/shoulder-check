@@ -2,7 +2,7 @@
 // io = { conns(): [conn], save(data), wake(ms|null) }   conn = { id, send(obj), close(), setId(pid) }
 import * as G from './engine.js'
 
-const GONE = 25000 // how long the table waits for a dropped phone on its turn
+const GONE = 45000, STEP = 120000, NUDGE = 20000, HALF = 432e5 // how long the table waits on somebody's turn: their connection dropped, or they switched to another app. After NUDGE the others can say "don't wait"
 export const SAYS = ['Nice one', 'Ouch', 'Pay up', 'Deal?', 'No chance', 'Your turn!']
 
 export class Room {
@@ -12,7 +12,7 @@ export class Room {
   packet(pid, now, knows = G.TOKENS) { // a phone that hasn't updated yet knows fewer pieces: it is shown one it has
     const s = G.view(this.S); return { t: 's', s: s.players.some(p => p.tk >= knows) ? { ...s, players: s.players.map(p => p.tk < knows ? p : { ...p, tk: p.tk % knows }) } : s, you: pid || null, now }
   }
-  all(now) { this.io.save(this.data()); for (const c of this.io.conns()) if (c.hi) c.send(this.packet(c.id, now, c.hi === true ? 8 : c.hi)); this.plan(now) }
+  all(now) { this.clock(now); this.io.save(this.data()); for (const c of this.io.conns()) if (c.hi) c.send(this.packet(c.id, now, c.hi === true ? 8 : c.hi)); this.plan(now) }
   message(c, m, now) {
     if (!m || typeof m !== 'object') return
     const S = this.S
@@ -37,6 +37,10 @@ export class Room {
       this.keys[c.key] = p.id; this.seat(c, p.id); return this.all(now)
     }
     if (!c.id) return
+    if (m.t === 'away') { const p = G.P(S, c.id); if (!p || p.min) return; p.min = true; p.away = now; return this.all(now) } // switched to another app, or locked the phone
+    this.returned(c)
+    if (m.t === 'here') return this.all(now)
+    if (m.t === 'nudge') { const p = G.P(S, m.id); if (p && p.away && now - (S.opts.day ? Math.max(p.away, S.actAt) : p.away) >= (S.opts.day ? HALF : NUDGE) && G.waiting(S) === p.id && p.id !== c.id) { p.skip = this.turnKey(); this.all(now) } return }
     if (m.t === 'say') { if (!(m.n >= 0 && m.n < SAYS.length) || now - (c.said || 0) < 700) return; c.said = now; for (const o of this.io.conns()) if (o.hi) o.send({ t: 'say', who: c.id, n: m.n | 0 }); return }
     if (m.t === 'leave') { const pid = c.id; c.setId(null); this.left(pid, now); c.close(); return this.all(now) }
     if (m.t === 'a') {
@@ -47,12 +51,14 @@ export class Room {
     }
   }
   freeName(n, p) { n = G.cleanName(n) || p.name; return this.S.players.some(q => q !== p && q.name.toLowerCase() === n.toLowerCase()) ? p.name : n }
+  turnKey() { return this.S.round + ':' + this.S.turn }
+  returned(c) { const p = G.P(this.S, c.id); if (!p) return; if (p.missed) { c.send({ t: 'missed', n: p.missed }); delete p.missed } p.away = 0; delete p.min; delete p.skip }
   seat(c, pid) {
     for (const o of this.io.conns()) if (o !== c && o.id === pid) { o.send({ t: 'bye', x: 'You opened this game somewhere else.', quiet: true }); o.setId(null); o.close() }
-    c.setId(pid); const p = G.P(this.S, pid); p.away = 0; if (p.was || p.bot) { p.bot = false; p.was = false }
-    const h = G.P(this.S, this.S.host); if (!h || h.bot || !this.here(h.id)) this.S.host = pid
+    c.setId(pid); const p = G.P(this.S, pid); this.returned(c); if (p.was || p.bot) { p.bot = false; p.was = false }
+    const h = G.P(this.S, this.S.host); if (!h || h.bot) this.S.host = pid // being offline doesn't cost anybody the host's seat (the owner asked), only leaving on purpose does
   }
-  closed(pid, now) { if (!pid || this.here(pid)) return; const p = G.P(this.S, pid); if (p) p.away = now; this.newHost(pid); this.all(now) }
+  closed(pid, now) { if (!pid || this.here(pid)) return; const p = G.P(this.S, pid); if (p) p.away ||= now; this.all(now) }
   left(pid) {
     const S = this.S, p = G.P(S, pid); if (!p) return
     if (S.phase === 'lobby') { S.players = S.players.filter(q => q !== p); for (const k in this.keys) if (this.keys[k] === pid) delete this.keys[k] }
@@ -60,10 +66,22 @@ export class Room {
     this.newHost(pid)
   }
   newHost(pid) { if (this.S.host !== pid) return; const q = this.S.players.find(q => q.id !== pid && !q.bot && this.here(q.id)); if (q) this.S.host = q.id; else if (!G.P(this.S, pid)) this.S.host = null }
+  // The turn timer: one clock for the whole turn, so doing small things doesn't buy more time. It waits while dice and pieces are moving, and during an auction.
+  // A double gives a fresh one, and so does a bill to find the money for.
+  clock(now) {
+    const S = this.S, T = S.opts.timer * 1000, w = G.waiting(S), p = w && G.P(S, w), c = S.clk
+    if (!T || S.phase !== 'play') { delete S.clk; return }
+    if (S.auction) { if (c && c.left === undefined) c.left = Math.max(0, c.at - now); return }
+    if (!p || p.bot) { delete S.clk; return }
+    const key = [w, S.round, S.dbl, S.dues.length ? S.dues[0].n + S.dues[0].why : ''].join()
+    if (!c || c.key !== key) S.clk = { who: w, key, at: now + S.evMs + T, seq: S.seq }
+    else if (c.left !== undefined) { c.at = now + S.evMs + Math.max(c.left, 8000); delete c.left; c.seq = S.seq }
+    else if (c.seq !== S.seq) { c.at += S.evMs; c.seq = S.seq }
+  }
   // what the house should do next, and when
   due(now) {
     const S = this.S
-    if (S.phase !== 'play' || !this.io.conns().some(c => c.id)) return null
+    if (S.phase !== 'play' || !S.opts.day && !this.io.conns().some(c => c.id)) return null // with nobody there it stops, except that computers finish their turns in an all-day game
     const t0 = S.actAt + S.evMs, L = []
     if (S.auction) L.push([S.auction.ends, () => G.tick(S, Math.max(this.now, S.auction.ends))])
     const a = G.answers(S, now)
@@ -71,17 +89,21 @@ export class Room {
     const c = G.spotted(S); if (c) L.push([c.due, () => G.act(S, c.to, { t: 'collect', id: c.id }, this.now)])
     const w = G.waiting(S), p = w && G.P(S, w)
     if (p) {
-      const play = soft => () => { const m = G.houseMove(S, w, soft); let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
-      const stay = S.claims.length && S.step === 'manage' && !S.dues.length ? S.free + 350 + (S.seq * 137) % 1300 : 0 // hang around long enough for a landlord to notice
+      const play = (soft, late) => () => { const m = late ? G.lateMove(S, w) : G.houseMove(S, w, soft); if (p.away && !p.bot && m && m.t === 'roll') p.missed = (p.missed || 0) + 1; let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
+      const stay = S.claims.length && S.step !== 'buy' && !S.dues.length ? S.free + 350 + (S.seq * 137) % 1300 : 0 // hang around long enough for a landlord to notice
       // a computer player holds off while somebody reads its offer
       const asked = S.trades.some(t => t.from === w && !G.P(S, t.to).bot && !G.P(S, t.to).away)
       if (p.bot) L.push([Math.max(stay, t0 + (asked ? 15000 : S.step === 'manage' ? 500 : 900)), () => { if (asked) S.trades = S.trades.filter(t => t.from !== w); play(false)() }])
-      else if (p.away) L.push([Math.max(p.away + GONE, t0 + 1200, stay), play(true)])
-      else if (S.opts.timer) L.push([Math.max(t0 + S.opts.timer * 1000, stay), play(true)])
+      else if (S.opts.day) { if (p.skip === this.turnKey()) L.push([Math.max(t0 + 1200, stay), play(true)]) } // nobody is ever hurried
+      else if (p.away) L.push([Math.max(p.skip === this.turnKey() ? 0 : Math.min(p.away + (p.min ? STEP : GONE), S.clk ? S.clk.at : 1 / 0), t0 + 1200, stay), play(true)])
+      else if (S.opts.timer) L.push([Math.max(S.clk ? S.clk.at : t0 + S.opts.timer * 1000, t0 + 900, stay), play(true, true)])
     }
     return L.sort((x, y) => x[0] - y[0])[0] || null
   }
   plan(now) { const d = this.due(now); this.io.wake(d ? Math.max(0, d[0] - now) : null) }
+  shift(ms) { // the phone holding the table was asleep: nobody loses the time it slept
+    const S = this.S; S.actAt += ms; S.free += ms; if (S.auction) S.auction.ends += ms; if (S.clk && S.clk.left === undefined) S.clk.at += ms; for (const c of S.claims || []) c.due += ms; for (const p of S.players) if (p.away) p.away += ms
+  }
   tick(now) {
     const d = this.due(now); if (!d) return
     if (d[0] > now + 5) return this.plan(now)

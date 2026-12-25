@@ -28,5 +28,5 @@ with sync_playwright() as p:
     me=c.evaluate('__cl.you'); c.reload(); a.wait_for_timeout(16000); print('away',a.evaluate('__cl.S.players.map(p=>!!p.away)'))
     a.evaluate('__cl.A.menu()'); a.click('[data-a=lan-add]'); a.wait_for_selector('.qr'); see(c,a); c.click('[data-a=lan]'); c.click('[data-a=lan-join]'); c.wait_for_selector('.qr'); see(a,c); a.click('[data-a=lan-scan]')
     c.wait_for_selector('#dock',timeout=15000); a.wait_for_selector('#dock',timeout=9000); c.wait_for_timeout(500); print('same seat',c.evaluate('__cl.you')==me, a.evaluate('__cl.S.players.map(p=>!!p.away)'))
-    a.reload(); a.wait_for_selector('[data-a=re-lan]'); a.click('[data-a=re-lan]'); a.wait_for_selector('#dock'); print('host carries on, round',a.evaluate('__cl.S.round'))
+    a.reload(); a.wait_for_selector('#dock'); print('host carries on, round',a.evaluate('__cl.S.round'))
     print('errors',errs); b.close()

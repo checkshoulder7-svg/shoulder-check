@@ -8,7 +8,8 @@ import { makeWorld } from './world.js'
 import { makeFlat } from './flat.js'
 import { icon } from './icons.js'
 import { play, buzz, sound, wake } from './sound.js'
-import { isFull, canFull, setFull, keepFull } from './full.js'
+import { music } from './music.js'
+import { isFull, canFull, setFull, keepFull, hasGap, fill as fillUp } from './full.js'
 import qrcode from 'qrcode-generator'
 import jsQR from 'jsqr'
 
@@ -41,7 +42,9 @@ function tell(x) { const t = document.getElementById('toast'); t.innerHTML = `<s
 
 // ---------- the opening screen: a grown-up city at night, nobody's in particular ----------
 const DEMO = (() => { const s = G.create(5); s.phase = 'demo'; for (const i of G.owns) if (i % 4) s.lots[i] = { o: '-', l: B[i].k === 'lot' ? [2, 1, 3, 1, 2, 4, 1][i % 7] : 0, m: false }; return s })()
+const foot = () => `${btn('rules', 'How to play', 'quiet')}${installable() ? btn('install', ios() ? 'Get it full screen' : 'Put it on your phone', 'quiet') : ''}${canFull() && !isFull() ? btn('full', 'Full screen', 'quiet') : ''}${btn('update', 'Check for updates', 'quiet')}${btn('music', music.on ? 'Music is on' : 'Music is off', 'quiet')}`
 function home() {
+  store.set('in', undefined); inAt = 0
   leaveCam(); screen = 'home'; S = D = null; you = null; sheet = null; queue = []; acting = false; note = ''
   if (world) { world.pause(false); world.unparty(); world.mode('home'); world.hot(-1); world.clearDice(); world.sync(DEMO, true) }
   const solo = store.get('solo'), last = store.get('last'), lan = store.get('lan'), ok = g => g && g.S && g.S.v === G.PROTO && g.S.phase === 'play'
@@ -51,7 +54,7 @@ function home() {
   ${again.map((a, k) => btn(a[0], a[1], k ? '' : 'hot lg')).join('')}
   ${btn('new', 'Play online', again.length ? '' : 'hot lg')}
   <div class="row">${btn('join', 'Enter a code', 'sm')}${btn('lan', 'Same Wi\u2011Fi', 'sm')}${btn('solo', 'Computer', 'sm')}</div>
-  <div class="row foot">${btn('rules', 'How to play', 'quiet')}${installable() ? btn('install', ios() ? 'Get it full screen' : 'Put it on your phone', 'quiet') : ''}</div></div></div>`; measure(true); if (window.clUpdate) window.clUpdate()
+  <div class="foot">${foot()}</div></div></div>`; measure(true); if (window.clUpdate) window.clUpdate()
 }
 const standalone = () => navigator.standalone || matchMedia('(display-mode:standalone)').matches || window.CL_APP || /CornerLotApp/.test(navigator.userAgent)
 const ios = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
@@ -68,11 +71,12 @@ function joinPage(code = '') {
 
 // ---------- connecting ----------
 const on = {
-  up() { lost = 0; netBar() }, down(final) { lost = final ? 2 : 1; netBar() },
+  up() { lost = 0; netBar() }, down(final, host) { lost = final ? 2 : host ? 3 : 1; netBar() },
   msg(m) {
-    if (m.t === 's') { skew = m.now - Date.now(); you = m.you; seats = !m.you; pend = false; S = m.s; if (link && link.kind === 'online') store.set('last', S.phase === 'over' ? undefined : { code: link.code, at: Date.now(), v: G.PROTO }); arrive(m.s) }
+    if (m.t === 's') { if (link && link.kind !== 'guest' && m.s.phase !== 'over') inGame(); else store.set('in', undefined); skew = m.now - Date.now(); you = m.you; seats = !m.you; pend = false; S = m.s; if (link && link.kind === 'online') store.set('last', S.phase === 'over' ? undefined : { code: link.code, at: Date.now(), v: G.PROTO, day: S.opts.day && S.phase === 'play' ? S.seq : undefined }); arrive(m.s) }
     else if (m.t === 'err') { pend = false; tell(m.x); render() }
     else if (m.t === 'say') said(m)
+    else if (m.t === 'missed') tell(m.n > 1 ? `The house played ${m.n} rolls for you while you were away.` : 'The house rolled for you while you were away.')
     else if (m.t === 'none') { quit(); store.set('last', undefined); joinPage(); tell('No game has that code. Check the letters with your friend.') }
     else if (m.t === 'old') { // the two sides are on different versions of the rules
       const c = link && link.kind === 'online' && link.code; quit(); home()
@@ -82,9 +86,13 @@ const on = {
     else if (m.t === 'bye') { const k = link && link.kind; quit(k === 'guest'); home(); tell(m.x) }
   }
 }
-function netBar() { let n = document.getElementById('net'); if (!lost || screen === 'home') { n && n.remove(); return } if (!n) { n = document.createElement('div'); n.id = 'net'; app.append(n) } n.textContent = lost === 2 ? 'Lost the phone that\u2019s hosting' : 'Reconnecting\u2026' }
+// which game this phone is in the middle of, in case the phone throws the page away while you're answering a text
+let inAt = 0; const inGame = now => { if (now || Date.now() - inAt > 15000) { inAt = Date.now(); store.set('in', { k: link.kind, at: inAt }) } }
+document.addEventListener('visibilitychange', () => { if (link && link.kind !== 'guest' && S && S.phase !== 'over' && screen !== 'home') inGame(true) })
+function netBar() { let n = document.getElementById('net'); if (!lost || screen === 'home') { n && n.remove(); return } if (!n) { n = document.createElement('div'); n.id = 'net'; app.append(n) } n.textContent = lost === 2 ? 'Lost the phone that\u2019s hosting' : lost === 3 ? 'Waiting for the phone that\u2019s hosting\u2026' : 'Reconnecting\u2026' }
 function quit(end) { if (link) { link.close(end); link = null } inv = null; lost = 0; netBar(); S = D = null; awake(false) }
-function goOnline(code) { quit(); page('Joining ' + code, '<p class="muted">Finding the table\u2026</p>'); screen = 'wait'; link = online(SERVER, code, name, on) }
+let before = 0 // how far an all-day game had got when this phone last saw it
+function goOnline(code) { quit(); { const l = store.get('last'); before = l && l.code === code && l.day || 0 } page('Joining ' + code, '<p class="muted">Finding the table\u2026</p>'); screen = 'wait'; link = online(SERVER, code, name, on) }
 async function startOnline(b) {
   const was = b.innerHTML; b.disabled = true; b.textContent = 'Setting up\u2026'
   try { goOnline(await newOnline(SERVER)) } catch (e) { b.disabled = false; b.innerHTML = was; tell(navigator.onLine === false ? 'You\u2019re offline. Same Wi\u2011Fi and computer games still work.' : e.message.length < 60 && / /.test(e.message) && !/fetch|load/i.test(e.message) ? e.message : 'Couldn\u2019t reach the game server. Check your internet and try again.') }
@@ -99,7 +107,7 @@ const go = a => { if (pend && a.t !== 'bid' && a.t !== 'collect') return; if (li
 function arrive(s) {
   awake(true)
   if (s.phase === 'lobby') { queue = []; acting = false; D = s; picks = null; if (screen !== 'lan' && screen !== 'scan') lobby(); return }
-  if (screen !== 'game') { queue = []; if (screen === 'lan' || screen === 'scan') { leaveCam(); inv = null } D = clone(s); openGame(); return }
+  if (screen !== 'game') { const l = before; before = 0; queue = []; if (screen === 'lan' || screen === 'scan') { leaveCam(); inv = null } D = clone(s); openGame(); if (l && s.opts.day && s.phase === 'play' && s.seq - l > 1) open({ k: 'log' }); return }
   queue.push(s); if (!busy) run()
 }
 async function run() {
@@ -160,16 +168,18 @@ function said(m) { const el = $(`[data-p="${m.who}"]`); if (!el) return; play('s
 // ---------- waiting room ----------
 const kindName = () => link.kind === 'online' ? 'Online game' : link.kind === 'solo' ? 'Against the computer' : 'Wi\u2011Fi game'
 const seg = (k, vals, cur, ro) => `<div class="seg${ro ? ' ro' : ''}" role="radiogroup">${vals.map(([v, t]) => `<button role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-a="opt" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`
+const PACES = [[false, 'In one go'], [true, 'All day']], TIMERS = [[0, 'Off'], [30, '30 s'], [60, '1 min'], [120, '2 min']]
 const lengths = { 15: 'Short', 25: 'Medium', 40: 'Long', 0: 'Last one standing' }
 function lobby() {
   const boss = you === D.host, mine = me(), o = D.opts, was = screen, top = $('.lob') ? $('.lob').scrollTop : 0, usedC = D.players.map(p => p.c), usedT = D.players.map(p => p.tk); screen = 'lobby'
   if (world) { world.pause(false); if (was !== 'lobby') { world.unparty(); world.clearDice(); world.hot(-1); world.mode('lobby') } world.sync(D, was !== 'lobby') }
   const n = D.players.length, free = 6 - n
-  put(app, `<div class="page lobby"><div class="ltop"><div class="head"><button class="iconb" data-a="leave" aria-label="Leave">${icon('back')}</button><h2>${kindName()}</h2></div>
+  put(app, `<div class="page lobby"><div class="ltop"><div class="head"><button class="iconb" data-a="leave" aria-label="Leave">${icon('back')}</button><h2>${kindName()}</h2>${canFull() && !isFull() ? `<button class="iconb" data-a="full" aria-label="Full screen">${icon('full')}</button>` : ''}</div>
   ${link.kind === 'online' ? `<div class="codebox"><span class="big">${link.code}</span>${btn('share', icon('share') + 'Send link', 'blue sm')}</div>` : link.kind === 'lan' ? btn('lan-add', icon('phone') + 'Add a friend\u2019s phone', 'teal', n > 5 ? 'disabled' : '') : ''}</div>
   <div class="panel lob"><div class="seats">${D.players.map(p => `<div class="seat" style="--c:${col(p)}">${img(p)}<span class="n">${esc(p.name)}<small>${p.away ? 'offline' : p.id === you ? 'you' : p.bot ? 'computer' : p.id === D.host ? 'host' : 'ready'}</small></span>${boss && p.id !== you ? `<button class="iconb flat" data-a="kick" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${icon('close')}</button>` : ''}</div>`).join('')}${free && boss ? `<button class="seat empty" data-a="bot">${icon('bot')}Add a computer</button>` : ''}${free > (boss ? 1 : 0) && n % 2 === (boss ? 0 : 1) ? '<div class="seat empty">Open seat</div>' : ''}</div>
   ${mine ? `<div class="pieces">${TOKEN_NAMES.map((t, i) => `<button data-a="token" data-t="${i}" class="${mine.tk === i ? 'on' : ''}" style="--c:${col(mine)}" ${usedT.includes(i) && mine.tk !== i ? 'disabled' : ''} aria-label="${t}"><img alt="" draggable="false" ${soon(i, mine.c)}></button>`).join('')}</div><div class="dots">${COLORS.map((c, i) => `<button data-a="color" data-c="${i}" class="${mine.c === i ? 'on' : ''}" ${usedC.includes(i) && mine.c !== i ? 'disabled' : ''} aria-label="${CNAMES[i]}"><i style="--c:${c}"></i></button>`).join('')}</div>` : ''}
-  <button class="optrow" data-a="options"><span><b>${lengths[o.rounds]}</b>, start with <b>${m$(o.cash)}</b>${o.auction ? '' : ', no auctions'}${o.ask ? '' : ', automatic rent'}${o.timer ? `, ${o.timer / 60}\u2011minute turns` : ''}</span>${icon(boss ? 'pen' : 'next')}</button>
+  <button class="optrow" data-a="options"><span><b>${lengths[o.rounds]}</b>, start with <b>${m$(o.cash)}</b>${o.auction || o.day ? '' : ', no auctions'}${o.ask || o.day ? '' : ', automatic rent'}</span>${icon(boss ? 'pen' : 'next')}</button>
+  ${link.kind === 'online' ? `<div class="optrow tmr"><span>Pace</span>${seg('day', PACES, !!o.day, !boss)}</div>` : ''}${o.day ? '<p class="muted" style="font-size:13.5px;line-height:1.4;margin:-2px 4px 0">It waits for everybody, for as long as it takes. Close the game and take your turn when you can.</p>' : `<div class="optrow tmr"><span>Turn timer</span>${seg('timer', TIMERS, o.timer, !boss)}</div>`}
   ${boss ? btn('start', n < 2 ? 'Waiting for friends' : 'Start the game', 'hot lg', n < 2 ? 'disabled' : '') : seats ? '<p class="muted">This game is full.</p>' : `<p class="muted" style="text-align:center;padding:10px 0">${D.host ? esc(G.P(D, D.host).name) : 'Someone'} starts the game.</p>`}</div></div>`)
   const l = $('.lob'); if (l) l.scrollTop = top; if (sheet) drawSheet(); netBar(); measure(was !== 'lobby')
 }
@@ -215,8 +225,8 @@ const lanJoin = () => scan('Join a friend\u2019s phone', 'Point this at the code
 // ---------- the table ----------
 let eyes
 function openGame() {
-  screen = 'game'; sheet = null; peek = null; acting = false; note = ''; cardKey = ''
-  app._h = null; app.innerHTML = '<div id="game"><div id="tops"></div><div id="vw"><button data-a="view"></button><button data-a="centre" hidden aria-label="Back to the usual view"></button></div><div id="fx"></div><div class="panel" id="dock"><div class="mine"></div><div id="msg"></div><div class="acts"></div></div><div id="card"></div></div><div id="over"></div><div id="peek"></div><div id="sh"></div>'
+  screen = 'game'; sheet = null; parked = null; peek = null; acting = false; note = ''; cardKey = ''
+  app._h = null; app.innerHTML = '<div id="game"><div id="tops"></div><div id="vw"><button data-a="view"></button><button data-a="centre" hidden aria-label="Back to the usual view"></button></div><div id="fx"></div><div id="clk" hidden><i></i><b></b></div><div class="panel" id="dock"><div class="mine"></div><div id="msg"></div><div class="acts"></div></div><div id="card"></div></div><div id="over"></div><div id="park"></div><div id="peek"></div><div id="sh"></div>'
   if (world) { world.pause(false); world.unparty(); world.clearDice(); world.setTop(store.get('top', false), true); world.mode('play'); world.sync(D, true) } viewBtn()
   offers(); render(); measure(true); aimCam(); netBar(); if (eyes) eyes.disconnect(); eyes = window.ResizeObserver && new ResizeObserver(() => measure()); if (eyes) for (const q of ['#tops', '#dock', '#card']) eyes.observe($(q))
 }
@@ -231,7 +241,7 @@ function measure(now) { // tell the 3D table how much room the panels leave it
 }
 let turnT, size = ''; const resized = force => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; const s = innerWidth + 'x' + innerHeight + 'x' + cv.clientHeight; if (s === size && force !== true) return; clearTimeout(turnT); turnT = setTimeout(() => { size = s; if (world) world.resize(); measure(true) }, 60) }
 addEventListener('resize', resized); document.addEventListener('focusout', () => setTimeout(resized, 250)); if (window.ResizeObserver) new ResizeObserver(resized).observe(cv)
-keepFull(store.get('full', undefined), () => { if (sheet && sheet.k === 'menu') drawSheet() })
+keepFull(store.get('full', undefined), () => { if (sheet && sheet.k === 'menu') drawSheet(); if (screen === 'home' && $('.foot')) $('.foot').innerHTML = foot(); if (screen === 'lobby') lobby() })
 const flags = p => (p.held ? `<i class="hot">${icon('held')}</i>` : '') + (p.passes ? `<i>${icon('pass')}</i>` : '') + (p.away ? `<i class="hot">${icon('off')}</i>` : p.bot ? `<i class="b">${icon('bot')}</i>` : '')
 function cash() {
   const k = Math.max(0, D.players.findIndex(p => p.id === you)), others = [...D.players.slice(k), ...D.players.slice(0, k)].filter(p => p.id !== you), w = $('#tops'), ids = others.map(p => p.id).join(), now = D.phase === 'play' && G.cur(D).id
@@ -243,7 +253,7 @@ function cash() {
   el.className = 'mine' + (m && now === m.id ? ' now' : ''); if (m) el.style.setProperty('--c', col(m)); if (!m) el.style.paddingLeft = '4px'; else el.style.paddingLeft = ''
   put(el.firstChild, `${m ? img(m) : ''}<span class="cash big">${m ? m.out ? 'Out' : m$(m.cash) : 'Watching'}<small>${round}</small></span>${m ? `<span class="fl">${flags({ ...m, away: 0, bot: 0 })}</span>` : ''}${you && link.kind !== 'solo' ? `<button class="iconb" data-a="saymenu" aria-label="Say something">${icon('chat')}</button>` : ''}<button class="iconb" data-a="menu" aria-label="Menu">${icon('more')}</button>`)
 }
-function render() { if (screen !== 'game' || !D) return; cash(); stage(); drawPeek(); if (sheet) drawSheet(); if (D.phase === 'over' && !acting) over() }
+function render() { if (screen !== 'game' || !D) return; cash(); stage(); drawPark(); drawPeek(); if (sheet) drawSheet(); if (D.phase === 'over' && !acting) over() }
 
 const pips = (n, c) => `<span class="pips"${c ? ` style="--c:${c}"` : ''}>${[1, 2, 3, 4].map(k => `<i${k <= n ? ' class="y"' : ''}></i>`).join('')}</span>`
 function rentTable(i) {
@@ -262,9 +272,10 @@ const haveOf = i => { // how close anyone is to the whole set, which decides whe
 let peek = null
 function unpeek() { if (peek === null) return; peek = null; drawPeek(); placePeek(); aimCam() }
 function placePeek() { // the card and the view buttons sit just above whatever panel is at the bottom
-  const el = $('#peek'), v = $('#vw'); if (!el || !v) return; if (wide()) { el.style.bottom = ''; return }
-  const at = q => { const e = $(q); return e && e.offsetHeight ? e.getBoundingClientRect() : null }, low = $('.solo') ? at('.solo') : $('#card').firstElementChild ? at('#card') : at('#dock'), t = at('#tops'), top = low ? low.top : innerHeight, h = el.firstElementChild ? el.offsetHeight : 0, fits = top - (t ? t.bottom : 0) > h + 60
-  el.style.bottom = fits ? innerHeight - top + 8 + 'px' : 'calc(var(--sb) + 8px)'; v.style.bottom = innerHeight - top + 10 + (h && fits ? h + 8 : 0) + 'px'
+  const el = $('#peek'), v = $('#vw'); if (!el || !v) return; const pk = $('#park'); if (wide()) { el.style.bottom = $('#clk').style.bottom = pk.style.bottom = ''; el.style.marginBottom = pk.firstElementChild ? pk.offsetHeight + 8 + 'px' : ''; return } el.style.marginBottom = ''
+  const at = q => { const e = $(q); return e && e.offsetHeight ? e.getBoundingClientRect() : null }, low = $('.solo') ? at('.solo') : $('#card').firstElementChild ? at('#card') : at('#dock'), t = at('#tops'), base = low ? low.top : innerHeight, ph = pk.firstElementChild ? pk.offsetHeight + 8 : 0, top = base - ph, h = el.firstElementChild ? el.offsetHeight : 0, fits = top - (t ? t.bottom : 0) > h + 60
+  pk.style.bottom = innerHeight - base + 8 + 'px'
+  el.style.bottom = fits ? innerHeight - top + 8 + 'px' : 'calc(var(--sb) + 8px)'; v.style.bottom = $('#clk').style.bottom = innerHeight - top + 10 + (h && fits ? h + 8 : 0) + 'px'
 }
 const aside = { payday: () => G.payday(D) ? `Pass it or land on it and collect ${m$(G.PAYDAY)}.` : 'Paydays have stopped.', mail: () => 'Somebody\u2019s sent you a postcard. It might be good news.', tax: m => `$250K a city and $250K a step, $600K at least.${m && !m.out ? ` Yours is ${m$(G.taxFor(D, you))} right now.` : ''}`, customs: () => `Landing here is just a visit. If you\u2019re held, roll a double or pay the ${m$(G.FEE)} fee.`, layover: () => D.opts.pot ? `Whoever lands here takes the fines. There\u2019s ${m$(D.pot)} in it.` : 'Nothing happens here. Enjoy it.', search: () => 'Straight to customs, with no payday on the way.' }
 function drawPeek() {
@@ -273,7 +284,7 @@ function drawPeek() {
   const x = `<button class="iconb flat" data-a="unpeek" aria-label="Close">${icon('close')}</button>`, head = t => `<div class="top"><span class="bd" style="background-image:url(${badge(i, 160)})"></span><div style="flex:1;min-width:0"><h3 class="big">${b.n}</h3><div class="own">${t}</div></div>${x}</div>`
   let h = head(b.p ? o ? `${img(o)}<span>${own ? '<b>You</b> own it' : `<b>${esc(o.name)}</b> owns it`}${L.m ? ', mortgaged' : ''}</span>` : `<span>Nobody owns it yet</span>` : `<span>${aside[b.k](m)}</span>`)
   if (b.p) {
-    const now = o && L.m ? 'None' : b.k === 'svc' ? m$(Math.round(G.DUTY_RENT * G.climb(D) / 10) * 10) + ' \u00d7 the roll' : o ? m$(G.rent(D, i)) : b.k === 'lot' ? m$(Math.round(b.r[0] * G.climb(D) / 10) * 10) : '', top = L && L.l === 4, acts = own ? lotBtns(i, 2) : o && m && !m.out && D.phase === 'play' && !D.auction && G.canTrade(D, o.id, i) ? btn('trade-for', 'Offer a trade', 'sm', `data-i="${i}"`) : ''
+    const now = o && L.m ? 'None' : b.k === 'svc' ? m$(Math.round(G.DUTY_RENT * G.climb(D) / 10) * 10) + ' \u00d7 the roll' : o ? m$(G.rent(D, i)) : b.k === 'lot' ? m$(Math.round(b.r[0] * G.climb(D) / 10) * 10) : '', top = L && L.l === 4, into = parked && parked.k === 'trade' && o && (own || o.id === picks.to) && G.canTrade(D, o.id, i) ? (own ? picks.give : picks.get).lots.includes(i) ? 'Take out of the trade' : 'Add to the trade' : '', acts = into ? btn('t-add', into, 'hot', `data-i="${i}"`) : own ? lotBtns(i, 2) : o && m && !m.out && D.phase === 'play' && !D.auction && G.canTrade(D, o.id, i) ? btn('trade-for', 'Offer a trade', 'sm', `data-i="${i}"`) : ''
     h += `<div class="facts">${b.k === 'lot' ? fact('Built', o ? L.l ? pips(L.l, col(o)) + G.LEVELS[L.l] : 'Just shops' : 'Empty lot') : f.length > 1 ? fact('Owns', o ? `${n} of ${f.length}` : 'Nobody') : ''}${now ? fact(o ? 'Rent now' : 'Rent', now, 'big') : ''}${o ? b.k === 'lot' ? fact('Next step', top ? 'Finished' : n < f.length ? 'Needs all 3' : f.some(j => D.lots[j].m) ? 'Pay off first' : m$(b.b), top || n < f.length || f.some(j => D.lots[j].m) ? '' : 'big') : '' : fact('Price', m$(b.p), 'big')}</div>
     ${f.length > 1 ? `<div class="fam" style="${xy(i)}">${f.map(j => { const q = D.lots[j] && G.P(D, D.lots[j].o); return `<button data-a="peek" data-i="${j}" class="${j === i ? 'on' : ''}" aria-label="${B[j].n}, ${q ? q.id === you ? 'yours' : esc(q.name) : 'for sale'}"><i${q ? ` class="o" style="--c:${col(q)}"` : ''}></i>${B[j].n}</button>` }).join('')}</div>` : ''}
     <div class="row">${acts}${btn('rents', 'All rents', acts ? 'sm' : 'quiet', `data-i="${i}"`)}</div>`
@@ -288,6 +299,10 @@ function stage() {
   const claim = !D.auction && m && D.claims.find(c => c.to === you), hot = mine && !D.auction ? D.claims.filter(c => c.who === you) : [], left = D.free - Date.now() - skew
   const w8 = t => btn('', t, 'lg main', 'disabled'), live = m && !m.out && D.phase === 'play'
   const box = (head, body) => `<div class="panel dc${cardKey === key ? ' still' : ''}">${head}<button class="iconb cm" data-a="menu" aria-label="Menu">${icon('more')}</button><div class="in">${body}</div></div>`
+  const slip = (act, label) => { // on somebody's property: they get a moment to notice before you may move on
+    const k = hot[hot.length - 1], o = G.P(D, k.to), more = hot.length > 1 ? `, and ${esc(G.P(D, hot[0].to).name)} for ${m$(hot[0].n)}` : ''; clearTimeout(slipT); if (left > 0) slipT = setTimeout(render, left + 40)
+    return { msg: `${act === 'roll' ? 'Double. ' : ''}<b>${esc(o.name)}</b> can ask for ${m$(k.n)}${more} until you ${act === 'roll' ? 'roll again' : 'end your turn'}.`, main: btn(act, `${left > 0 ? `<i class="fill" style="animation-duration:${G.GRACE}ms;animation-delay:${Math.round(left - G.GRACE)}ms"></i>` : ''}<span>${label}</span>`, `go lg main${left > 0 ? ' hold' : ' live'}`, left > 0 ? 'disabled' : '') }
+  }
   if (D.phase === 'over') { msg = 'That\u2019s the game.'; main = btn('standings', 'See the standings', 'hot lg main') }
   else if (D.auction) {
     const x = D.auction, w = x.by && G.P(D, x.by), out = !m || m.out || x.no.includes(you), lead = x.by === you, cost = B[x.i]
@@ -306,33 +321,67 @@ function stage() {
     card = box(pcard(i), `${rentTable(i)}${ok ? '' : `<p class="bad">You\u2019re ${m$(b.p - m.cash)} short. Mortgage something, or let it go.</p>`}${btn('buy', `Buy for ${m$(b.p)}`, 'go lg', ok ? '' : 'disabled')}<div class="row">${btn('skip', D.opts.auction ? 'Auction it' : 'Leave it', 'sm plum')}${btn('lots', `You have ${m$(m.cash)}`, 'sm')}</div>`)
   } else if (mine && D.step === 'roll' && m.held) {
     key = 'held' + m.held; card = box('', `<div class="bid">${img(m)}<div style="flex:1"><h2 class="big">Held at customs</h2><p class="muted" style="margin-top:4px">${m.held >= 3 ? `Last try. Roll a double, or the ${m$(G.FEE)} fee is due.` : `Roll a double to get through, or pay the ${m$(G.FEE)} fee.`}</p></div></div>${btn('roll', 'Try for a double', 'hot lg')}<div class="row">${btn('fee', `Pay ${m$(G.FEE)}`, 'blue', m.cash < G.FEE ? 'disabled' : '')}${m.passes ? btn('pass', 'Use your pass', 'teal') : ''}</div>`)
-  } else if (mine && D.step === 'roll') { lead = true; msg = (D.dbl ? 'Double. Go again.' : 'Your turn') + (note ? `<small>${note}</small>` : ''); main = btn('roll', (D.dbl ? 'Roll again' : 'Roll'), 'hot lg main live') }
-  else if (mine && hot.length) { const k = hot[hot.length - 1], o = G.P(D, k.to), more = hot.length > 1 ? `, and ${esc(G.P(D, hot[0].to).name)} for ${m$(hot[0].n)}` : ''; msg = `<b>${esc(o.name)}</b> can ask for ${m$(k.n)}${more} until your turn ends.`; main = btn('end', `${left > 0 ? `<i class="fill" style="animation-duration:${G.GRACE}ms;animation-delay:${Math.round(left - G.GRACE)}ms"></i>` : ''}<span>Slip away</span>`, `go lg main${left > 0 ? ' hold' : ' live'}`, left > 0 ? 'disabled' : ''); clearTimeout(slipT); if (left > 0) slipT = setTimeout(render, left + 40) }
+  } else if (mine && D.step === 'roll' && hot.length) { ({ msg, main } = slip('roll', 'Slip by, roll again')) }
+  else if (mine && D.step === 'roll') { lead = true; msg = (D.dbl ? 'Double. Go again.' : 'Your turn') + (note ? `<small>${note}</small>` : ''); main = btn('roll', (D.dbl ? 'Roll again' : 'Roll'), 'hot lg main live') }
+  else if (mine && hot.length) { ({ msg, main } = slip('end', 'Slip away')) }
   else if (mine) { msg = `${note || restText(b, i)}${can ? ' You can build.' : ''}`; main = btn('end', 'End turn', 'go lg main') }
-  else { msg = `${c.away ? `<b>${esc(c.name)}</b> dropped off. The house plays for them if they don\u2019t come back.` : note || `<b>${esc(c.name)}</b> ${D.step === 'buy' ? `is looking at ${b.n}.` : 'is up.'}`}`; main = w8(`${esc(c.name)}\u2019s turn`) }
+  else if (D.opts.day && !c.bot) { const long = c.away && Date.now() + skew - Math.max(c.away, D.actAt) > 432e5; msg = `Waiting for <b>${esc(c.name)}</b>. You can close the game, it keeps your place.`; main = live && long ? btn('nudge', 'Play on without them', 'lg main', `data-id="${c.id}" ${c.skip ? 'disabled' : ''}`) : live ? btn('tellthem', `Tell ${esc(c.name)}`, 'blue lg main') : w8(`${esc(c.name)}\u2019s turn`) }
+  else { msg = `${c.away ? `<b>${esc(c.name)}</b> ${c.min ? 'stepped away for a moment.' : 'lost their connection.'}${link.kind === 'solo' ? '' : ' The house takes over if they\u2019re gone long.'}` : note || `<b>${esc(c.name)}</b> ${D.step === 'buy' ? `is looking at ${b.n}.` : 'is up.'}`}`; const w = c.away ? 20000 - (Date.now() + skew - c.away) : 1; main = c.away && w <= 0 && live ? btn('nudge', 'Don\u2019t wait', 'lg main', `data-id="${c.id}" ${c.skip ? 'disabled' : ''}`) : w8(`${esc(c.name)}\u2019s turn`); clearTimeout(nudgeT); if (c.away && w > 0) nudgeT = setTimeout(render, w + 60) }
   const el = $('#msg'); put(el, `<span>${msg}</span>`); el.className = lead ? 'lead' : ''
   const side = live ? `${`<button class="btn side blue" data-a="lots">${icon('city')}Cities${can ? `<span class="badge">${can}</span>` : ''}</button>`}<button class="btn side plum" data-a="trade" ${D.auction ? 'disabled' : ''}>${icon('swap')}Trade</button>` : ''
   $('.acts').classList.toggle('one', !!claim)
   put($('.acts'), !m && seats && D.phase === 'play' ? btn('seats', 'Take a seat', 'hot lg main') : side + main)
   const box2 = $('#card'); if (!card) key = ''; put(box2, card); if (cardKey !== key) { cardKey = key; measure() } else if (card) box2.firstElementChild.classList.add('still'); clock()
 }
-let slipT, clk; function clock() { clearInterval(clk); if (!D.auction) return; const f = () => { const el = $('.time i'); if (!el || !D.auction) return clearInterval(clk); el.style.transform = `scaleX(${Math.max(0, Math.min(1, (D.auction.ends - Date.now() - skew) / 14000))})` }; f(); clk = setInterval(f, 60) }
+// the turn timer: a small ring that empties, on the left above whatever panel is at the bottom
+let lastS = -1
+setInterval(() => {
+  const el = $('#clk'), c = S && S.clk, T = S && S.opts.timer; if (!el) return
+  const on = !!(T && c && c.left === undefined && screen === 'game' && S.phase === 'play' && G.P(S, c.who)); if (el.hidden === on) el.hidden = !on; if (!on) { lastS = -1; return }
+  const ms = Math.max(0, Math.min(T * 1000, c.at - Date.now() - skew)), s = Math.ceil(ms / 1000), mine = c.who === you
+  el.style.setProperty('--c', col(G.P(S, c.who))); el.style.setProperty('--p', ms / T / 10); if (s === lastS) return
+  el.className = s <= 10 ? 'low' : ''; el.classList.toggle('me', mine); el.lastChild.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  if (mine && lastS > s && document.visibilityState === 'visible') { if (s === 10) { buzz(30); play('bid') } else if (s < 5 && s > 0) play('step'); else if (!s) { tell('Time\u2019s up. The turn moves on.'); buzz([30, 50, 30]) } }
+  lastS = s
+}, 200)
+let slipT, nudgeT, clk; function clock() { clearInterval(clk); if (!D.auction) return; const f = () => { const el = $('.time i'); if (!el || !D.auction) return clearInterval(clk); el.style.transform = `scaleX(${Math.max(0, Math.min(1, (D.auction.ends - Date.now() - skew) / 14000))})` }; f(); clk = setInterval(f, 60) }
 
 function over() {
   const o = $('#over'); if (o.innerHTML || !D) return
   const L = D.players.slice().sort((a, b) => a.rank - b.rank), w = L[0]; sheet = null; unpeek(); put($('#sh'), ''); $('#game').style.display = 'none'
   o.innerHTML = `<div class="page end"><div class="top"><h1 class="big"><span>${w.id === you ? 'You win' : esc(w.name) + ' wins'}</span></h1><p style="margin-top:8px;font-weight:600">${D.opts.rounds && L[1] && !L[1].out ? `Worth the most after ${D.round} rounds.` : `Last one standing in round ${D.round}.`}</p></div>
   <div class="panel lob"><div class="stand">${L.map(p => `<div class="seat" style="--c:${col(p)}">${img(p)}<span class="n">${esc(p.name)}</span><b>${p.out ? 'broke' : m$(p.worth)}</b></div>`).join('')}</div>${you === D.host ? btn('again', 'Play again', 'hot lg') : `<p class="muted" style="text-align:center">${D.host ? esc(G.P(D, D.host).name) : 'The host'} can start another one.</p>`}<div class="row">${btn('look', 'Look at the board', 'sm blue')}${btn('leave-now', 'Leave', 'sm')}</div></div></div>`
-  if (world) { world.clearDice(); world.hot(-1); measure(); world.mode('over'); world.party(w.id, D) }
+  if (world) { world.clearDice(); world.hot(-1); measure(); world.mode('over'); world.party(w.id, D, (k, near) => { if (k) { play('bang', near); near && buzz(12) } else play('rise') }) }
 }
 
 // ---------- sheets ----------
 let shAt = null
-function open(s) { sheet = s; shAt = null; drawSheet() }
+function open(s) { sheet = s; shAt = null; drawSheet(); drawPark() }
+// A trade can be put down to look at the board, and picked up again just as it was. While it's down, cities can be tapped straight into it.
+let parked = null
+const parks = s => !!s && screen === 'game' && (s.k === 'trade' && !!(picks && picks.to) || s.k === 'offer')
+function park() { if (!parks(sheet)) return; parked = sheet; shut(); play('step'); drawPark() }
+function unpark() { if (!parked) return; const p = parked; parked = null; unpeek(); play('step'); open(p) }
+function drawPark() {
+  const el = $('#park'); if (!el) return
+  if (parked && (D.phase !== 'play' || parked.k === 'offer' && !D.trades.some(t => t.id === parked.id) || parked.k === 'trade' && (!picks || !G.P(D, picks.to) || G.P(D, picks.to).out))) parked = null
+  if (!parked || sheet) { put(el, ''); placePeek(); return }
+  const t = parked.k === 'offer' ? D.trades.find(t => t.id === parked.id) : null, o = G.P(D, t ? t.from : picks.to), get = t ? t.give : picks.get, give = t ? t.get : picks.give, few = s => [s.cash ? m$(s.cash) : '', ...s.lots.map(i => B[i].n), s.pass ? 'a customs pass' : ''].filter(Boolean).join(', ') || 'nothing yet'
+  put(el, `<div class="panel pkd" data-a="unpark" role="button" aria-label="Bring the trade back"><i class="grab"></i>${img(o)}<span class="n">${t ? `${esc(o.name)}\u2019s offer` : `Trade with ${esc(o.name)}`}<small>You get ${few(get)}. You give ${few(give)}.</small></span><button class="iconb flat" data-a="unpark" aria-label="Bring it back">${icon('up')}</button></div>`); placePeek()
+}
+// swiping: down on the top of the panel puts it away, up on the bar brings it back
+app.addEventListener('pointerdown', e => {
+  const bar = e.target.closest('.pkd'), hd = e.target.closest('.sheet.put header'), box = bar || hd && hd.parentElement; if (!box || !bar && e.target.closest('button')) return
+  const y0 = e.clientY, t0 = e.timeStamp; let d = 0; box.style.animation = 'none'; try { box.setPointerCapture(e.pointerId) } catch {}
+  const mv = v => { d = v.clientY - y0; box.style.transform = `translateY(${bar ? Math.max(-70, Math.min(10, d)) : Math.max(0, d)}px)` }
+  const up = v => { box.removeEventListener('pointermove', mv); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); const fast = Math.abs(d) / Math.max(1, v.timeStamp - t0) > .5; if (v.type === 'pointerup' && (bar ? d < -22 : d > 90 || fast && d > 24)) { swiped = Date.now(); bar ? unpark() : park() } else { box.style.transition = 'transform .18s'; box.style.transform = ''; setTimeout(() => (box.style.transition = ''), 200) } }
+  box.addEventListener('pointermove', mv); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up)
+})
+let swiped = 0
 function shut() { sheet = null; const h = $('#sh'); if (h) put(h, '') }
 function offers() { const t = D && D.trades.find(t => t.to === you); if (t && t.id > seenOffer && D.phase === 'play') { seenOffer = t.id; play('turn'); buzz(30); if (screen === 'game') open({ k: 'offer', id: t.id }) } }
 const same = () => shAt === sheet.k + (sheet.i ?? sheet.id ?? '')
-const wrap = (t, body, fixed = '', head = '') => `<div id="shade" class="${same() ? 'still' : ''}" data-a="shade"><div class="sheet panel" role="dialog" aria-label="${t.replace(/<[^>]*>/g, '')}">${head || `<header><h2 class="big">${t}</h2><button class="iconb" data-a="shut" aria-label="Close">${icon('close')}</button></header>`}<div class="in"${fixed ? ' style="padding-bottom:6px"' : ''}>${body}</div>${fixed ? `<div class="fixed">${fixed}</div>` : ''}</div></div>`
+const wrap = (t, body, fixed = '', head = '') => `<div id="shade" class="${same() ? 'still' : ''}" data-a="shade"><div class="sheet panel${parks(sheet) ? ' put' : ''}" role="dialog" aria-label="${t.replace(/<[^>]*>/g, '')}">${head || `<header>${parks(sheet) ? '<i class="grab"></i>' : ''}<h2 class="big">${t}</h2>${parks(sheet) ? `<button class="btn sm look" data-a="park">See the board</button>` : ''}<button class="iconb" data-a="shut" aria-label="Close">${icon('close')}</button></header>`}<div class="in"${fixed ? ' style="padding-bottom:6px"' : ''}>${body}</div>${fixed ? `<div class="fixed">${fixed}</div>` : ''}</div></div>`
 const shutB = `<button class="iconb" data-a="shut" aria-label="Close">${icon('close')}</button>`
 const tile = (i, x = '') => `<span class="ct on" style="background-image:url(${badge(i, 160)})" ${x}><span>${B[i].n}</span></span>`
 const setsOf = L => { const seen = new Set(), out = []; for (const i of L) { const f = G.family(i); if (!seen.has(f[0])) { seen.add(f[0]); out.push(f) } } return out }
@@ -359,10 +408,10 @@ function drawSheet() {
   if (s.k === 'trade') h = tradeSheet()
   if (s.k === 'offer') { const t = D.trades.find(t => t.id === s.id); if (!t) { shut(); return } const f = G.P(D, t.from), n1 = setNote(you, t.give), n2 = setNote(f.id, t.get), bad = G.tradeProblem(D, t); h = wrap(`${esc(f.name)} wants to trade`, `<div class="side2" style="--c:${col(f)}"><h4>${img(f)}You get</h4>${sideTxt(t.give)}</div><div class="side2" style="--c:${col(m)}"><h4>${img(m)}You give</h4>${sideTxt(t.get)}</div>${n1 ? `<p class="good">This gives you all of ${n1}.</p>` : ''}${n2 ? `<p class="bad">This gives ${esc(f.name)} all of ${n2}.</p>` : ''}${bad ? `<p class="bad">${bad}</p>` : ''}`, `<div class="row">${btn('no', 'No thanks', '', `data-id="${t.id}"`)}${btn('yes', 'Take it', 'go', `data-id="${t.id}" ${bad ? 'disabled' : ''}`)}</div>${btn('counter', 'Make a different offer', 'quiet', `data-id="${t.id}"`)}`) }
   if (s.k === 'say') h = wrap('Say something', `<div class="chips">${SAYS.map((x, n) => btn('say', x, ['blue', 'plum', 'teal'][n % 3], `data-n="${n}"`)).join('')}</div>`)
-  if (s.k === 'menu') h = wrap('Menu', `${link.kind === 'online' ? `<p class="muted">Game code <b style="color:var(--sun)">${link.code}</b></p>` : ''}<div class="stack">${link.kind === 'online' ? btn('share', 'Send the link', 'blue') : ''}${link.kind === 'lan' ? btn('lan-add', 'Reconnect a phone', 'teal') : ''}${btn('log', 'What\u2019s happened so far')}${btn('rules', 'How to play')}<div class="row">${btn('sound', sound.on ? 'Sound is on' : 'Sound is off')}${btn('follow', follow ? 'Camera follows you' : 'Camera stays put')}</div>${canFull() ? btn('full', isFull() ? 'Full screen is on' : 'Full screen is off') : ''}${btn('leave', 'Leave the game', 'red')}</div>`)
+  if (s.k === 'menu') h = wrap('Menu', `${link.kind === 'online' ? `<p class="muted">Game code <b style="color:var(--sun)">${link.code}</b></p>` : ''}<div class="stack">${link.kind === 'online' ? btn('share', 'Send the link', 'blue') : ''}${link.kind === 'lan' ? btn('lan-add', 'Reconnect a phone', 'teal') : ''}${btn('log', 'What\u2019s happened so far')}${btn('rules', 'How to play')}<div class="row">${btn('sound', sound.on ? 'Sounds are on' : 'Sounds are off')}${btn('music', music.on ? 'Music is on' : 'Music is off')}</div>${btn('follow', follow ? 'Camera follows you' : 'Camera stays put')}${hasGap() ? btn('fillup', 'Fill the whole screen') : canFull() ? btn('full', isFull() ? 'Full screen is on' : 'Full screen is off') : isFull() ? btn('', 'Full screen is on', '', 'disabled') : installable() && ios() ? btn('install', 'Get it full screen') : ''}${btn('leave', 'Leave the game', 'red')}</div>`)
   if (s.k === 'log') h = wrap('So far', `<div class="logl">${D.log.slice().reverse().map(l => { const p = l.who && G.P(D, l.who); return `<div>${p ? disc(p) : '<span class="disc" style="--c:#3d3568"></span>'}<span>${esc(l.x)}</span></div>` }).join('')}</div>`)
   if (s.k === 'rules') h = wrap('How to play', rules())
-  if (s.k === 'options') { const o = D.opts, ro = you !== D.host; h = wrap('Game options', `<div class="opt"><span>Length</span>${seg('rounds', [[15, 'Short'], [25, 'Medium'], [40, 'Long'], [0, 'To the end']], o.rounds, ro)}<small>${o.rounds ? `${o.rounds} rounds, then whoever is worth the most wins.` : 'Last one standing. Rents climb after round 15 so it does end.'}</small></div><div class="opt"><span>Starting cash</span>${seg('cash', G.CASH.map(v => [v, m$(v)]), o.cash, ro)}</div><div class="opt"><span>When someone passes on a city</span>${seg('auction', [[true, 'Auction it'], [false, 'Leave it']], o.auction, ro)}</div><div class="opt"><span>Rent</span>${seg('ask', [[true, 'Has to be collected'], [false, 'Automatic']], o.ask, ro)}<small>${o.ask ? 'If the landlord doesn\u2019t ask before the turn ends, the visitor slips away for free.' : 'Everyone pays the moment they land.'}</small></div><div class="opt"><span>Landing on Layover</span>${seg('pot', [[false, 'Just a rest'], [true, 'Wins the fines']], o.pot, ro)}</div>${link.kind === 'solo' ? '' : `<div class="opt"><span>Turn timer</span>${seg('timer', [[0, 'Off'], [60, '1 minute'], [120, '2 minutes']], o.timer, ro)}</div>`}`, btn('shut', 'Done', 'hot')) }
+  if (s.k === 'options') { const o = D.opts, ro = you !== D.host; h = wrap('Game options', `<div class="opt"><span>Length</span>${seg('rounds', [[15, 'Short'], [25, 'Medium'], [40, 'Long'], [0, 'To the end']], o.rounds, ro)}<small>${o.rounds ? `${o.rounds} rounds, then whoever is worth the most wins.` : 'Last one standing. Rents climb after round 15 so it does end.'}</small></div>${link.kind === 'online' ? `<div class="opt"><span>Pace</span>${seg('day', PACES, !!o.day, ro)}<small>${o.day ? 'Nobody is ever played for. Rent is paid by itself and there are no auctions, because the others may not be there. A game is kept for a week after the last turn.' : 'Everyone plays at the same time. All day waits for each person instead, even for hours.'}</small></div>` : ''}<div class="opt"><span>Turn timer</span>${seg('timer', TIMERS, o.timer, ro)}<small>${o.timer ? 'When it runs out the turn moves on: it rolls if you haven\u2019t, buys nothing and ends. It waits during auctions, and a double starts it again.' : 'Everybody takes as long as they like.'}</small></div><div class="opt"><span>Starting cash</span>${seg('cash', G.CASH.map(v => [v, m$(v)]), o.cash, ro)}</div><div class="opt"><span>When someone passes on a city</span>${seg('auction', [[true, 'Auction it'], [false, 'Leave it']], o.auction, ro)}</div><div class="opt"><span>Rent</span>${seg('ask', [[true, 'Has to be collected'], [false, 'Automatic']], o.ask, ro)}<small>${o.ask ? 'If the landlord doesn\u2019t ask before the turn ends, the visitor slips away for free.' : 'Everyone pays the moment they land.'}</small></div><div class="opt"><span>Landing on Layover</span>${seg('pot', [[false, 'Just a rest'], [true, 'Wins the fines']], o.pot, ro)}</div>`, btn('shut', 'Done', 'hot')) }
   if (s.k === 'piece') h = wrap('Your piece', `<div class="pieces" style="grid-template-columns:repeat(${innerWidth > innerHeight ? 7 : 5},1fr);gap:8px 6px">${TOKEN_NAMES.map((t, i) => `<button data-a="my-token" data-t="${i}" class="${piece.tk === i ? 'on' : ''}" style="--c:${COLORS[piece.c]}" aria-label="${t}"><img alt="" ${soon(i, piece.c)}></button>`).join('')}</div><div class="dots">${COLORS.map((c, i) => `<button data-a="my-color" data-c="${i}" class="${piece.c === i ? 'on' : ''}" aria-label="${CNAMES[i]}"><i style="--c:${c}"></i></button>`).join('')}</div><p class="muted" style="font-size:14px">If a friend already has it, you can pick another before the game starts.</p>`, btn('shut', 'Done', 'hot'))
   if (s.k === 'seats') h = wrap('Take a seat', `<p class="muted">Playing from a different phone? Pick your old seat. You can also take over from the computer.</p><div class="stack">${D.players.filter(p => !p.out && (p.bot || p.away)).map(p => btn('sit', `${img(p, ' style="width:40px;height:40px;margin:-8px 0"')}${esc(p.name)}`, 'blue', `data-id="${p.id}"`)).join('') || '<p>Every seat has somebody in it right now.</p>'}</div>`)
   if (s.k === 'sure') h = wrap(s.t, `<p>${s.x}</p>`, `<div class="row">${btn('shut', s.no, 'blue')}${btn(s.a, s.yes, 'red')}</div>`)
@@ -391,7 +440,7 @@ function lotBtns(i, big) {
   return big ? `<div class="row">${out.join('')}</div>${ok ? '' : '<p class="muted" style="text-align:center;font-size:14px">You can do this on your turn.</p>'}` : out.join('')
 }
 const wanted = id => { const i = G.lotsOf(D, id).find(i => B[i].k === 'lot' && G.countIn(D, you, i) === 2 && G.canTrade(D, id, i)); return i === undefined ? '' : `has ${B[i].n}, your missing third` }
-function startTrade(to, lot) { picks = { to, give: { cash: 0, lots: [], pass: 0 }, get: { cash: 0, lots: lot !== undefined ? [lot] : [], pass: 0 } }; open({ k: 'trade' }) }
+function startTrade(to, lot) { if (parked && parked.k === 'trade' && (!to || to === picks.to)) { if (lot !== undefined && !picks.get.lots.includes(lot)) picks.get.lots.push(lot); return unpark() } parked = null; picks = { to, give: { cash: 0, lots: [], pass: 0 }, get: { cash: 0, lots: lot !== undefined ? [lot] : [], pass: 0 } }; open({ k: 'trade' }) }
 function tradeSheet() {
   const t = picks, m = me(), all = D.players.filter(p => p.id !== you && !p.out)
   if (!t.to || !all.some(p => p.id === t.to)) return wrap('Trade with\u2026', `<div class="stack">${all.map(p => `<button class="seat" style="--c:${col(p)};--h:58px" data-a="t-who" data-id="${p.id}">${img(p)}<span class="n">${esc(p.name)}<small>${m$(p.cash)}, ${wanted(p.id) || `${G.lotsOf(D, p.id).length} cities`}</small></span>${icon('next')}</button>`).join('')}</div>`)
@@ -402,10 +451,25 @@ function tradeSheet() {
   const e = G.tradeProblem(D, { from: you, to: t.to, give: t.give, get: t.get }), n1 = setNote(you, t.get), n2 = setNote(o.id, t.give)
   return wrap(`Trade with ${esc(o.name)}`, side('get', o, 'You get') + side('give', m, 'You give') + (n1 ? `<p class="good">You\u2019d own all of ${n1}.</p>` : '') + (n2 ? `<p class="bad">${esc(o.name)} would own all of ${n2}.</p>` : ''), btn('t-send', 'Send the offer', 'hot lg', e || D.auction ? 'disabled' : ''))
 }
-const rules = () => `<div class="steps"><p><b>The idea.</b> Go around the world, buy the cities you land on, and charge everyone else rent. An empty plot is for sale. Once somebody buys it, their first shops go up, and a small tab in their colour goes on the edge of the board beside it.</p><p><b>Rent.</b> Nobody pays until you ask. When someone lands on your city, tap <b>Collect</b> before their turn ends, or they slip away for free. If it\u2019s you who landed, wait it out and hope they\u2019re not looking.</p><p><b>Sets.</b> Three cities side by side in the same colour are a set. Own all three and the rent doubles.</p><p><b>Building.</b> You need the whole set first. Then each city can grow from shops to low\u2011rise, mid\u2011rise, high\u2011rise and skyscraper, and the rent grows with it. Build the three up together, a step at a time.</p><p><b>Auctions.</b> Don\u2019t want it? It goes to the highest bidder, and you can bid too.</p><p><b>Getaways.</b> The train, the plane and the ferry pay more the more of them you own.</p><p><b>Duty Free.</b> It charges ${m$(G.DUTY_RENT)} for every dot on the dice, and keeps every customs fee.</p><p><b>Customs.</b> Three doubles in a row, a bad postcard or a random search gets you held. Roll a double or pay ${m$(G.FEE)} to get through.</p><p><b>Trades.</b> Offer anyone cities and cash at any time, even when it isn\u2019t your turn. It\u2019s how most sets get finished.</p><p><b>Running short.</b> Mortgage cities and sell buildings to cover it. If you can\u2019t, you\u2019re out and whoever you owe takes everything.</p><p><b>Winning.</b> Last one standing, or whoever is worth the most when the rounds run out.</p><p><b>Looking around.</b> Drag with one finger to turn and tilt the city, and it stays where you leave it. Slide it with two fingers, pinch to zoom, twist to turn. Drag down far enough and it clicks into the view from straight above, or tap <b>Top</b>. Tap any city to see who owns it and what\u2019s built there.</p></div>`
+const rules = () => `<div class="steps"><p><b>The idea.</b> Go around the world, buy the cities you land on, and charge everyone else rent. An empty plot is for sale. Once somebody buys it, their first shops go up, and a small tab in their colour goes on the edge of the board beside it.</p><p><b>Rent.</b> Nobody pays until you ask. When someone lands on your city, tap <b>Collect</b> before their turn ends or they roll again, or they slip away for free. If it\u2019s you who landed, wait it out and hope they\u2019re not looking.</p><p><b>Sets.</b> Three cities side by side in the same colour are a set. Own all three and the rent doubles.</p><p><b>Building.</b> You need the whole set first. Then each city can grow from shops to low\u2011rise, mid\u2011rise, high\u2011rise and skyscraper, and the rent grows with it. Build the three up together, a step at a time.</p><p><b>Auctions.</b> Don\u2019t want it? It goes to the highest bidder, and you can bid too.</p><p><b>Getaways.</b> The train, the plane and the ferry pay more the more of them you own.</p><p><b>Duty Free.</b> It charges ${m$(G.DUTY_RENT)} for every dot on the dice, and keeps every customs fee.</p><p><b>Customs.</b> Three doubles in a row, a bad postcard or a random search gets you held. Roll a double or pay ${m$(G.FEE)} to get through.</p><p><b>Trades.</b> Offer anyone cities and cash at any time, even when it isn\u2019t your turn. It\u2019s how most sets get finished.</p><p><b>Running short.</b> Mortgage cities and sell buildings to cover it. If you can\u2019t, you\u2019re out and whoever you owe takes everything.</p><p><b>Winning.</b> Last one standing, or whoever is worth the most when the rounds run out.</p><p><b>Looking around.</b> Drag with one finger to turn and tilt the city, and it stays where you leave it. Slide it with two fingers, pinch to zoom, twist to turn. Drag down far enough and it clicks into the view from straight above, or tap <b>Top</b>. Tap any city to see who owns it and what\u2019s built there.</p></div>`
 
 // ---------- taps ----------
 const setPiece = o => { piece = { ...piece, ...o }; store.set('piece', piece) }
+// looks for a newer version, says what it found, and swaps to it
+let looking = false
+async function update() {
+  if (looking) return; looking = true; tell('Looking for a newer version\u2026')
+  try {
+    const r = await Promise.race([fetch('version.json?' + Date.now(), { cache: 'no-store' }), wait(9000).then(() => { throw 0 })]), v = await r.json()
+    if (!(v.n > __N__)) return tell(`You have the newest version, number ${__N__}.`)
+    tell(`Getting version ${v.n}\u2026`); store.set('ver', __N__); if (window.clUpdate) window.clUpdate(true)
+    await wait(12000); if (screen !== 'home') return // it swaps by itself as soon as it has arrived. If it hasn't, start clean
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k)
+    if (navigator.serviceWorker) for (const g of await navigator.serviceWorker.getRegistrations()) await g.unregister()
+    location.reload()
+  } catch { tell('Can\u2019t reach the internet right now. Try again when you\u2019re connected.') } finally { looking = false }
+}
+{ const v = store.get('ver', 0); if (v !== __N__) { store.set('ver', __N__); if (v && v < __N__) setTimeout(() => tell(`Updated to version ${__N__}.`), 900) } }
 const A = {
   home, new: b => needName(() => startOnline(b)), join: () => { const v = G.cleanName($('#nm').value); if (v) { name = v; store.set('name', v) } joinPage() }, rules: () => open({ k: 'rules' }), options: () => open({ k: 'options' }), piece: () => open({ k: 'piece' }),
   'my-token': b => { setPiece({ tk: +b.dataset.t }); mypic() }, 'my-color': b => { setPiece({ c: +b.dataset.c }); mypic() },
@@ -420,29 +484,32 @@ const A = {
   leave() { if (screen === 'lobby' && link.kind === 'solo') return A['leave-now'](); open({ k: 'sure', t: 'Leave the game?', x: link.kind === 'solo' ? 'It\u2019s saved. You can carry on from the opening screen.' : link.kind === 'lan' && link.room ? 'This phone is hosting, so the game stops for everyone. It\u2019s saved here if you want to carry on.' : screen === 'lobby' ? 'You can come back with the same code.' : link.kind === 'online' ? 'The computer plays your turns until you come back.' : 'The computer plays your turns from here.', no: 'Stay', yes: 'Leave', a: 'leave-now' }) },
   'leave-now'() { const k = link && link.kind, ph = S && S.phase; if (k === 'online' || k === 'guest') { link.send({ t: 'leave' }); if (ph !== 'play') store.set('last', undefined) } const end = ph !== 'play'; quit(end); if (end && (k === 'solo' || k === 'lan')) store.set(k, undefined); app._h = null; home() },
   player: b => open({ k: 'player', id: b.dataset.id }), lots: () => open({ k: 'lots' }), menu: () => open({ k: 'menu' }), log: () => open({ k: 'log' }), saymenu: () => open({ k: 'say' }), seats: () => open({ k: 'seats' }), sit: b => { link.send({ t: 'sit', id: b.dataset.id, name }); shut() },
-  say: b => { link.send({ t: 'say', n: +b.dataset.n }); shut() }, sound: () => { sound.set(!sound.on); drawSheet() }, full: () => { const v = !isFull(); store.set('full', v); Promise.resolve(setFull(v)).then(() => setTimeout(() => { if (sheet && sheet.k === 'menu') drawSheet() }, 120)) }, follow: () => { follow = !follow; store.set('follow', follow); drawSheet(); aimCam() }, shut,
+  say: b => { link.send({ t: 'say', n: +b.dataset.n }); shut() }, sound: () => { sound.set(!sound.on); drawSheet() }, music: () => { music.set(!music.on); if (sheet) drawSheet(); else if (screen === 'home' && $('.foot')) $('.foot').innerHTML = foot() }, async tellthem() { const c = G.cur(D), t = `${c.name}, it\u2019s your turn in Nightopoly (game ${link.code}).`; if (navigator.share) { try { await navigator.share({ text: t }); return } catch (e) { if (e.name === 'AbortError') return } } await copy(t); tell('Copied. Paste it to them.') }, nudge: b => { link.send({ t: 'nudge', id: b.dataset.id }); b.disabled = true }, fillup: () => { Promise.resolve(fillUp()).then(() => setTimeout(() => sheet && drawSheet(), 400)) }, update, full: () => { const v = !isFull(); store.set('full', v); Promise.resolve(setFull(v)).then(() => setTimeout(() => { if (sheet && sheet.k === 'menu') drawSheet() }, 120)) }, follow: () => { follow = !follow; store.set('follow', follow); drawSheet(); aimCam() }, shut,
   look() { $('#over').innerHTML = `<div class="solo">${btn('standings', 'Back to the standings', 'hot')}</div>`; if (world) { world.unparty(); world.insets(0, 20, 0, 90); world.setTop(false, true); world.mode('play'); world.sync(D, true) } }, standings: () => { $('#over').innerHTML = ''; over() }, again: () => go({ t: 'again' }),
   collect: b => go({ t: 'collect', id: +b.dataset.id }), roll: () => go({ t: 'roll' }), buy: () => go({ t: 'buy' }), skip: () => go({ t: 'skip' }), end: () => go({ t: 'end' }), fee: () => go({ t: 'fee' }), pass: () => go({ t: 'pass' }), settle: () => { shut(); go({ t: 'settle' }) }, bid: b => go({ t: 'bid', n: +b.dataset.n }), nobid: () => go({ t: 'nobid' }),
   fold: () => open({ k: 'sure', t: 'Give up?', x: 'You\u2019re out, and whoever you owe takes your cities.', no: 'Keep trying', yes: 'Give up', a: 'fold-now' }), 'fold-now': () => { shut(); go({ t: 'fold' }) },
   build: b => go({ t: 'build', i: +b.dataset.i }), sell: b => go({ t: 'sell', i: +b.dataset.i }), mort: b => go({ t: 'mort', i: +b.dataset.i }), clear: b => go({ t: 'clear', i: +b.dataset.i }),
-  trade: () => { const o = D.players.filter(p => p.id !== you && !p.out); startTrade(o.length === 1 ? o[0].id : null) }, 'trade-with': b => startTrade(b.dataset.id), 'trade-for': b => startTrade(D.lots[b.dataset.i].o, +b.dataset.i), 't-who': b => { picks.to = b.dataset.id; shAt = null; drawSheet() },
+  park, unpark, 't-add': b => { const i = +b.dataset.i, s = D.lots[i].o === you ? picks.give : picks.get; s.lots = s.lots.includes(i) ? s.lots.filter(j => j !== i) : [...s.lots, i]; play('step'); drawPark(); drawPeek() }, trade: () => { if (parked) return unpark(); const o = D.players.filter(p => p.id !== you && !p.out); startTrade(o.length === 1 ? o[0].id : null) }, 'trade-with': b => startTrade(b.dataset.id), 'trade-for': b => startTrade(D.lots[b.dataset.i].o, +b.dataset.i), 't-who': b => { picks.to = b.dataset.id; shAt = null; drawSheet() },
   't-cash': b => { const s = picks[b.dataset.k], p = b.dataset.k === 'give' ? me() : G.P(D, picks.to); s.cash = Math.max(0, Math.min(p.cash, s.cash + +b.dataset.n)); if (s.cash) picks[b.dataset.k === 'give' ? 'get' : 'give'].cash = 0; drawSheet() },
   't-lot': b => { const s = picks[b.dataset.k], i = +b.dataset.i; s.lots = s.lots.includes(i) ? s.lots.filter(j => j !== i) : [...s.lots, i]; drawSheet() }, 't-pass': b => { const s = picks[b.dataset.k]; s.pass = s.pass ? 0 : 1; drawSheet() },
   't-send': () => { if (go({ t: 'offer', to: picks.to, give: picks.give, get: picks.get })) shut() },
   yes: b => { go({ t: 'yes', id: +b.dataset.id }); shut() }, no: b => { go({ t: 'no', id: +b.dataset.id }); shut() }, counter: b => { const t = D.trades.find(t => t.id === +b.dataset.id); if (!t) return shut(); picks = { to: t.from, give: clone(t.get), get: clone(t.give) }; go({ t: 'no', id: t.id }); open({ k: 'trade' }) }
 }
 const mypic = () => { drawSheet(); const b = $('.mypic'); if (b) { b.style.setProperty('--c', COLORS[piece.c]); b.querySelector('img').src = pic(piece.tk, piece.c) } }
-app.addEventListener('click', e => { wake(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (a === 'shade') { if (e.target === b) shut(); return } if (A[a]) A[a](b, e) })
+app.addEventListener('click', e => { wake(); if (!e.target.closest('[data-a=music]')) music.start(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (Date.now() - swiped < 350) return; if (a === 'shade') { if (e.target === b) parks(sheet) ? park() : shut(); return } if (A[a]) A[a](b, e) })
 app.addEventListener('input', e => { if (e.target.id === 'nm') { const v = G.cleanName(e.target.value); if (v) { name = v; store.set('name', v) } } if (e.target.id === 'cd') e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '') })
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.target.blur(); if (screen === 'join') A['join-go']() } })
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) shut() })
-window.clBack = () => { if (sheet) { shut(); return true } if (screen === 'home') return false; if (screen === 'game' || screen === 'lobby') { A.leave(); return true } if (screen === 'lan' || (screen === 'scan' && S)) { A['lan-back'](); return true } home(); return true }
-window.clIdle = () => screen === 'home' && !sheet
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) parks(sheet) ? park() : shut() })
+window.clBack = () => { if (sheet) { parks(sheet) ? park() : shut(); return true } if (screen === 'home') return false; if (screen === 'game' || screen === 'lobby') { A.leave(); return true } if (screen === 'lan' || (screen === 'scan' && S)) { A['lan-back'](); return true } home(); return true }
+let resumed = 0; addEventListener('pointerdown', () => { resumed = 0 }, true)
+window.clIdle = () => screen === 'home' && !sheet || resumed > 0 && Date.now() - resumed < 9000 // straight back in a game after a reload, but nothing touched yet: still a good moment to swap in a new version
 const tapped = i => { wake(); if (screen !== 'game' || sheet || !D || ($('#over').innerHTML && !$('.solo'))) return; if (i === null || i === undefined || i === peek) return unpeek(); peek = i; play('step'); drawPeek(); aimCam() }
 
-const q = new URLSearchParams(location.search).get('g'); if (q) history.replaceState(null, '', location.pathname)
+const mid = store.get('in'), q = new URLSearchParams(location.search).get('g'); if (q) history.replaceState(null, '', location.pathname)
 const nx = store.get('next'), was = nx && nx.v !== G.PROTO && Date.now() - nx.at < 3e5 ? nx.code : null; if (nx && (was || Date.now() - nx.at > 3e5)) store.set('next', undefined) // a game that was waiting for this version
-home(); const to = q || was; if (to && /^[A-Za-z]{4}$/.test(to)) { const c = to.toUpperCase(); if (name) goOnline(c); else joinPage(c) }
+home(); if (!q && !was && mid && Date.now() - mid.at < (mid.k === 'online' && (store.get('last') || {}).day ? 5184e5 : 18e5) && name) { // the page was thrown away in the middle of a game less than half an hour ago: go straight back to it
+  const g = store.get(mid.k), l = store.get('last'); resumed = Date.now(); if (mid.k === 'online') { if (l && l.v === G.PROTO) goOnline(l.code) } else if (g && g.S && g.S.v === G.PROTO && g.S.phase === 'play') startLocal(mid.k, g) }
+const to = q || was; if (to && /^[A-Za-z]{4}$/.test(to)) { const c = to.toUpperCase(); if (name) goOnline(c); else joinPage(c) }
 Promise.race([Promise.all(['550 40px "Big Shoulders"', '400 40px "Overpass Variable"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {}).then(() => {
   try { world = makeWorld(cv, { tap: tapped, onView }) } catch (e) { console.warn('no 3D here, using the flat board', e); world = makeFlat(cv, { tap: tapped }) }
   app._h = null; if (screen === 'home') { const v = $('#nm') && $('#nm').value, f = document.activeElement && document.activeElement.id === 'nm'; home(); if (v) $('#nm').value = v; if (f) $('#nm').focus() } else if (screen === 'lobby') { screen = 'wait'; lobby() } else if (screen === 'game') openGame(); else world.pause(true)

@@ -11,7 +11,7 @@ for (const [np,rounds] of [[2,0],[3,0],[4,0],[6,0],[4,25],[4,15]]) {
    if(c){now=Math.max(now,c.due);e=G.act(S,c.to,{t:'collect',id:c.id},now);if(e)throw new Error(e);caught++}
    else if(a){now+=a[2]; e=G.act(S,a[0],a[1],now); if(a[1].t==='yes'&&!e)trades++}
    else if(S.auction){now=S.auction.ends;G.tick(S,now)}
-   else {const w=G.waiting(S);const m=G.houseMove(S,w); now+=900; if(m.t==='end'&&S.claims.length)now=Math.max(now,S.free); e=G.act(S,w,m,now); if(e&&m.t!=='offer') throw new Error(np+' '+JSON.stringify(m)+e)}
+   else {const w=G.waiting(S);const m=G.houseMove(S,w); now+=900; if((m.t==='end'||m.t==='roll')&&S.claims.length)now=Math.max(now,S.free); e=G.act(S,w,m,now); if(e&&m.t!=='offer') throw new Error(np+' '+JSON.stringify(m)+e)}
    now+=S.evMs; slipped+=S.ev.filter(x=>x.t==='slip').length
    for(const p of S.players){ if(p.cash<0||!Number.isInteger(p.cash)) throw new Error('cash '+p.cash) }
    for(const i of G.owns){const L=S.lots[i]; if(L){ if(G.P(S,L.o).out) throw new Error('ghost owner'); if(L.l&&(L.m||!G.hasSet(S,L.o,i))) throw new Error('bad build'); if(L.l) for(const j of G.family(i)) if(Math.abs(S.lots[j].l-L.l)>1) throw new Error('uneven')}}

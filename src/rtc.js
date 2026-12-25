@@ -32,13 +32,15 @@ export async function reply(s) { // the friend's phone
 }
 // Joins a finished connection to the table on the hosting phone
 export function attach(link, inv) {
-  const { ch, pc } = inv; let g, heard = Date.now(), beat, over = false
+  const { ch, pc } = inv; let g, heard = Date.now(), last = heard, beat, over = false, hello
   const end = () => { if (over) return; over = true; clearInterval(beat); g && g.gone(); try { pc.close() } catch {} }
+  const sit = () => { g = link.guest(m => { if (ch.readyState === 'open') ch.send(JSON.stringify(m)) }, () => setTimeout(end, 200)) }
   const go = () => {
-    heard = Date.now(); g = link.guest(m => { if (ch.readyState === 'open') ch.send(JSON.stringify(m)) }, () => setTimeout(end, 200))
-    beat = setInterval(() => { if (Date.now() - heard > 14000) end(); else if (ch.readyState === 'open') ch.send('{"t":"ping"}') }, 4000)
+    heard = last = Date.now(); sit()
+    // A phone that goes quiet has usually just been switched to another app. It is marked away, but the line stays open: it comes back to life by itself, even minutes later. (Hanging up here meant scanning the codes again after every text message.)
+    beat = setInterval(() => { const n = Date.now(); if (n - last > 9000) heard = n; last = n; if (g && n - heard > 14000) { g.gone(); g = null } if (n - heard > 36e5) return end(); if (ch.readyState === 'open') try { ch.send('{"t":"ping"}') } catch {} }, 4000)
   }
-  ch.onmessage = e => { heard = Date.now(); if (e.data.length > 4000) return; let m; try { m = JSON.parse(e.data) } catch { return } if (m.t !== 'ping') g && g.msg(m) }
+  ch.onmessage = e => { heard = Date.now(); if (over || e.data.length > 4000) return; let m; try { m = JSON.parse(e.data) } catch { return } if (m.t === 'hi') hello = m; if (!g) { if (!hello) return; sit(); if (m.t !== 'hi') g.msg(hello) } if (m.t !== 'ping') g.msg(m) }
   ch.onclose = end; ch.readyState === 'open' ? go() : ch.onopen = go
   return end
 }
