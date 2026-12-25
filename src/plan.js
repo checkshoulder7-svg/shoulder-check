@@ -20,7 +20,9 @@ for (let i = 0; i < N; i++) { const s = side(i); if (s < 0) continue; const a = 
 // Downtown: a roundabout in the middle, an avenue out to each side, and four small quarters of towers. It is kept low and small so that the properties are what you see.
 // The tallest stand at the corners of the roundabout and the rows along the avenues stay lower, so it can be seen from all four sides.
 const K = .905 // everything downtown is drawn up at full size and then shrunk to fit
-export const IN = 2.29 * K, RIM = 2.395 * K, ROUND = K, PLAZA = .85 * K, CUT = 1.585 * K, AW = .08 * K, MAIN = .17 * K
+// The island is where the dice land and it has to hold two of them rolling, so the roundabout keeps its own size: island, kerb, road, pavement.
+export const PLAZA = .95, ROUND = 1.0875, ROAD = 1.19, PAVE = 1.265
+export const IN = 2.29 * K, RIM = 2.395 * K, CUT = 1.585 * K, AW = .08 * K, MAIN = .17 * K
 const E = [[-IN, -CUT - AW / 2], [-CUT + AW / 2, -MAIN / 2], [MAIN / 2, CUT - AW / 2], [CUT + AW / 2, IN]]
 export const BLOCKS = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) BLOCKS.push([E[i][0], E[j][0], E[i][1], E[j][1]])
 export const roofline = (x, z) => Math.min(2.2, .75 + 1.7 * Math.max(0, 2.2 - Math.max(Math.abs(x), Math.abs(z)))) // how high the camera has to stay to clear it all
@@ -29,9 +31,9 @@ export const LOTS = (() => { // [x, z, width, depth, height, kind]
   const r = rand(7213), L = [], tall = ['round', 'crown', 'oct', 'step', 'taper', 'fins'], mid = ['step', 'box', 'slab', 'oct', 'round', 'crown', 'wedge', 'box'], low = ['box', 'step', 'box', 'wedge', 'box', 'slab', 'box'], n = [0, 3, 1]
   const put = (x, z, w, d, h, k) => { const c = h > 1.15 ? 0 : h > .7 ? 1 : 2, A = [tall, mid, low][c]; L.push([x, z, w, d, h, k || A[n[c]++ % A.length]]) }, f = (a, b) => a + r() * (b - a)
   for (const [a, b, h, k] of [[-1, -1, 2.0, 'deco'], [1, -1, 2.35, 'peak'], [-1, 1, 1.85, 'twist'], [1, 1, 1.7, 'taper']]) {
-    put(1.23 * a, 1.23 * b, .54, .54, h, k); put(1.33 * a, .70 * b, .36, .40, f(.58, .82)); put(.70 * a, 1.33 * b, .40, .36, f(.58, .82)); put(1.37 * a, .275 * b, .29, .33, f(.36, .50), 'box'); put(.275 * a, 1.37 * b, .33, .29, f(.36, .50), 'box')
+    put(1.27 * a, 1.27 * b, .52, .52, h, k); put(1.412 * a, .724 * b, .2265, .3425, f(.58, .82)); put(.724 * a, 1.412 * b, .3425, .2265, f(.58, .82)); r(); r() // nothing stands beside the avenues here, only trees
     for (const [u, w, lo, hi] of [[.325, .46, .52, .72], [.845, .50, .62, .88], [1.335, .40, .95, 1.25]]) { put(u * a, 1.955 * b, w, .60 - r() * .05, f(lo, hi)); put(1.955 * a, u * b, .60 - r() * .05, w, f(lo, hi)) }
     put(1.965 * a, 1.965 * b, .60, .60, f(.80, 1.02))
   } return L.map(([x, z, w, d, h, k]) => [x * K, z * K, w * K, d * K, h * .84, k])
 })()
-export const TREES = [[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([a, b]) => [[.84, .84], [.70, .97], [.97, .70]].map(([x, z]) => [x * a * K, z * b * K]))
+export const TREES = [[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([a, b]) => [[1.01, .745], [1.30, .19], [1.285, .375]].flatMap(([x, z]) => [[x * a, z * b], [z * a, x * b]]))

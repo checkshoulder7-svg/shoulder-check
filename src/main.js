@@ -122,8 +122,8 @@ async function step(e, s) {
     D.turn = s.players.findIndex(q => q.id === e.who); D.step = 'roll'; D.dice = null; D.round = s.round; w && (w.clearDice(), w.look(null), w.hot(-1), w.turn(D)); note = ''; render()
     if (mine) { w && w.fresh(); unpeek(); play('turn'); buzz(30); fx('ban big', '<span>Your turn</span>', 1250); await wait(420) } else { say(`${verb(p, '', 'is up.')}`); await wait(300) }
   } else if (e.t === 'roll') {
-    say(e.who === you ? 'You roll\u2026' : `${verb(p, '', 'rolls\u2026')}`); if (w) { mine && follow && w.plaza(); w.roll(e.d, !mine) } play('dice'); render(); await wait(1090)
-    const two = e.d[0] === e.d[1], at = w ? w.sum() : [innerWidth / 2, innerHeight * .4]; fx(`sum big${mine ? '' : ' less'}`, `${e.d[0] + e.d[1]}${two ? '<small>Double</small>' : ''}`, 700, `left:${at[0]}px;top:${at[1]}px`); buzz(two ? [12, 40, 12] : 12); say(`${verb(p, 'roll', 'rolls')} <b>${e.d[0] + e.d[1]}</b>${two ? ', a double' : ''}.`); await wait(560); w && w.clearDice(true)
+    say(e.who === you ? 'You roll\u2026' : `${verb(p, '', 'rolls\u2026')}`); if (w && mine && follow) w.plaza(); play('dice', w && w.roll(e.d, !mine), !mine); render(); await wait(1150)
+    const two = e.d[0] === e.d[1], at = w ? w.sum() : [innerWidth / 2, innerHeight * .4]; fx(`sum big${mine ? '' : ' less'}`, `${e.d[0] + e.d[1]}${two ? '<small>Double</small>' : ''}`, 700, `left:${at[0]}px;top:${at[1]}px`); buzz(two ? [12, 40, 12] : 12); say(`${verb(p, 'roll', 'rolls')} <b>${e.d[0] + e.d[1]}</b>${two ? ', a double' : ''}.`); await wait(500); w && w.clearDice(true)
   } else if (e.t === 'move') {
     const n = Math.abs(e.n), fly = e.jump || n > 12; if (w) { mine && follow && w.follow(e.who); w.walk(e.who, e.from, e.n, e.jump, 128, k => play('step', k)) } if (fly) play('fly'); await wait(fly ? 1500 : n * 128 + 80); p.pos = e.to; buzz(8); await wait(260)
   } else if (e.t === 'card') {

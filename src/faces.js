@@ -1,6 +1,6 @@
 // Every picture in the game, drawn in code: landmarks, tiles, postcards, the ground of the city.
 import { BOARD } from './engine.js'
-import { CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, CUT, AW, MAIN, OUT, side, spot } from './plan.js'
+import { CORNERS, PLOT, BLOCKS, RIM, ROUND, PLAZA, ROAD, PAVE, CUT, AW, MAIN, OUT, side, spot } from './plan.js'
 
 export const COLORS = ['#e0894a', '#5aa3dd', '#dcbd50', '#55bd8c', '#a087da', '#d66d9c']
 export const CNAMES = ['Orange', 'Blue', 'Yellow', 'Green', 'Purple', 'Pink']
@@ -117,10 +117,10 @@ export function ground() { // the city floor from above, 8 x 8 units: dark block
   const road = '#201e24', stone = '#1a1c26'
   x.fillStyle = '#0f1117'; x.fillRect(0, 0, W, W); const R = RIM + .115; bar(-R, -R, R * 2, R * 2, road); for (const [a, b, e, f] of BLOCKS) { x.fillStyle = '#12141c'; x.beginPath(); x.roundRect(X(a), X(b), (e - a) * S, (f - b) * S, 4); x.fill() }
   // the roundabout: pavement, road, and the island with its grass and star
-  disc(ROUND + .20, '#1c1e29'); disc(ROUND + .125, road); for (const [a, b, w, d] of [[-MAIN / 2, ROUND, MAIN, .3], [-MAIN / 2, -ROUND - .3, MAIN, .3], [ROUND, -MAIN / 2, .3, MAIN], [-ROUND - .3, -MAIN / 2, .3, MAIN]]) bar(a, b, w, d, road)
+  disc(PAVE, '#1c1e29'); disc(ROAD, road); for (const [a, b, w, d] of [[-MAIN / 2, ROUND, MAIN, .3], [-MAIN / 2, -ROUND - .3, MAIN, .3], [ROUND, -MAIN / 2, .3, MAIN], [-ROUND - .3, -MAIN / 2, .3, MAIN]]) bar(a, b, w, d, road)
   disc(PLAZA + .035, '#2a2c39'); disc(PLAZA, stone); for (let k = 0; k < 4; k++) ring(PLAZA - .12, .11, '#15211e', k * Math.PI / 2 + .16, (k + 1) * Math.PI / 2 - .16)
-  for (const r of [.26, .44, .60, .73]) ring(r, .010, 'rgba(210,200,190,.09)'); x.strokeStyle = 'rgba(210,200,190,.08)'; x.lineWidth = 1.6; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, q = k % 2 ? .44 : .26; x.beginPath(); x.moveTo(X(Math.cos(a) * q), X(Math.sin(a) * q)); x.lineTo(X(Math.cos(a) * .73), X(Math.sin(a) * .73)); x.stroke() }
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? .19 : .27, q = .052; x.fillStyle = k % 2 ? 'rgba(210,180,140,.13)' : 'rgba(224,176,120,.27)'; x.beginPath(); x.moveTo(X(Math.cos(a) * r), X(Math.sin(a) * r)); x.lineTo(X(Math.cos(a + .785) * q), X(Math.sin(a + .785) * q)); x.lineTo(X(0), X(0)); x.lineTo(X(Math.cos(a - .785) * q), X(Math.sin(a - .785) * q)); x.closePath(); x.fill() }
+  const Q = PLAZA / .77; for (const r of [.26, .44, .60, .73]) ring(r * Q, .010, 'rgba(210,200,190,.09)'); x.strokeStyle = 'rgba(210,200,190,.08)'; x.lineWidth = 1.6; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, q = (k % 2 ? .44 : .26) * Q, e = .73 * Q; x.beginPath(); x.moveTo(X(Math.cos(a) * q), X(Math.sin(a) * q)); x.lineTo(X(Math.cos(a) * e), X(Math.sin(a) * e)); x.stroke() }
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = (k % 2 ? .19 : .27) * Q, q = .052 * Q; x.fillStyle = k % 2 ? 'rgba(210,180,140,.13)' : 'rgba(224,176,120,.27)'; x.beginPath(); x.moveTo(X(Math.cos(a) * r), X(Math.sin(a) * r)); x.lineTo(X(Math.cos(a + .785) * q), X(Math.sin(a + .785) * q)); x.lineTo(X(0), X(0)); x.lineTo(X(Math.cos(a - .785) * q), X(Math.sin(a - .785) * q)); x.closePath(); x.fill() }
   x.setLineDash([9, 12]); ring(ROUND, .009, 'rgba(214,190,150,.24)'); x.setLineDash([])
   for (const k in PLOT) { const [a, b] = PLOT[k], e = Math.max(0, PLOT[k].d / 2 - .5), t = PLOT[k].rot % Math.PI ? [e, 0] : [0, e]; for (const q of e ? [-1, 1] : [0]) blob(a + t[0] * q, b + t[1] * q, .74, '4,5,9', .8) }
   // the lamps run together into long warm lines
