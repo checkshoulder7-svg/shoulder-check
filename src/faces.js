@@ -1,6 +1,6 @@
 // Every picture in the game, drawn in code: landmarks, tiles, postcards, the ground of the city.
 import { BOARD } from './engine.js'
-import { CORNERS, PLOT, LOTS, LOW, TREES, RIVER, RW, RING, ROUND, PLAZA } from './plan.js'
+import { CORNERS, PLOT, BLOCKS, PARK, RIM, AX, AZ, AW } from './plan.js'
 
 export const COLORS = ['#e0894a', '#5aa3dd', '#dcbd50', '#55bd8c', '#a087da', '#d66d9c']
 export const CNAMES = ['Orange', 'Blue', 'Yellow', 'Green', 'Purple', 'Pink']
@@ -54,12 +54,12 @@ const LAND = {
   'Duty Free'(k) { k.x.lineCap = 'round'; k.L(4, 'M36 40V28C36 10 64 10 64 28V40'); k.D('M20 34H80L85 85C85.3 88 84 90 81 90H19C16 90 14.7 88 15 85z'); k.cut(() => { k.P(35, 55, 42, 47, 58, 47, 65, 55, 50, 76); k.C(36, 40, 2.3); k.C(64, 40, 2.3) }); k.L(1.5, 'M35 55H65M42 47L46 55L50 76L54 55L58 47') },
   'Neon Power'(k) { k.L(6, 'M50 9A40 40 0 1 1 49.9 9'); k.cut(() => { k.P(44, 0, 56, 0, 56, 20, 44, 20) }); k.P(58, 14, 30, 54, 47, 54, 40, 86, 71, 42, 53, 42) },
   Postcard(k) { k.at(50, 52, 1, -.12, () => { k.R(-42, -27, 84, 54, 5); k.cut(() => { k.R(-37, -22, 38, 44, 2); k.R(24, -21, 13, 15, 1); k.R(8, 0, 28, 2.2); k.R(8, 7, 28, 2.2); k.R(8, 14, 18, 2.2) }); k.R(26, -19, 9, 11); k.C(-18, -2, 11); k.cut(() => { k.R(-30, 0, 24, 1.5); k.R(-30, 3.6, 24, 2); k.R(-30, 7.5, 24, 2) }); k.D('M-37 14C-28 9 -22 9 -16 13S-4 17 1 12V22H-37z') }) },
-  'Baggage fees'(k) { k.L(4.5, 'M38 30V20C38 14 41 12 45 12H55C59 12 62 14 62 20V30'); k.R(14, 29, 72, 55, 8); k.R(22, 84, 9, 6, 2); k.R(69, 84, 9, 6, 2); k.cut(() => { k.R(26, 29, 3, 55); k.R(71, 29, 3, 55); k.at(50, 57, 1, -.2, () => { k.P(-15, -9, 10, -9, 17, 0, 10, 9, -15, 9) }) }); k.at(50, 57, 1, -.2, () => { k.C(10, 0, 2); k.x.font = "800 15px 'Rubik Variable',Rubik,sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('$', -4, 1) }) },
+  'Baggage fees'(k) { k.L(4.5, 'M38 30V20C38 14 41 12 45 12H55C59 12 62 14 62 20V30'); k.R(14, 29, 72, 55, 8); k.R(22, 84, 9, 6, 2); k.R(69, 84, 9, 6, 2); k.cut(() => { k.R(26, 29, 3, 55); k.R(71, 29, 3, 55); k.at(50, 57, 1, -.2, () => { k.P(-15, -9, 10, -9, 17, 0, 10, 9, -15, 9) }) }); k.at(50, 57, 1, -.2, () => { k.C(10, 0, 2); k.x.font = "800 16px 'Big Shoulders',sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('$', -4, 1) }) },
   'Property tax'(k) { k.R(66, 16, 9, 20); k.P(6, 50, 50, 11, 94, 50); k.R(16, 47, 68, 43); k.cut(() => { k.L(5, 'M61 55L39 81'); k.C(40, 58.5, 6); k.C(60, 77.5, 6) }); k.C(40, 58.5, 2.2); k.C(60, 77.5, 2.2) },
-  Payday(k) { k.soft(.5, () => { for (let i = 0; i < 12; i++) k.at(50, 48, 1, i * Math.PI / 6, () => k.P(-3.5, -36, 3.5, -36, 1.5, -46, -1.5, -46)) }); k.C(50, 48, 32); k.cut(() => { k.L(2.2, 'M50 21.500A26.5 26.5 0 1 1 49.9 21.5'); k.x.font = "400 42px 'Dela Gothic One',Rubik,sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('$', 50, 50) }) },
+  Payday(k) { k.soft(.5, () => { for (let i = 0; i < 12; i++) k.at(50, 48, 1, i * Math.PI / 6, () => k.P(-3.5, -36, 3.5, -36, 1.5, -46, -1.5, -46)) }); k.C(50, 48, 32); k.cut(() => { k.L(2.2, 'M50 21.500A26.5 26.5 0 1 1 49.9 21.5'); k.x.font = "700 46px 'Big Shoulders',sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('$', 50, 50) }) },
   Customs(k) { k.R(8, 34, 25, 56, 2); k.P(4, 35, 20.5, 22, 37, 35); k.R(40, 62, 8, 28, 2); k.C(44, 60, 6); k.at(44, 60, 1, -.42, () => { k.R(0, -3.6, 58, 7.2, 3.6); k.cut(() => { for (let i = 0; i < 4; i++) k.P(12 + i * 12, -3.8, 18 + i * 12, -3.8, 15 + i * 12, 3.8, 9 + i * 12, 3.8) }) }); k.C(92, 38, 0); k.cut(() => { k.R(13, 42, 15, 13, 1.5); k.R(13, 62, 15, 28, 1.5) }); k.C(20.5, 50.5, 3.6); k.R(15, 45, 11, 3, 1); k.R(0, 88, 100, 3) },
   Layover(k) { k.D('M8 40C10 20 26 10 42 14C58 18 66 32 62 48C57 43 51 42 47 46C43 39 36 37 31 41C27 35 20 34 17 38C14 36 10 37 8 40z'); k.cut(() => { k.L(1, 'M42 14C36 22 32 32 31 41'); k.L(1, 'M42 14C46 24 48 36 47 46') }, .7); k.L(2.6, 'M37 26L25 90'); k.x.lineCap = 'round'; k.x.lineJoin = 'round'; k.L(5, 'M44 79L70 74L92 48'); k.L(3, 'M50 78V90M74 72L82 90M66 75V90'); k.C(83, 40, 0); k.soft(.6, () => k.R(0, 89, 100, 2.5)) },
-  'Random search'(k) { k.soft(.55, () => { k.R(18, 38, 56, 42, 6); k.L(3.5, 'M37 38V31C37 27 39 26 42 26H50C53 26 55 27 55 31V38'); k.cut(() => { k.R(28, 38, 2.5, 42); k.R(62, 38, 2.5, 42) }) }); k.cut(() => k.C(48, 46, 29)); k.L(6, 'M48 20A26 26 0 1 1 47.9 20'); k.x.lineCap = 'round'; k.L(10, 'M69 67L87 87'); k.x.font = "400 34px 'Dela Gothic One',Rubik,sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('!', 48, 48) },
+  'Random search'(k) { k.soft(.55, () => { k.R(18, 38, 56, 42, 6); k.L(3.5, 'M37 38V31C37 27 39 26 42 26H50C53 26 55 27 55 31V38'); k.cut(() => { k.R(28, 38, 2.5, 42); k.R(62, 38, 2.5, 42) }) }); k.cut(() => k.C(48, 46, 29)); k.L(6, 'M48 20A26 26 0 1 1 47.9 20'); k.x.lineCap = 'round'; k.L(10, 'M69 67L87 87'); k.x.font = "700 38px 'Big Shoulders',sans-serif"; k.x.textAlign = 'center'; k.x.textBaseline = 'middle'; k.x.fillText('!', 48, 48) },
   Pass(k) { k.D('M10 32H90V44C84 44 82 47 82 51S84 58 90 58V70H10V58C16 58 18 55 18 51S16 44 10 44z'); k.cut(() => { k.L(1.8, 'M66 36V66'); k.P(26, 51, 34, 43, 40, 49, 52, 38, 57, 43, 40, 60) }) }
 }
 const masks = {}
@@ -76,8 +76,7 @@ const names = Object.keys(LAND)
 export { names as landNames }
 
 // ---- what goes on the board ----
-const FONT = "'Rubik Variable',Rubik,system-ui,sans-serif", BIG = "'Dela Gothic One','Rubik Variable',sans-serif"
-const fit = (x, t, w, size, face = '700 %px ' + FONT) => { let s = size; do { x.font = face.replace('%', s); if (x.measureText(t).width <= w) break; s -= 2 } while (s > 12); return s }
+const NARROW = "'Big Shoulders',sans-serif"
 function scene(x, W, H, i, horizon, cx, size, sunR) { // sky, sun, water and the landmark
   const [a, b, c] = hues(i), g = x.createLinearGradient(0, 0, 0, horizon); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(0, 0, W, horizon + 1)
   sunset(x, cx, horizon - sunR * .52, sunR, mix(c, '#fff0d0', .5), mix(b, c, .35), 4)
@@ -87,45 +86,28 @@ function scene(x, W, H, i, horizon, cx, size, sunR) { // sky, sun, water and the
 }
 const LABEL = {}
 export const tileSize = i => CORNERS.includes(i) ? [432, 432] : i < 9 || i > 18 && i < 27 ? [432, 320] : [320, 432]
-export function tileFace(cv, i, st = {}) { // st: own (colour), text (rent or price), dim, up (words along the top, for the far row)
-  const W = cv.width, H = cv.height, x = cv.getContext('2d'), b = BOARD[i], corner = W === H, wide = W > H, strip = st.text ? Math.round(H * (wide ? .27 : corner ? .19 : .205)) : 0, [a, m, c] = hues(i)
-  x.clearRect(0, 0, W, H); x.save(); x.beginPath(); x.roundRect(0, 0, W, H, 26); x.clip()
-  const words = b.n.split(' '), two = words.length > 1 && (corner || !wide), lines = two ? words : [b.n], fs = Math.min(...lines.map(t => fit(x, t, W - (corner ? 60 : 26), corner ? 64 : wide ? 78 : 76))), th = lines.length * fs * .96 + 10
-  const hz = H - strip - th - (corner ? 12 : 0), size = Math.min(W * (corner ? .64 : wide ? .48 : .84), hz * (wide ? 1.04 : .98)), oy = st.up ? H - hz - 8 : 0
-  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(a, '#0b0c13', st.up ? .5 : .15)); g.addColorStop(1, mix(a, '#0b0c13', st.up ? .1 : .7)); x.fillStyle = g; x.fillRect(0, 0, W, H)
-  const gy = oy + hz * .80; g = x.createRadialGradient(W / 2, gy, 4, W / 2, gy, Math.max(size * .82, 60)); g.addColorStop(0, m); g.addColorStop(1, m + '00'); x.globalAlpha = .85; x.fillStyle = g; x.fillRect(0, oy, W, hz + 4); x.globalAlpha = 1
-  x.drawImage(tinted(LABEL[b.n] || b.n, Math.round(size), mix(c, '#fff3e0', .10), mix(c, m, .42)), W / 2 - size / 2, oy + hz - size * .93)
-  if (!st.up) { g = x.createLinearGradient(0, hz - 8, 0, hz + 18); g.addColorStop(0, 'rgba(10,11,18,0)'); g.addColorStop(1, 'rgba(10,11,18,.55)'); x.fillStyle = g; x.fillRect(0, hz - 8, W, H) }
-  const top = st.up ? strip + 4 : hz + 6; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ded9e6'; x.font = `700 ${fs}px ${FONT}`; lines.forEach((t, k) => x.fillText(t, W / 2, top + fs * (.5 + k * .96)))
-  const Y = st.up ? 0 : H - strip; if (strip) {
-    if (st.own) { g = x.createLinearGradient(0, Y, 0, Y + strip); g.addColorStop(0, mix(st.own, '#0b0c13', .10)); g.addColorStop(1, mix(st.own, '#0b0c13', .30)); x.fillStyle = g; x.fillRect(0, Y, W, strip) }
-    x.fillStyle = st.own ? '#12111c' : 'rgba(205,200,222,.62)'; fit(x, st.text, W - 26, wide ? 72 : 70, (st.own ? '800' : '600') + ' %px ' + FONT); x.fillText(st.text, W / 2, Y + strip / 2 + 3) }
-  if (st.dim) { x.fillStyle = 'rgba(8,8,14,.72)'; x.fillRect(0, st.up ? strip : 0, W, H - strip) }
+const DUSK = '#0f1119', BG = i => { const [a, m] = hues(i); return mix(mix(a, m, .16), DUSK, .52) }
+// One size of lettering for every space, thin and dim, so the board stays quiet. st: own (colour), text (rent or price), dim, turn (quarter turns, so it reads the right way up from any side), up (words at the top, for the far row), plain (no words at all, for when it's small)
+export function tileFace(cv, i, st = {}) {
+  const A = cv.width, B = cv.height, x = cv.getContext('2d'), b = BOARD[i], q = st.turn || 0, W = q % 2 ? B : A, H = q % 2 ? A : B, u = Math.max(W, H) / 432, wide = W > H, corner = W === H, [, m, c] = hues(i)
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, A, B); x.save(); if (q === 1) x.setTransform(0, -1, 1, 0, 0, B); if (q === 2) x.setTransform(-1, 0, 0, -1, A, B); if (q === 3) x.setTransform(0, 1, -1, 0, A, 0)
+  let bg = BG(i); if (st.own) bg = mix(bg, st.own, .13); let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(bg, '#1a1c28', .30)); g.addColorStop(1, mix(bg, '#08090e', .34)); x.fillStyle = g; x.fillRect(0, 0, W, H)
+  const has = !!st.text && !st.plain, pic = (cx, cy, size, k) => { x.globalAlpha = st.dim ? .3 : 1; x.drawImage(tinted(b.n, Math.max(24, Math.round(size)), mix(c, DUSK, .16 + k), mix(mix(c, m, .5), DUSK, .22 + k)), cx - size / 2, cy - size / 2, size, size); x.globalAlpha = 1 }
+  if (st.plain) { pic(W / 2, H * .49, Math.min(W, H) * (corner ? .60 : .66), .06); x.restore(); return cv }
+  const fs = (corner ? 70 : wide ? 82 : 74) * u, ps = (wide ? 56 : 54) * u, tall = !wide && !corner, size = (corner ? has ? 230 : 262 : tall ? has ? 226 : 262 : has ? 158 : 196) * u, block = fs * .94 + (has ? ps * 1.04 : 0), gap = (wide ? 6 : 20) * u, top = (H - size - block - gap) / 2, words = st.up ? top : top + size + gap, py = st.up ? top + block + gap + size / 2 : top + size / 2
+  pic(W / 2, py, size, 0); x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = st.dim ? .45 : 1
+  const put = (t, y, s, w, col) => { let z = s; do { x.font = `${w} ${z}px ${NARROW}`; if (x.measureText(t).width <= W - 26 * u) break; z -= 2 } while (z > 12); x.fillStyle = col; x.fillText(t, W / 2, y) }
+  put(b.n, words + fs * .50, fs, 550, '#bdb8c6'); if (has) put(st.text, words + fs * .94 + ps * .52, ps, st.own ? 600 : 480, st.own ? mix(st.own, '#f4ecdf', .30) : 'rgba(158,154,176,.78)')
   x.restore(); return cv
 }
-export function ground() { // the city floor from above, 8 x 8 units: blocks, streets, lamps and the shadows under everything
-  const S = 150, W = 8 * S, c = canvas(W, W), x = c.getContext('2d'), X = a => (a + 4) * S, rr = (a, r) => { x.beginPath(); x.roundRect(X(-a), X(-a), 2 * a * S, 2 * a * S, r * S) }, line = (P, w, s, dash) => { x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(X(a), X(b)) : x.moveTo(X(a), X(b))); x.lineWidth = w * S; x.strokeStyle = s; x.setLineDash(dash || []); x.stroke(); x.setLineDash([]) }
+export function ground() { // the city floor from above, 8 x 8 units: dark blocks, and streets with the lamps on
+  const S = 150, W = 8 * S, c = canvas(W, W), x = c.getContext('2d'), X = a => (a + 4) * S, bar = (a, b, w, d, f) => { x.fillStyle = f; x.fillRect(X(a), X(b), w * S, d * S) }
   const blob = (a, b, r, col, o) => { const g = x.createRadialGradient(X(a), X(b), 0, X(a), X(b), r * S); g.addColorStop(0, `rgba(${col},${o})`); g.addColorStop(.45, `rgba(${col},${o * .42})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(X(a) - r * S, X(b) - r * S, 2 * r * S, 2 * r * S) }
-  x.lineCap = 'butt'; x.lineJoin = 'round'; x.fillStyle = '#171923'; x.fillRect(0, 0, W, W)
-  // lawns along the river and in the quiet corners
-  line(RIVER, RW + .62, '#17231f'); for (const [a, b, r] of [[-1.1, 1.3, .62], [-1.45, .45, .34], [2.2, .85, .42], [-3.5, 2.75, .42], [3.4, -1.15, .34], [3.4, -1.9, .3], [-.4, 2.35, .5], [.5, 2.25, .4]]) { x.fillStyle = '#17231f'; x.beginPath(); x.arc(X(a), X(b), r * S, 0, 7); x.fill() }
-  // pavements, then the roads
-  const road = '#20222c', walk = '#2c2e3a', AV = [[[0, -RING], [0, -ROUND]], [[-RING, 0], [-ROUND, 0]], [[ROUND, 0], [RING, 0]], [[0, ROUND], [0, RING]]], lane = [[[-RING, -1.075], [-.62, -1.075]], [[-1.59, -RING], [-1.59, -.62]], [[.65, -RING], [.65, -1.12]]]
-  for (const l of lane) line(l, .13, '#1d1f29')
-  rr(RING, .42); x.lineWidth = .44 * S; x.strokeStyle = walk; x.stroke(); for (const l of AV) line(l, .34, walk); x.beginPath(); x.arc(X(0), X(0), ROUND * S, 0, 7); x.lineWidth = .32 * S; x.stroke()
-  line(RIVER, RW + .13, '#343641'); line(RIVER, RW, '#0b1220')
-  rr(RING, .42); x.lineWidth = .34 * S; x.strokeStyle = road; x.stroke(); for (const l of AV) line(l, .25, road); x.beginPath(); x.arc(X(0), X(0), ROUND * S, 0, 7); x.lineWidth = .23 * S; x.stroke()
-  x.setLineDash([15, 17]); x.lineWidth = 2.6; x.strokeStyle = 'rgba(214,190,150,.30)'; rr(RING, .42); x.stroke(); x.setLineDash([]); for (const l of AV) line(l, .015, 'rgba(214,190,150,.26)', [13, 14]); x.beginPath(); x.arc(X(0), X(0), ROUND * S, 0, 7); x.lineWidth = 2; x.strokeStyle = 'rgba(214,190,150,.16)'; x.stroke()
-  // the plaza: paving, a ring of grass and a compass
-  x.fillStyle = '#262834'; x.beginPath(); x.arc(X(0), X(0), PLAZA * S, 0, 7); x.fill(); x.strokeStyle = '#1a2824'; x.lineWidth = .15 * S; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(X(0), X(0), (PLAZA - .15) * S, k * Math.PI / 2 + .17, (k + 1) * Math.PI / 2 - .17); x.stroke() }
-  x.strokeStyle = 'rgba(210,200,190,.10)'; x.lineWidth = 2; for (const r of [.28, .46, .62, .74]) { x.beginPath(); x.arc(X(0), X(0), r * S, 0, 7); x.stroke() } for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, r0 = k % 2 ? .46 : .28; x.beginPath(); x.moveTo(X(Math.cos(a) * r0), X(Math.sin(a) * r0)); x.lineTo(X(Math.cos(a) * .74), X(Math.sin(a) * .74)); x.stroke() }
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? .20 : .28, q = .055; x.fillStyle = k % 2 ? 'rgba(210,180,140,.14)' : 'rgba(224,176,120,.30)'; x.beginPath(); x.moveTo(X(Math.cos(a) * r), X(Math.sin(a) * r)); x.lineTo(X(Math.cos(a + .785) * q), X(Math.sin(a + .785) * q)); x.lineTo(X(0), X(0)); x.lineTo(X(Math.cos(a - .785) * q), X(Math.sin(a - .785) * q)); x.closePath(); x.fill() }
-  // shadows
-  for (const k in PLOT) blob(PLOT[k][0], PLOT[k][1], .72, '4,5,10', .75); for (const [a, b, w, d] of LOTS) blob(a, b, Math.max(w, d) * .92, '4,5,10', .85); for (const [a, b, w] of LOW) blob(a, b, w * .85, '4,5,10', .75); for (const [a, b] of TREES) blob(a, b, .13, '4,5,10', .6)
-  // street lamps
-  x.globalCompositeOperation = 'lighter'; const lamp = (a, b, r = .36, o = .17) => { blob(a, b, r, '255,176,104', o); blob(a, b, .035, '255,214,160', .9) }
-  for (let k = -5; k <= 5; k++) for (const [a, b] of [[k * .48, RING - .20], [k * .48, -RING + .20], [RING - .20, k * .48], [-RING + .20, k * .48]]) if (Math.hypot(a, b) > 0 && Math.abs(k * .48) > .16) lamp(a, b, .33, .12)
-  for (let k = 0; k < 16; k++) { const a = (k + .5) / 16 * Math.PI * 2; lamp(Math.cos(a) * (PLAZA - .01), Math.sin(a) * (PLAZA - .01), .38, .15) } for (const q of [1.62, 1.98, 2.34]) for (const s of [-1, 1]) { lamp(s * q, .16, .3, .11); lamp(.16, s * q, .3, .11) }
+  x.fillStyle = '#0f1117'; x.fillRect(0, 0, W, W); const R = RIM + .115; bar(-R, -R, R * 2, R * 2, '#201e24'); BLOCKS.forEach(([a, b, e, f], k) => { x.fillStyle = k === PARK ? '#141d1c' : '#12141c'; x.beginPath(); x.roundRect(X(a), X(b), (e - a) * S, (f - b) * S, 4); x.fill() })
+  for (const k in PLOT) blob(PLOT[k][0], PLOT[k][1], .74, '4,5,9', .8)
+  // the lamps run together into long warm lines
+  x.globalCompositeOperation = 'lighter'; const lamp = (a, b, r, o) => blob(a, b, r, '255,158,88', o), dot = (a, b) => blob(a, b, .026, '255,206,146', .75)
+  for (let k = -16; k <= 16; k++) { const t = k * RIM / 16; for (const v of AX) { lamp(v, t, .20, .17); if (k % 2) dot(v + (k % 4 === 1 ? 1 : -1) * AW * .42, t) } for (const v of AZ) { lamp(t, v, .20, .17); if (k % 2) dot(t, v + (k % 4 === 1 ? 1 : -1) * AW * .42) } for (const v of [-RIM, RIM]) { lamp(v, t, .24, .15); lamp(t, v, .24, .15); if (k % 2) { dot(v * .972, t); dot(t, v * .972) } } }
   x.globalCompositeOperation = 'source-over'; return c
 }
 export function cloud() { const c = canvas(256, 128), x = c.getContext('2d'); for (const [a, b, r, o] of [[70, 78, 44, .5], [112, 58, 52, .6], [158, 70, 48, .55], [196, 84, 34, .4], [40, 90, 28, .35], [130, 86, 50, .5]]) { const g = x.createRadialGradient(a, b, 2, a, b, r); g.addColorStop(0, `rgba(255,255,255,${o})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 128) } return c }

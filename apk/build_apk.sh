@@ -170,7 +170,7 @@ cat > $A/smali/app/cornerlot/game/MainActivity.smali <<'M'
     return-void
 .end method
 
-# Once now, and once more after the phone's own switching animation has finished.
+# Once now, and twice more after the phone's own switching animation has finished.
 .method private refill()V
     .registers 5
     invoke-direct {p0}, Lapp/cornerlot/game/MainActivity;->fill()V
@@ -179,6 +179,8 @@ cat > $A/smali/app/cornerlot/game/MainActivity.smali <<'M'
     invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
     move-result-object v0
     const-wide/16 v1, 0x190
+    invoke-virtual {v0, p0, v1, v2}, Landroid/view/View;->postDelayed(Ljava/lang/Runnable;J)Z
+    const-wide/16 v1, 0x4b0
     invoke-virtual {v0, p0, v1, v2}, Landroid/view/View;->postDelayed(Ljava/lang/Runnable;J)Z
     return-void
 .end method
@@ -195,6 +197,13 @@ cat > $A/smali/app/cornerlot/game/MainActivity.smali <<'M'
     if-eqz p1, :away
     invoke-direct {p0}, Lapp/cornerlot/game/MainActivity;->refill()V
     :away
+    return-void
+.end method
+
+.method public onConfigurationChanged(Landroid/content/res/Configuration;)V
+    .registers 2
+    invoke-super {p0, p1}, Landroid/app/Activity;->onConfigurationChanged(Landroid/content/res/Configuration;)V
+    invoke-direct {p0}, Lapp/cornerlot/game/MainActivity;->refill()V
     return-void
 .end method
 

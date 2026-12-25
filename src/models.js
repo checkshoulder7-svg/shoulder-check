@@ -1,7 +1,7 @@
 // The pieces, the buildings and the dice. All original shapes made from simple parts.
 import { TorusGeometry, CircleGeometry, Quaternion, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { LOTS, LOW, TREES } from './plan.js'
+import { KIND } from './city.js'
 import { Geo, M, rgb, FLAT, WIN, OWN, GLOW, SHINE, SHOWN, EDGE, ROOF, LEAF } from './geo.js'
 
 const CREAM = rgb('#fff4e4'), INK = rgb('#2a1650'), GOLD = rgb('#ffc24b'), AQUA = rgb('#7af3ff'), PINK = rgb('#ff5fa2'), CORAL = rgb('#ff8a6a'), PLUM = rgb('#1c1836'), W = [1, 1, 1]
@@ -58,59 +58,29 @@ const TOKENS = [
 ]
 export const token = i => { const g = new Geo(); puck(g); TOKENS[i](g); return g.build() }
 
-// ---- the city ----
+// ---- the plots ----
 const rand = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffff) / 65536 }
-const WALL = ['#37404f', '#4a3f3c', '#4a453b', '#38435a', '#4b3b42', '#38494a', '#423d54'].map(rgb), TOP = ['#4a5565', '#5d4e49', '#5c5647', '#4a5874', '#5e4a53', '#495e5e', '#544e6c'].map(rgb)
-const PAD = rgb('#1b1d28'), PATH = rgb('#343644'), LAWN = rgb('#1b2c29'), LAMP = rgb('#ffcf8f'), DOOR = rgb('#f2b777'), STONE = rgb('#4c4b57')
-const dome = (g, x, y, z, r, h, k = ROOF, c = W) => g.with(M(x, y, z), () => g.turn([[0, r * .92], [h * .16, r * 1.08], [h * .36, r * 1.1], [h * .55, r * .86], [h * .72, r * .45], [h * .86, r * .16], [h, 1e-5]], 12, c, k))
-const tree = (g, x, z, h = .2, c = 0) => { const L = [rgb('#24453c'), rgb('#2c4d3b'), rgb('#1f3d3d'), rgb('#3a4a34')][c % 4]; g.rod([x, 0, z], [x, h * .45, z], h * .05, rgb('#3a2c2c'), FLAT, 5); g.turn([[h * .30, 1e-5], [h * .40, h * .30], [h * .62, h * .36], [h * .86, h * .22], [h, 1e-5]].map(([y, r]) => [y, r, r, x, z]), 7, L, LEAF) }
-const TOWER = [ // one shape for each set of cities; all sit on y and return their top
-  (g, w, h, y, s, c, r) => { g.box(0, y, 0, w, h * .62, w, c, WIN, s, r, ROOF); g.prism(0, y + h * .62, 0, w * 1.04, h * .38, w * 1.04, r, ROOF, s); g.prism(w * .36, y + h * .3, w * .3, w * .5, h * .34, w * .6, r, ROOF, s); return y + h },
-  (g, w, h, y, s, c, r) => { const q = w * .56; g.turn([[y, q], [y + h * .74, q * .9]], 8, c, WIN, s, true, .3927); for (const t of [.3, .55, .74]) g.turn([[y + h * t, q], [y + h * t, q * 1.2], [y + h * t + .035, q * 1.2], [y + h * t + .035, q * .8]], 12, W, OWN); g.turn([[y + h * .74, q * .62], [y + h * .84, q * .6]], 8, c, WIN, s, true); dome(g, 0, y + h * .84, 0, q * .66, h * .3, ROOF, r); return y + h * 1.12 },
-  (g, w, h, y, s, c, r) => { const T = [1.08, .84, .62, .42]; let t = y; T.forEach((k, i) => { const e = h * [.3, .26, .22, .1][i]; g.box(0, t, 0, w * k, e, w * k, c, WIN, s + i * 9, r, ROOF); t += e }); for (const x of [-1, -.33, .33, 1]) for (const z of [-1, 1]) g.box(x * w * .15, t, z * w * .15, .026, h * .1, .026, W, OWN); t += h * .1; g.prism(0, t, 0, w * .46, h * .1, w * .46, r, ROOF, s); return t + h * .1 },
-  (g, w, h, y, s, c, r) => { const a = w * .46; g.box(-a * .52, y, 0, a, h * .84, w * .8, c, WIN, s, r, ROOF); for (let i = 0; i < 4; i++) g.box(-a * .52, y + h * .84 + i * .055, 0, a * (1 - (i + 1) * .22), .055, w * .8, r, ROOF); g.box(a * .54, y, .02, a, h * .6, w * .72, c, WIN, s + 20, r, ROOF); g.prism(a * .54, y + h * .6, .02, a * 1.05, h * .17, w * .76, r, ROOF); return y + h * .84 + .22 },
-  (g, w, h, y, s, c, r) => { const n = Math.max(3, Math.round(h / .27)), e = h / n; for (let i = 0; i < n; i++) g.with(M(0, y + i * e, 0, 0, i * .27 + s, 0), () => { const k = w * (1 - i * .4 / n); g.box(0, 0, 0, k, e * .88, k, c, WIN, s + i * 5, r, ROOF); g.frame(0, e * .82, 0, k * 1.06, e * .1, k * 1.06, W, OWN, .03) }); return y + h },
-  (g, w, h, y, s, c, r) => { const R = []; for (let i = 0; i <= 12; i++) { const t = i / 12, k = Math.sqrt(Math.max(0, 1 - t ** 2.6)); R.push([y + h * t, Math.max(.004, w * .58 * k), Math.max(.004, w * .36 * (.35 + .65 * k)), -w * .22 * t * t]) } g.turn(R, 18, c, WIN, s); g.loft(R.map(q => [q[3] + q[1], q[0], 0, .017]), 6, W, OWN); g.loft(R.map(q => [q[3] - q[1], q[0], 0, .017]), 6, W, OWN); return y + h },
-  (g, w, h, y, s, c, r) => { let t = y;[[1.02, .44], [.76, .26], [.5, .18]].forEach(([k, e], i) => { g.box(0, t, 0, w * k, h * e, w * k, c, WIN, s + i * 7, r, ROOF); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.box(a * w * k * .505, t, b * w * k * .505, .03, h * e * 1.04, .03, W, OWN); t += h * e }); g.pyr(0, t, 0, w * .44, h * .24, w * .44, r, ROOF); return t + h * .24 }
-]
-const CAR = ['#5a6072', '#6b5148', '#3f5560', '#74705f'].map(rgb), EARTH = rgb('#1c1e25'), TAR = rgb('#1f212b')
-const car = (g, x, z, a, n) => g.with(M(x, .034, z, 0, a, 0), () => { g.box(0, .006, 0, .040, .020, .082, CAR[n % 4], SHINE); g.box(0, .024, -.004, .034, .014, .044, rgb('#1a1c26'), SHINE) })
-const roofbits = (g, x, y, z, w, d, t, n) => { if (n % 3 !== 1) g.box(x - w * .18, y, z - d * .16, w * .28, .035, d * .26, t, EDGE); if (n % 2) g.box(x + w * .22, y, z + d * .18, w * .18, .024, d * .18, STONE, EDGE); if (n % 4 === 2) g.turn([[y, .028], [y + .055, .028], [y + .068, 1e-5]].map(([a, b]) => [a, b, b, x + w * .2, z - d * .2]), 8, STONE, EDGE) }
-// an ordinary city building, with a roof line that suits its set
-const block = (g, set, x, z, w, d, h, s) => {
-  const c = WALL[set], t = TOP[set], y = .034, n = Math.abs(Math.round(s)) + set
-  if (set === 3 && h < .6) { const k = Math.max(1, Math.round(w / .115)), q = w / k; for (let i = 0; i < k; i++) { const e = h * [1, .84, .94, .78][(i + n) % 4], X = x - w / 2 + q * (i + .5); g.box(X, y, z, q * .97, e, d, c, WIN, s + i * 5, t, ROOF); g.box(X, y + e, z, q * .62, .035, d, t, ROOF); g.box(X, y + e + .035, z, q * .30, .025, d, t, ROOF) } return } // canal houses, shoulder to shoulder
-  if (set === 0 && h < .6) { g.box(x, y, z, w, h * .78, d, c, WIN, s, t, ROOF); w > d ? g.with(M(x, y + h * .78, z, 0, Math.PI / 2, 0), () => g.prism(0, 0, 0, d * 1.03, h * .22 + .05, w * 1.02, t, ROOF)) : g.prism(x, y + h * .78, z, w * 1.03, h * .22 + .05, d * 1.02, t, ROOF); return } // long snow roofs
-  if (set === 4 && h > .16) { const a = h * .58; g.box(x, y, z, w, a, d, c, WIN, s, t, ROOF); g.box(x - w * .10, y + a, z - d * .10, w * .76, h - a, d * .76, c, WIN, s + 4, t, ROOF); g.box(x + w * .34, y + a, z + d * .18, w * .24, .016, d * .5, W, OWN); return } // terraces
-  g.box(x, y, z, w, h, d, c, WIN, s, t, ROOF)
-  if (set === 1 && n % 2) dome(g, x, y + h, z, Math.min(w, d) * .30, Math.min(w, d) * .52, ROOF, t)
-  else if (set === 2) { g.box(x, y + h, z, w * 1.05, .022, d * 1.05, t, ROOF); if (h < .5 && n % 2) g.pyr(x, y + h + .022, z, w * .95, .07, d * .95, t, ROOF) }
-  else if (set === 6) { if (h > .22) g.box(x + w * .5, y + h * .25, z + d * .5, .022, h * .72, .022, W, OWN); if (n % 3 === 0) g.box(x, y + h + .05, z + d * .3, w * .56, .075, .014, rgb('#c9905e'), GLOW); roofbits(g, x, y + h, z, w, d, t, n) }
-  else roofbits(g, x, y + h, z, w, d, t, n)
-}
+const WALL = ['#2f3644', '#39332f', '#363229', '#2d3547', '#37303a', '#2f3a3a', '#34303f'].map(rgb), TOP = ['#3d4656', '#474039', '#454036', '#3b4559', '#463d49', '#3d4a4a', '#433e52'].map(rgb)
+const PATH = rgb('#262833'), LAMP = rgb('#d9a86c'), DOOR = rgb('#c99a66'), STONE = rgb('#44444f'), EARTH = rgb('#14161d'), LAWN = rgb('#141d1c')
+const tree = (g, x, z, h = .2, c = 0) => { const L = [rgb('#1f3a33'), rgb('#26402f'), rgb('#1b3434')][c % 3]; g.rod([x, 0, z], [x, h * .45, z], h * .05, rgb('#2c2425'), FLAT, 5); g.turn([[h * .30, 1e-5], [h * .40, h * .30], [h * .62, h * .36], [h * .86, h * .22], [h, 1e-5]].map(([y, r]) => [y, r, r, x, z]), 7, L, LEAF) }
 // How a plot fills in: -1 nobody owns it, 0 to .99 bought (more goes up as you own more of the set), then the four building steps.
 export const heightOf = l => l < 0 ? .12 : l < 1 ? .22 : [0, .42, .84, 1.35, 2.05][l]
 const FILL = {
-  0: [[[-.27, -.29, .30, .24, .13], [.07, -.30, .26, .22, .17]], [[.34, -.18, .20, .42, .14]], [[-.34, .10, .18, .34, .16], [.10, .32, .34, .18, .12]]],
+  0: [[[-.25, -.24, .34, .30, .14], [.21, -.27, .36, .26, .18], [-.27, .21, .28, .34, .12]], [[.25, .19, .30, .30, .16]], [[.0, .37, .20, .15, .11], [.0, -.03, .16, .14, .10]]],
   1: [[-.29, -.28, .32, .32, .30], [.05, -.30, .30, .28, .40], [.345, -.25, .22, .38, .28], [-.33, .10, .24, .36, .25], [.335, .16, .24, .34, .33], [-.12, .345, .38, .20, .22]],
   2: [[-.29, -.27, .32, .34, .66], [.10, -.28, .38, .32, .82], [.35, .10, .21, .36, .48], [-.31, .16, .28, .42, .44], [.05, .32, .32, .24, .34]],
   3: [[-.34, -.29, .21, .30, .62], [-.34, .20, .22, .46, .46], [.34, .31, .22, .24, .40], [0, .36, .34, .16, .22]],
   4: [[-.36, .30, .18, .24, .62], [.36, .31, .18, .22, .78], [-.37, -.34, .16, .20, .46]]
 }
+const TALL = ['step', 'round', 'deco', 'slab', 'twist', 'taper', 'crown'] // the shape each set of cities builds up to
 export function district(set, l, seed) { // everything on one city's plot
-  const g = new Geo(), r = rand(seed * 977 + 5), c = WALL[set], t = TOP[set], s = seed * 3, put = L => L.forEach(([x, z, w, d, h], i) => block(g, set, x, z, w, d, h * (.92 + r() * .16), s + i * 7)), green = P => P.forEach(([x, z], i) => tree(g, x, z, .15 + r() * .07, seed + i))
-  g.box(0, 0, 0, .93, .034, .93, PATH, EDGE)
-  if (l < 0) { // an empty lot: a car park, a scrap of green, or a fenced yard
-    const k = seed % 3; g.box(0, .028, 0, .82, .010, .82, k === 1 ? LAWN : k ? EARTH : TAR, FLAT)
-    if (k === 0) { for (let i = 0; i < 6; i++) for (const z of [-.28, .28]) g.box(-.33 + i * .132, .039, z, .008, .002, .20, rgb('#565a66'), FLAT); [[0, -.28], [2, -.28], [3, .28], [4, -.28]].slice(0, 2 + seed % 3).forEach(([a, z], i) => car(g, -.264 + a * .132, z, 0, seed + i)); green([[.38, 0], [-.38, .02]]) }
-    else if (k === 1) { green([[-.28, -.26], [.05, -.30], [.30, -.20], [-.32, .12], [.28, .24], [-.08, .30]]); g.box(0, .036, .02, .82, .004, .06, PATH, FLAT); g.box(.10, .036, 0, .06, .004, .82, PATH, FLAT) }
-    else { for (const a of [-1, 1]) { for (let i = 0; i < 6; i++) { g.box(a * .40, .034, -.40 + i * .16, .010, .070, .010, STONE, FLAT); g.box(-.40 + i * .16, .034, a * .40, .010, .070, .010, STONE, FLAT) } g.box(a * .40, .086, 0, .006, .006, .80, STONE, FLAT); if (a < 0) g.box(0, .086, a * .40, .80, .006, .006, STONE, FLAT) } g.box(-.16, .036, -.18, .26, .075, .11, rgb('#4a3f3c'), EDGE); g.box(.14, .036, -.10, .11, .075, .24, rgb('#36464f'), EDGE); car(g, .05, .22, 1.2, seed); green([[-.28, .26]]) }
-    return g.build()
-  }
-  if (l < 1) { const n = Math.round(l * 3) + 1; g.box(0, .028, .06, .60, .010, .50, TAR, FLAT); FILL[0].slice(0, n).forEach(put); g.box(-.27, .10, -.155, .30, .012, .05, W, OWN); g.box(.07, .11, -.175, .26, .012, .05, W, OWN); for (const x of [-.33, -.21, .02, .14]) g.box(x, .040, x < 0 ? -.168 : -.188, .07, .055, .010, DOOR, GLOW); car(g, -.08, .10, .1, seed); if (n < 3) { car(g, .10, .12, 0, seed + 1); green([[-.36, .34], [-.12, .36], [.14, .37]]) } if (n < 2) green([[.36, -.30], [.38, -.04]]); green([[.36, .34]]); return g.build() }
-  if (l < 3) { put(FILL[l]); green(l === 1 ? [[0, .02], [.10, .12], [-.10, .08]] : [[.02, .08], [.14, .10]]); return g.build() }
-  put(FILL[l]); const h = l === 3 ? 1.12 : 1.72, w = l === 3 ? .42 : .50, x = l === 3 ? .06 : 0, z = l === 3 ? -.10 : -.05; g.box(x, .034, z, w * 1.36, .13, w * 1.30, c, WIN, s, t, ROOF); g.frame(x, .15, z, w * 1.39, .022, w * 1.33, W, OWN, .025); let e = 0; g.with(M(x, 0, z), () => { e = TOWER[set](g, w, h, .164, s, c, t) }); for (const q of [-.12, .12]) g.box(x + q, .040, z + w * .652, .10, .085, .012, DOOR, GLOW)
-  if (l === 4) { g.rod([x, e - .06, z], [x, e + .20, z], .011, STONE, FLAT, 6); g.ball(x, e + .21, z, .022, rgb('#e8694a'), GLOW, 7); green([[-.14, .40], [0, .41], [.14, .40]]) } return g.build()
+  const g = new Geo(), r = rand(seed * 977 + 5), c = WALL[set], t = TOP[set], s = seed * 3, green = P => P.forEach(([x, z], i) => tree(g, x, z, .13 + r() * .06, seed + i))
+  const put = L => L.forEach(([x, z, w, d, h], i) => { h *= .92 + r() * .16; const q = h > .36 && (i + seed) % 3 === 0; g.box(x, .030, z, w, q ? h * .66 : h, d, c, WIN, s + i * 5, t, ROOF); if (q) g.box(x - w * .10, .030 + h * .66, z - d * .10, w * .72, h * .34, d * .72, c, WIN, s + i * 5 + 2, t, ROOF) })
+  g.box(0, 0, 0, .93, .030, .93, PATH, EDGE); g.box(0, .026, 0, .86, .006, .86, l < 0 && seed % 2 ? LAWN : EARTH, FLAT)
+  if (l < 0) { green([[[-.27, -.26], [.29, .22]], [[-.28, .24], [.05, -.27], [.30, .02]], [[.27, -.25], [-.24, .06]]][seed % 3]); return g.build() } // an empty lot, waiting
+  if (l < 1) { FILL[0].slice(0, Math.round(l * 3) + 1).forEach(put); if (l < .3) green([[.18, .14], [.31, .29]]); return g.build() }
+  put(FILL[l]); if (l < 3) { green(l === 1 ? [[0, .04], [.11, .10]] : [[.04, .08]]); return g.build() }
+  const h = l === 3 ? 1.14 : 1.86, w = l === 3 ? .44 : .50, x = l === 3 ? .06 : 0, z = l === 3 ? -.10 : -.05; g.box(x, .030, z, w * 1.30, .11, w * 1.26, c, WIN, s, t, ROOF); g.with(M(x, .14, z), () => KIND[TALL[set]](g, w, w, h, c, t, s, ROOF)); g.box(x, .036, z + w * .632, .16, .05, .008, DOOR, GLOW); return g.build()
 }
 export function kiosk(i) { // the station, the shop, the airfield, the power plant and the pier
   const g = new Geo(), w = rgb('#3b4052'), r = rgb('#525a72'), dark = rgb('#23242f'); g.box(0, 0, 0, .93, .034, .93, PATH, EDGE)
@@ -121,31 +91,8 @@ export function kiosk(i) { // the station, the shop, the airfield, the power pla
   else { g.box(0, .034, .16, .92, .006, .58, rgb('#152334'), FLAT); g.box(-.14, .034, -.32, .56, .15, .22, w, WIN, 6, r, ROOF); g.box(.30, .034, -.10, .10, .035, .50, STONE, EDGE); for (const z of [-.02, .12]) g.rod([.30, .06, z], [.30, .20, z], .008, STONE, FLAT, 5); g.with(M(-.08, .035, .20, 0, .12, 0), () => { g.loft([[-.34, .05, 0, .02, .03], [-.24, .045, 0, .10, .045], [.16, .045, 0, .11, .045], [.34, .06, 0, .02, .03]].map(([x, y, z, a, b]) => [x, y, z, b, a]), 8, rgb('#3a3f52'), SHINE); g.box(-.02, .085, 0, .42, .07, .15, rgb('#c9c3bd'), WIN, 1, rgb('#c9c3bd'), FLAT); g.box(-.05, .155, 0, .26, .055, .12, rgb('#c9c3bd'), WIN, 3, rgb('#a9a4a6'), FLAT); g.box(-.10, .21, 0, .07, .10, .07, W, OWN) }) }
   return g.build()
 }
-const N1 = ['#363a46', '#3e3a42', '#343c42', '#443e3e', '#383b4a', '#3d4144'].map(rgb), N2 = ['#4a4f5d', '#524d57', '#475157', '#575150', '#4c5063', '#51565a'].map(rgb)
-export function downtown() {
-  const g = new Geo(), r = rand(91)
-  LOTS.forEach(([x, z, w, d, h, k], n) => g.with(M(x, .016, z), () => {
-    const c = N1[(n * 5 + 1) % 6], t = N2[(n * 5 + 1) % 6], s = n * 13 + 2, bits = (y, a, b) => { g.box(a * .22, y, -b * .2, a * .26, .05, b * .3, t, EDGE); if (r() > .45) g.turn([[y, .035], [y + .07, .035], [y + .085, 1e-5]].map(([q, e]) => [q, e, e, -a * .22, b * .2]), 8, STONE, EDGE); if (r() > .6) g.box(-a * .2, y, -b * .25, a * .16, .03, b * .16, STONE, EDGE) }
-    if (k === 'stadium') { const E = (q, y) => [y, w / 2 * q, d / 2 * q]; g.turn([E(1, 0), E(1.02, .12), E(1.0, .20), E(.84, .205)], 30, (i, j) => i === 0 ? c : t, i => i === 0 ? WIN : EDGE, 3); g.turn([E(.84, .205), E(.60, .05)], 30, rgb('#3a4152'), EDGE); g.turn([E(.60, .05), [.05, 1e-5, 1e-5]], 30, rgb('#2c5340'), FLAT); g.box(0, .052, 0, .008, .004, d * .5, rgb('#8fa89a'), FLAT); g.add(new TorusGeometry(.06, .005, 5, 18), rgb('#8fa89a'), FLAT, M(0, .054, 0, Math.PI / 2)); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.rod([a * w * .40, .1, b * d * .40], [a * w * .42, .36, b * d * .42], .008, STONE, FLAT, 5); g.box(a * w * .42, .35, b * d * .42, .08, .035, .02, rgb('#ffe9c4'), GLOW) } return }
-    if (k === 0) { g.box(0, 0, 0, w, h, d, c, WIN, s, t, EDGE); g.frame(0, h, 0, w, .025, d, t, EDGE, .025); bits(h, w, d) }
-    if (k === 1) { g.box(0, 0, 0, w, h * .55, d, c, WIN, s, t, EDGE); g.box(-w * .05, h * .55, -d * .05, w * .76, h * .28, d * .76, c, WIN, s + 3, t, EDGE); g.box(-w * .05, h * .83, -d * .05, w * .5, h * .17, d * .5, c, WIN, s + 5, t, EDGE) }
-    if (k === 2) { const q = w * .5; g.turn([[0, q], [h, q]], 20, c, WIN, s); g.turn([[h, q], [h + .02, q * .96], [h + .02, 1e-5]], 20, t, EDGE); if (h > .8) { g.turn([[h + .02, q * .55], [h + .12, q * .5], [h + .12, 1e-5]], 16, t, EDGE) } else { g.turn([[h + .021, .115], [h + .026, .115], [h + .026, .095], [h + .021, .095]], 24, rgb('#8d93a6'), FLAT); g.box(0, h + .021, 0, .012, .004, .09, rgb('#8d93a6'), FLAT) } }
-    if (k === 3) { g.box(-w * .25, 0, 0, w * .46, h, d, c, WIN, s, t, EDGE); g.box(w * .26, 0, .01, w * .44, h * .78, d * .92, t, WIN, s + 9, t, EDGE); g.box(-w * .25, h, 0, w * .2, .06, d * .4, STONE, EDGE) }
-    if (k === 4) { g.box(0, 0, 0, w, h * .9, d, c, WIN, s, t, EDGE); g.with(M(0, h * .9, 0), () => { g.quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, h * .1 + .09, -d / 2], [-w / 2, h * .1 + .09, -d / 2], t, EDGE); g.tri([w / 2, 0, d / 2], [w / 2, 0, -d / 2], [w / 2, h * .1 + .09, -d / 2], c, FLAT); g.tri([-w / 2, 0, -d / 2], [-w / 2, 0, d / 2], [-w / 2, h * .1 + .09, -d / 2], c, FLAT); g.quad([w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, h * .1 + .09, -d / 2], [w / 2, h * .1 + .09, -d / 2], c, FLAT) }) }
-    if (k === 5) { let y = 0; for (const [q, e] of [[1.06, .42], [.84, .28], [.60, .18], [.36, .06]]) { g.box(0, y, 0, w * q, h * e, d * q, c, WIN, s + y * 10, t, EDGE); y += h * e } g.pyr(0, y, 0, w * .36, .12, d * .36, t, EDGE); g.rod([0, y + .06, 0], [0, y + .36, 0], .009, STONE, FLAT, 5); g.ball(0, y + .37, 0, .020, rgb('#ff6a4a'), GLOW, 7) }
-    if (k === 6) { g.turn([[0, w * .56], [h, w * .52]], 6, c, WIN, s, true); g.turn([[h, w * .52], [h + .14, 1e-5]], 6, t, EDGE, 0, true) }
-  }))
-  LOW.forEach(([x, z, w, d, h], n) => g.with(M(0, -.018, 0), () => { const c = N1[(n * 5 + 2) % 6], t = N2[(n * 5 + 2) % 6]; g.box(x, .034, z, w, h, d, c, WIN, n * 11 + 3, t, EDGE); g.frame(x, .034 + h, z, w, .014, d, t, EDGE, .018); roofbits(g, x, .034 + h, z, w, d, t, n) }))
-  // the big wheel on the river bank
-  g.with(M(2.32, .02, 1.04, 0, -.35, 0), () => { for (const s of [-1, 1]) for (const e of [-1, 1]) g.rod([s * .13, 0, e * .05], [0, .34, e * .02], .009, STONE, FLAT, 5); for (const z of [-.02, .02]) g.add(new TorusGeometry(.26, .006, 5, 30), rgb('#a57e62'), GLOW, M(0, .34, z)); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (i < 6) g.rod([Math.cos(a) * .26, .34 + Math.sin(a) * .26, 0], [-Math.cos(a) * .26, .34 - Math.sin(a) * .26, 0], .003, STONE, FLAT, 4); g.ball(Math.cos(a) * .28, .32 + Math.sin(a) * .28, 0, .020, i % 2 ? LAMP : rgb('#c98055'), GLOW, 6) } })
-  // bridges
-  for (const [x, z, a, l] of [[2.72, -1.32, Math.PI / 2, .56], [1.93, 0, 0, .60], [0, 1.86, Math.PI / 2, .56], [-2.72, 2.25, Math.PI / 2, .50]]) g.with(M(x, .014, z, 0, a, 0), () => { const w = Math.abs(x) > 2.5 ? .19 : .13; g.box(0, 0, 0, l, .014, w * 2, rgb('#262833'), FLAT); for (const s of [-1, 1]) { g.box(0, .0, s * w, l, .05, .022, STONE, EDGE); for (const e of [-.44, 0, .44]) g.ball(e * l, .072, s * w, .013, LAMP, GLOW, 6) } })
-  return g.build()
-}
-export function trees() { const g = new Geo(), r = rand(77); TREES.forEach(([x, z], i) => g.with(M(0, .016, 0), () => tree(g, x + (r() - .5) * .04, z + (r() - .5) * .04, .17 + r() * .11, i * 3))); return g.build() }
-
 // ---- dice ----
 const PIP = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }
 const FACE = { 1: [0, 1, 0], 6: [0, -1, 0], 2: [0, 0, 1], 5: [0, 0, -1], 3: [1, 0, 0], 4: [-1, 0, 0] }
-export function dieShape() { const g = new Geo(); g.add(new RoundedBoxGeometry(1, 1, 1, 5, .17), rgb('#e9e2dc'), SHINE); for (const n in FACE) { const v = new Vector3(...FACE[n]), q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), v); for (const [a, b] of PIP[n]) { const p = new Vector3(a * .245, b * .245, .502).applyQuaternion(q); g.with(M().compose(p, q, new Vector3(1, 1, 1)), () => g.add(new CircleGeometry(+n === 1 ? .15 : .105, 20), +n === 1 ? rgb('#b8472f') : rgb('#23223a'), GLOW)) } } return g.build() }
+export function dieShape() { const g = new Geo(); g.add(new RoundedBoxGeometry(1, 1, 1, 5, .17), rgb('#2f3341'), SHINE); for (const n in FACE) { const v = new Vector3(...FACE[n]), q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), v); for (const [a, b] of PIP[n]) { const p = new Vector3(a * .245, b * .245, .502).applyQuaternion(q); g.with(M().compose(p, q, new Vector3(1, 1, 1)), () => g.add(new CircleGeometry(+n === 1 ? .15 : .105, 20), +n === 1 ? rgb('#f08a5c') : rgb('#ffcf92'), GLOW)) } } return g.build() }
 export const dieTurn = (n, yaw) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw).multiply(new Quaternion().setFromUnitVectors(new Vector3(...FACE[n]), new Vector3(0, 1, 0)))

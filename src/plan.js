@@ -1,23 +1,31 @@
-// The lie of the land: where the spaces, plots, streets, river and towers go. Units are board units; the city floor is 8 x 8 around the middle.
+// The lie of the land: where the spaces, plots, streets and towers go. Units are board units; the city floor is 8 x 8 around the middle.
 import { BOARD, N } from './engine.js'
 export const T = 1.35, HALF = 4, S = HALF + T / 2 // depth of a space, half the city, middle of a corner
 export const CORNERS = [0, 9, 18, 27]
 export const spot = i => i === 0 ? [-S, S, T, T] : i < 9 ? [-S, 4.5 - i, T, 1] : i === 9 ? [-S, -S, T, T] : i < 18 ? [i - 13.5, -S, 1, T] : i === 18 ? [S, -S, T, T] : i < 27 ? [S, i - 22.5, T, 1] : i === 27 ? [S, S, T, T] : [31.5 - i, S, 1, T]
+export const side = i => i > 0 && i < 9 ? 3 : i > 9 && i < 18 ? 2 : i > 18 && i < 27 ? 1 : i > 27 ? 0 : -1 // which edge a space is on: 0 is nearest at the start of a game, then 1 on the right, 2 far away, 3 on the left
 export const PLOT = {}; for (let i = 0; i < N; i++) if (BOARD[i].p) { const [x, z] = spot(i), k = v => Math.max(-3.5, Math.min(3.5, v)); PLOT[i] = [k(x), k(z)] }
-// the river comes in on the east side, rounds the plaza and leaves in the west
-const R = [[4.3, -1.5], [3.4, -1.5], [2.75, -1.34], [2.2, -.80], [1.92, -.05], [1.68, .72], [1.16, 1.36], [.42, 1.76], [-.45, 1.94], [-1.35, 2.06], [-2.2, 2.22], [-3.0, 2.26], [-4.3, 2.26]]
-const cat = (p, q, r, s, t) => .5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t * t * t)
-export const RIVER = (() => { const o = []; for (let i = 0; i < R.length - 1; i++) { const a = R[Math.max(0, i - 1)], b = R[i], c = R[i + 1], d = R[Math.min(R.length - 1, i + 2)]; for (let k = 0; k < 8; k++) o.push([cat(a[0], b[0], c[0], d[0], k / 8), cat(a[1], b[1], c[1], d[1], k / 8)]) } o.push(R[R.length - 1]); return o })()
-export const RW = .40 // its width
-export const wet = (x, z) => Math.min(...RIVER.map(([a, b]) => Math.hypot(a - x, b - z)))
-export const RING = 2.72, ROUND = 1.17, PLAZA = 1.02 // the ring road and the roundabout
+// Downtown fills everything inside the plots: five blocks by five, with narrow avenues between and one street all the way round.
+export const IN = 2.81, RIM = 2.925, AX = [-1.67, -.57, .55, 1.62], AZ = [-1.60, -.55, .57, 1.68], AW = .125
+// How tall it may get at a place. It steps up to the middle, so from any side the far spaces can still be seen over it.
+export const cap = (x, z) => .84 + 1.56 * Math.max(0, 2.6 - Math.max(Math.abs(x), Math.abs(z)))
 const rand = s => () => { s = (s * 16807 + 11) % 2147483647; return (s & 0xffff) / 65536 }
-export const LOTS = (() => { // the quiet towers nobody owns: [x, z, width, depth, height, kind]
-  const r = rand(4127), L = [], put = (x, z, w, d, h, k) => L.push([x, z, w, d, h, k])
-  for (const [x, z, h, k] of [[-2.27, -2.27, .55, 2], [-1.82, -2.29, .9, 0], [-1.36, -2.27, 1.25, 3], [-.90, -2.28, .95, 1], [-.42, -2.27, .7, 0], [-2.27, -1.80, .8, 1], [-1.81, -1.82, 1.4, 4], [-1.35, -1.80, 1.85, 5], [-.88, -1.82, 1.35, 2], [-.42, -1.84, .9, 6], [-2.28, -1.33, .6, 0], [-1.82, -1.34, 1.1, 3], [-1.37, -1.33, 1.2, 0], [-2.27, -.87, .7, 6], [-1.82, -.87, .8, 1], [-2.27, -.42, .5, 2], [-1.82, -.42, .55, 0],
-    [.42, -2.27, .75, 1], [.88, -2.28, 1.1, 2], [1.35, -2.27, .9, 0], [1.82, -2.27, .7, 3], [2.27, -2.27, .5, 0], [.42, -1.84, 1.0, 0], [.88, -1.82, 1.55, 5], [1.35, -1.80, 1.15, 4], [1.82, -1.80, .75, 6], [2.27, -1.80, .5, 1], [1.36, -1.33, .7, 3], [2.30, .02, .42, 6], [2.28, .50, .5, 1]]) put(x, z, .34 + r() * .07, .34 + r() * .07, h, k)
-  for (const [x, z, h, k] of [[-.92, -1.38, .75, 0], [-.46, -1.44, .5, 2], [-1.44, -.90, .85, 6], [-1.46, -.44, .5, 0], [.90, -1.38, .65, 6], [.46, -1.44, .45, 1], [1.40, -.90, .5, 0], [-1.42, 1.02, .5, 1], [-1.04, 1.32, .42, 2], [-.62, 1.46, .36, 0], [-1.46, 1.46, .34, 3], [1.24, .72, .34, 2], [.86, 1.12, .30, 0], [1.44, -.40, .42, 6]]) put(x, z, .30 + r() * .06, .30 + r() * .06, h, k)
-  put(-1.98, .74, .92, .76, .2, 'stadium'); return L
+const cut = (a, k) => [k ? a[k - 1] + AW / 2 : -IN, k < 4 ? a[k] - AW / 2 : IN]
+export const BLOCKS = []; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const [a, b] = cut(AX, i), [c, d] = cut(AZ, j); BLOCKS.push([a, c, b, d]) }
+export const PARK = 8 // the one block left green
+// 4 four towers, 6 slim ones in two rows, L one big and two small, t one alone, w a pair, T the tallest of all, p the park
+const MAP = ['64L46', 'LwtLp', '4LTt4', '6t4wL', 'L6L46'].join('')
+export const LOTS = (() => { // [x, z, width, depth, height, kind]
+  const r = rand(7213), L = [], tall = ['deco', 'taper', 'twist', 'round', 'crown', 'oct', 'fins', 'step'], mid = ['step', 'box', 'slab', 'oct', 'round', 'crown', 'wedge', 'box'], low = ['box', 'step', 'box', 'wedge', 'box', 'slab', 'box'], n = [0, 3, 1]
+  const put = (x, z, w, d, f, k) => { const h = cap(x, z) * f, c = h > 1.75 ? 0 : h > .95 ? 1 : 2, A = [tall, mid, low][c]; L.push([x, z, w, d, h, k || A[n[c]++ % A.length]]) }
+  BLOCKS.forEach(([a, c, b, d], q) => {
+    const m = MAP[q], w = b - a, e = d - c, x = u => a + w * u, z = v => c + e * v, g = .030, j = () => (r() - .5) * .02, f = (lo, hi) => lo + r() * (hi - lo)
+    if (m === '4') for (const v of [.25, .75]) for (const u of [.25, .75]) put(x(u) + j(), z(v) + j(), w / 2 - g - r() * .05, e / 2 - g - r() * .05, f(.62, 1))
+    if (m === '6') { const across = w > e; for (const v of [.25, .75]) for (const u of [1 / 6, .5, 5 / 6]) put(x(across ? u : v), z(across ? v : u), (across ? w / 3 : w / 2) - g - r() * .03, (across ? e / 2 : e / 3) - g - r() * .03, f(.46, .98)) }
+    if (m === 'L') { const s = r() > .5 ? 1 : 0, k = v => s ? 1 - v : v; put(x(k(.31)), z(.5), w * .60 - g, e * .66 - g, f(.88, 1)); put(x(k(.81)), z(.25), w * .37 - g, e * .5 - g, f(.5, .8)); put(x(k(.81)), z(.75), w * .37 - g, e * .5 - g, f(.55, .9)); put(x(k(.31)), z(.91), w * .60 - g, e * .15, .22, 'box'); put(x(k(.31)), z(.09), w * .60 - g, e * .15, .26, 'box') }
+    if (m === 't') { put(x(.5), z(.5), w * .60, e * .60, f(.92, 1.02)); for (const [u, v, k, l] of [[.09, .5, .16, 1], [.91, .5, .16, 1], [.5, .09, .60, .16], [.5, .91, .60, .16]]) put(x(u), z(v), w * k - .02, e * l - .02, f(.14, .24), 'box') }
+    if (m === 'w') { L.push([x(.5), z(.5), w, e, cap(x(.5), z(.5)) * .96, 'twins']) }
+    if (m === 'T') L.push([x(.5), z(.5), w, e, cap(0, 0), 'peak'])
+    if (m === 'p') L.push([x(.5), z(.5), w, e, .16, 'park'])
+  }); return L
 })()
-export const LOW = [[-2.31, 1.40, .30, .26, .24], [-1.96, 1.42, .28, .30, .18], [-2.32, 1.74, .28, .28, .16], [-1.96, 1.78, .32, .24, .26], [-1.58, 1.80, .30, .22, .17], [2.34, 1.40, .28, .24, .30], [2.02, 1.44, .24, .28, .20], [2.33, 1.74, .30, .30, .22], [1.98, 1.80, .30, .26, .34], [1.60, 1.86, .28, .26, .20], [2.35, 2.10, .26, .28, .30], [1.99, 2.14, .32, .28, .18], [1.60, 2.20, .30, .28, .28], [1.23, 2.22, .28, .26, .18], [2.32, 2.43, .32, .22, .18], [1.94, 2.45, .28, .20, .26], [1.55, 2.47, .30, .18, .16], [.90, 2.42, .30, .22, .22]] // low streets by the river: [x, z, width, depth, height]
-export const TREES = [[-1.34, .92], [-1.30, 1.16], [-1.02, 1.36], [-.74, 1.52], [-1.24, 1.66], [-.94, 1.72], [-1.36, .52], [-1.42, .32], [-2.36, .28], [-.40, 1.62], [.30, 1.50], [.66, 1.36], [1.02, 1.12], [1.32, .80], [1.44, .46], [1.60, -.30], [1.66, -.62], [1.84, -.98], [2.16, .24], [2.12, .78], [2.40, .82], [1.96, 1.04], [1.60, 1.42], [1.22, 1.74], [.86, 2.02], [.50, 2.10], [.46, 2.40], [.14, 2.22], [-.18, 2.42], [-.52, 2.28], [-.88, 2.44], [-1.22, 2.38], [-1.60, 2.46], [2.34, -.86], [2.42, -.50], [2.40, -1.36], [.30, -1.54], [-.30, -1.54], [-1.52, -.86], [-1.54, .02], [-3.80, 2.70], [-3.52, 2.76], [-3.22, 2.68], [-3.70, 2.90], [-3.36, 2.90], [-3.62, 1.99], [-3.24, 2.0], [3.72, -1.14], [3.40, -1.18], [3.18, -1.10], [3.60, -1.88], [3.28, -1.86]].filter(([x, z]) => wet(x, z) > RW / 2 + .035 && Math.hypot(x, z) > ROUND + .13 && ![...LOTS, ...LOW].some(l => Math.abs(l[0] - x) < l[2] / 2 + .05 && Math.abs(l[1] - z) < l[3] / 2 + .05))
