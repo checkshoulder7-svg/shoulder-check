@@ -94,16 +94,16 @@ const shade = i => { const [a, m] = hues(i); return mix(mix(a, m, .16), DUSK, .5
 let CAP = 0; const cap = x => { if (CAP) return CAP; x.font = `600 100px ${NARROW}`; return CAP = x.measureText('H').actualBoundingBoxAscent || 78 }
 // Every name stands equally tall; a long one is set narrower instead of smaller, because on a phone it's the height that makes it readable.
 const word = (x, t, cy, w, h, weight, col, most = 1.75) => { const up = cap(x); x.font = `${weight} 100px ${NARROW}`; const sx = Math.min(w / x.measureText(t).width, h / up), sy = Math.min(h / up, sx * most); x.save(); x.translate(0, cy); x.scale(sx, sy); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(t, 0, up / 2); x.restore() }
-// The top of a space. st: own (colour), text (rent or price), dim, turn (quarter turns, so it reads the right way up from any side).
+// The top of a space. st: own (somebody has it), text (rent or price), dim, turn (quarter turns, so it reads the right way up from any side).
 // A property is two squares: its name and price on the outside, its picture on the inside, where pieces stand. Each square turns on its own middle to face you.
 export function tileFace(cv, i, st = {}) {
   const A = cv.width, B = cv.height, x = cv.getContext('2d'), b = BOARD[i], q = st.turn || 0, s = side(i), out = OUT[s] || [0, 0], [, m, c] = hues(i), u = WD, face = (cx, cy, fn) => { x.save(); x.translate(cx, cy); x.rotate(-q * Math.PI / 2); fn(); x.restore() }
   const pic = (cy, size, a, z) => { x.globalAlpha = st.dim ? .35 : 1; x.drawImage(tinted(b.n, Math.round(size), a, z), -size / 2, cy - size / 2, size, size); x.globalAlpha = 1 }
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, A, B)
   if (b.p) {
-    let bg = soil(i); if (st.own) bg = mix(bg, st.own, .10); const mx = A / 2, my = B / 2, ex = out[0] * u, ey = out[1] * u, g = x.createLinearGradient(mx - ex, my - ey, mx + ex, my + ey); g.addColorStop(0, mix(bg, '#ffffff', .05)); g.addColorStop(.46, bg); g.addColorStop(.60, mix(bg, '#07080d', .40)); g.addColorStop(1, mix(bg, '#07080d', .52)); x.fillStyle = g; x.fillRect(0, 0, A, B)
+    const bg = soil(i), mx = A / 2, my = B / 2, ex = out[0] * u, ey = out[1] * u, g = x.createLinearGradient(mx - ex, my - ey, mx + ex, my + ey); g.addColorStop(0, mix(bg, '#ffffff', .05)); g.addColorStop(.46, bg); g.addColorStop(.60, mix(bg, '#07080d', .40)); g.addColorStop(1, mix(bg, '#07080d', .52)); x.fillStyle = g; x.fillRect(0, 0, A, B)
     face(mx - ex / 2, my - ey / 2, () => pic(0, u * .90, mix(c, '#ffffff', .16), mix(c, m, .18)))
-    face(mx + ex / 2, my + ey / 2, () => { x.globalAlpha = st.dim ? .5 : 1; word(x, b.n, st.text ? -u * .115 : 0, u * .865, u * .33, 640, '#efe8dc'); if (st.text) word(x, st.text, u * .275, u * .84, u * .22, st.own ? 640 : 520, st.own ? mix(st.own, '#fff6e6', .38) : 'rgba(214,206,214,.74)', 1.35); x.globalAlpha = 1 })
+    face(mx + ex / 2, my + ey / 2, () => { x.globalAlpha = st.dim ? .5 : 1; word(x, b.n, st.text ? -u * .115 : 0, u * .865, u * .33, 640, '#efe8dc'); if (st.text) word(x, st.text, u * .275, u * .84, u * .22, st.own ? 640 : 520, st.own ? '#f0dfc0' : 'rgba(214,206,214,.70)', 1.35); x.globalAlpha = 1 })
     return cv
   }
   const W = q % 2 ? B : A, H = q % 2 ? A : B, big = !out[0] && !out[1], wide = W > H, bg = shade(i), g = x.createLinearGradient(0, 0, 0, B); g.addColorStop(0, mix(bg, '#1a1c28', .30)); g.addColorStop(1, mix(bg, '#08090e', .34)); x.fillStyle = g; x.fillRect(0, 0, A, B)

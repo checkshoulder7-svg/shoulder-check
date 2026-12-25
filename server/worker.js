@@ -1,4 +1,4 @@
-// Corner Lot online: one Durable Object per game, reached by its four-letter code.
+// Nightopoly online: one Durable Object per game, reached by its four-letter code.
 import { DurableObject } from 'cloudflare:workers'
 import { Room } from '../src/room.js'
 import { PROTO } from '../src/engine.js'
@@ -66,6 +66,6 @@ export default {
       return new Response('{"x":"No free codes. Try again."}', { status: 503, headers: cors })
     }
     if (m && req.headers.get('upgrade') === 'websocket') return env.TABLE.getByName(m[1]).fetch(req)
-    return new Response('Corner Lot game server', { headers: cors })
+    return new Response('Nightopoly game server', { headers: cors })
   }
 }

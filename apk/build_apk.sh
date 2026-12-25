@@ -47,7 +47,7 @@ X
 sed -i "s/versionCode: 1/versionCode: $VN/; s/versionName: 1.0/versionName: '$VN'/" $A/apktool.yml; sed -i "s/android:versionCode=\"1\" android:versionName=\"1.0\"/android:versionCode=\"$VN\" android:versionName=\"$VN\"/" $A/AndroidManifest.xml
 cat > $A/res/values/strings.xml <<'X'
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Corner Lot</string></resources>
+<resources><string name="app_name">Nightopoly</string></resources>
 X
 cat > $A/res/values/colors.xml <<'X'
 <?xml version="1.0" encoding="utf-8"?>
@@ -409,4 +409,4 @@ java -jar $T/apktool_2.10.0.jar b --use-aapt2 -f -o $W/out/raw.apk $A 2>&1 | gre
 java -jar $T/uber-apk-signer-1.3.0.jar -a $W/out/raw.apk -o $W/out --ks $W/key.jks --ksPass "$P" --ksKeyPass "$P" --ksAlias app 2>&1 | grep -v "Picked up"
 ls -la $W/out
 # goes online beside the game, so there is always one link to the newest file
-[ -d $G/site ] && cp $W/out/raw-aligned-signed.apk $G/site/Corner-Lot.apk
+[ -d $G/site ] && cp $W/out/raw-aligned-signed.apk $G/site/Nightopoly.apk

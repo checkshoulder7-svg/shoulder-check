@@ -1,7 +1,7 @@
 // A small mesh builder and the one shader nearly everything solid is drawn with.
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Matrix3, Vector3, Quaternion, Euler, Color, ShaderMaterial, DoubleSide } from 'three'
 
-export const FLAT = 0, WIN = 1, OWN = 2, GLOW = 3, SHINE = 4, SHOWN = 5, EDGE = 6, ROOF = 7, LEAF = 8, BLINK = 9, SOIL = 10
+export const FLAT = 0, WIN = 1, OWN = 2, GLOW = 3, SHINE = 4, SHOWN = 5, EDGE = 6, ROOF = 7, LEAF = 8, BLINK = 9, SOIL = 10, METAL = 11, LIT = 13
 export const rgb = h => { const c = parseInt(h.slice(1), 16); return [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255] }
 export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sy = s, sz = s) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(s, sy, sz))
 const a = new Vector3(), b = new Vector3(), n = new Vector3()
@@ -41,7 +41,7 @@ export class Geo {
   }
   // rings: [[y, rx, rz?, cx?, cz?]...] bottom to top. col is a colour or (i, j) => colour; flat keeps hard corners
   turn(rings, seg, col, k = 0, s = 0, flat = false, rot = 0) {
-    const P = (i, j) => { const [y, r, q = r, cx = 0, cz = 0] = rings[i], t = j / seg * Math.PI * 2 + rot; return [cx + Math.sin(t) * r, y, cz + Math.cos(t) * q] }
+    const P = (i, j) => { const e = rings[i], y = e[0], r = e[1], q = e[2] === undefined ? r : e[2], cx = e[3] || 0, cz = e[4] || 0, t = j / seg * Math.PI * 2 + rot; return [cx + Math.sin(t) * r, y, cz + Math.cos(t) * q] }
     const nr = (i, t) => { const p = rings[Math.max(0, i - 1)], q = rings[Math.min(rings.length - 1, i + 1)], dy = q[0] - p[0], dr = q[1] - p[1], l = Math.hypot(dy, dr) || 1; return [Math.sin(t) * dy / l, -dr / l, Math.cos(t) * dy / l] }
     let h = 0
     for (let i = 0; i < rings.length - 1; i++) {
@@ -82,15 +82,27 @@ precision highp float; uniform vec3 uOwn,uRight; uniform float uLit,uTime,uFade,
 float h1(vec2 p){ return fract(sin(dot(p,vec2(41.31,289.17)))*43758.5453); }
 void main(){
   int k=int(vF.z+.5); vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; float s=dot(N,uRight), up=max(N.y,0.);
-  vec3 V=normalize(cameraPosition-vW), c=vC, o; if(k==2||k==5) c=uOwn;
+  vec3 V=normalize(cameraPosition-vW), c=vC, o; if(k==2||k==5||k==13) c=uOwn;
   // the last light: a little ember from the left, a cool moon from the right, a dim sky above
   vec3 L=vec3(.30,.31,.37)+vec3(.60,.38,.28)*max(-s,0.)*.60+vec3(.27,.34,.48)*max(s,0.)*.55+vec3(.46,.47,.55)*up*.68;
   if(k==2){ o=mix(c*.07+vec3(.03,.03,.045),c*(.30+.16*up+.08*abs(s)),uLit); }
   else if(k==3){ o=c*.86; }
-  else if(k==10){ // the land a property stands on: the colour of its space, and the owner's line round it. The number says which edges have no line
+  else if(k==10){ // the land a property stands on: the colour of its space, whoever owns it, and a line round it. The number says which edges have no line
     int m=int(vF.w+.5); vec4 D=vec4(vU,vF.xy-vU); float d=9.; if((m&1)==0) d=min(d,D.x); if((m&2)==0) d=min(d,D.z); if((m&4)==0) d=min(d,D.y); if((m&8)==0) d=min(d,D.w); float a=fwidth(d)+1e-5;
-    o=mix(c,uOwn,.15*uLit)+uOwn*uLit*.05*exp(-d*8.); if(m<15) o=mix(o,mix(c*1.35+.012,uOwn*.62,uLit),1.-smoothstep(.014,.014+a,d)); }
+    o=c; if(m<15) o=mix(o,c*1.35+.012,1.-smoothstep(.014,.014+a,d)); }
   else if(k==9){ o=c*(.22+.78*pow(.5+.5*sin(uTime*1.5+vW.x*7.+vW.z*5.),3.)); }
+  else if(k==11){ // cast metal: it shows the night around it. Warm streets below, the last ember on the left, the moon on the right, and one big soft lamp overhead, a little in front
+    vec3 Z=vec3(-uRight.z,0.,uRight.x), R=reflect(-V,N); float x=dot(R,uRight), y=R.y, z=dot(R,Z), ao=clamp(1.-vF.w,0.,1.), nv=max(dot(N,V),0.);
+    vec3 e=mix(vec3(.150,.140,.145),vec3(.155,.170,.225),smoothstep(-.35,.45,y)); e+=vec3(.235,.240,.265)*max(z,0.); e+=vec3(.50,.41,.39)*exp(-pow((y-.22)*2.7,2.))*smoothstep(.25,-.9,z)*.62;
+    e+=vec3(1.0,.64,.44)*smoothstep(.30,.98,-x)*exp(-pow(y-.10,2.)*5.)*.72;
+    e+=vec3(.44,.60,1.0)*smoothstep(.20,.95,x)*exp(-pow(y-.15,2.)*5.)*.80;
+    float lamp=smoothstep(.45,.88,dot(R,normalize(uRight*-.18+vec3(0.,.86,0.)+Z*.50))); e+=vec3(1.0,.965,.91)*lamp*1.02;
+    e+=vec3(.95,.97,1.)*smoothstep(.075,.02,abs(x-.52))*smoothstep(-.05,.35,y)*smoothstep(.95,.6,y)*.75; // the edge of a tall window
+    e+=vec3(.52,.36,.26)*smoothstep(-.10,-.85,y)*.42;
+    float fr=pow(1.-nv,4.); vec3 f0=c; o=e*mix(f0,vec3(.95),fr*.55)+f0*L*.30+f0*uKey*vec3(1.,.96,.90)*(.12+.40*nv*nv);
+    o=mix(o*vec3(.26,.23,.22),o,smoothstep(.10,.95,ao)); o/=1.+max(o-.76,0.)*.75; }
+  else if(k==13){ // the player's colour, as a little lamp behind coloured glass
+    float nv=max(dot(N,V),0.); o=c*(.70+.50*nv)+(c*.55+.45)*pow(nv,4.)*.26+.03; o*=mix(.72,1.,clamp(1.-vF.w,0.,1.)); }
   else if(k==4||k==5){
     vec3 L2=vec3(.36,.36,.47)+vec3(.72,.44,.34)*max(-s,0.)*.55+vec3(.24,.36,.62)*max(s,0.)*.50+vec3(.44,.45,.56)*up*.74;
     if(uKey>0.){ L2+=uKey*vec3(1.,.95,.88)*(.30+.70*max(dot(N,V),0.)); L2/=1.+max(L2-.70,0.)*.80; } // a piece carries its own lamp, held where you are, but never glares

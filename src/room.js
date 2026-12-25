@@ -9,22 +9,24 @@ export class Room {
   constructor(io, data, seed) { this.io = io; if (data && data.S.v !== G.PROTO) data = null; this.S = data ? data.S : G.create(seed); this.keys = data ? data.keys : {}; this.nid = data ? data.nid : 1 }
   data() { return { S: this.S, keys: this.keys, nid: this.nid } }
   here(pid) { return this.io.conns().some(c => c.id === pid) }
-  packet(pid, now) { return { t: 's', s: G.view(this.S), you: pid || null, now } }
-  all(now) { this.io.save(this.data()); for (const c of this.io.conns()) if (c.hi) c.send(this.packet(c.id, now)); this.plan(now) }
+  packet(pid, now, knows = G.TOKENS) { // a phone that hasn't updated yet knows fewer pieces: it is shown one it has
+    const s = G.view(this.S); return { t: 's', s: s.players.some(p => p.tk >= knows) ? { ...s, players: s.players.map(p => p.tk < knows ? p : { ...p, tk: p.tk % knows }) } : s, you: pid || null, now }
+  }
+  all(now) { this.io.save(this.data()); for (const c of this.io.conns()) if (c.hi) c.send(this.packet(c.id, now, c.hi === true ? 8 : c.hi)); this.plan(now) }
   message(c, m, now) {
     if (!m || typeof m !== 'object') return
     const S = this.S
     if (m.t === 'hi') {
       if (m.v !== G.PROTO) return c.send({ t: 'old', newer: m.v < G.PROTO })
       const key = String(m.k || '').slice(0, 40); if (key.length < 8) return
-      let pid = this.keys[key]; c.hi = true; c.key = key
+      let pid = this.keys[key]; c.hi = m.p > 8 ? m.p | 0 : 8; c.key = key
       if (pid && !G.P(S, pid)) pid = null
       if (!pid && S.phase === 'lobby') {
         const id = 'p' + this.nid, e = G.addPlayer(S, id, m.name, false, m.w)
         if (!e) { this.nid++; pid = this.keys[key] = id }
       }
       if (pid) this.seat(c, pid)
-      else { c.setId(null); c.send({ ...this.packet(null, now), seats: true }) }
+      else { c.setId(null); c.send({ ...this.packet(null, now, c.hi), seats: true }) }
       return this.all(now)
     }
     if (!c.hi) return

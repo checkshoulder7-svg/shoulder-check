@@ -1,8 +1,8 @@
 import { Room } from './room.js'
-import { PROTO } from './engine.js'
+import { PROTO, TOKENS } from './engine.js'
 export const store = { get(k, d) { try { const v = localStorage.getItem('cl.' + k); return v === null ? d : JSON.parse(v) } catch { return d } }, set(k, v) { try { v === undefined ? localStorage.removeItem('cl.' + k) : localStorage.setItem('cl.' + k, JSON.stringify(v)) } catch {} } }
 export const key = (() => { let k = store.get('key'); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('key', k) } return k })()
-const hi = name => ({ t: 'hi', v: PROTO, k: key, name, w: store.get('piece', undefined) })
+const hi = name => ({ t: 'hi', v: PROTO, p: TOKENS, k: key, name, w: store.get('piece', undefined) })
 
 // Every kind of game looks the same from the screens: link.send(obj), link.close(), and on({...}) for what comes back.
 export function online(server, code, name, on) {
