@@ -123,8 +123,8 @@ export class Room {
       const play = (soft, late) => () => { const m = late ? G.lateMove(S, w) : G.houseMove(S, w, soft); if (p.away && !p.bot && (!S.opts.day || m && m.t === 'roll')) this.cover(p); if (p.away && !p.bot && m && m.t === 'roll') p.missed = (p.missed || 0) + 1; let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
       const stay = S.claims.length && S.step !== 'buy' && !S.dues.length ? S.free + 350 + (S.seq * 137) % 1300 : 0 // hang around long enough for a landlord to notice
       // a computer player holds off while somebody reads its offer
-      const asked = S.trades.some(t => t.from === w && !G.P(S, t.to).bot && !G.P(S, t.to).away)
-      if (p.bot) L.push([Math.max(stay, t0 + (asked ? 15000 : S.step === 'manage' ? 500 : 900)), () => { if (asked) S.trades = S.trades.filter(t => t.from !== w); play(false)() }])
+      const asked = S.trades.some(t => t.from === w && !t.late && !G.P(S, t.to).bot && !G.P(S, t.to).away) // it waits a while for the answer, then plays on, and the offer stays open until its next turn
+      if (p.bot) L.push([Math.max(stay, t0 + (asked ? 15000 : S.step === 'manage' ? 500 : 900)), () => { for (const t of S.trades) if (t.from === w) t.late = true; play(false)() }])
       else if (S.opts.day) { if (p.skip === this.turnKey()) L.push([Math.max(t0 + 1200, stay), play(true)]) } // nobody is ever hurried
       else if (p.away) L.push([Math.max(p.skip === this.turnKey() ? 0 : Math.min(p.away + (p.min ? STEP : GONE), S.clk ? S.clk.at : 1 / 0), t0 + 1200, stay), play(true)])
       else if (S.opts.timer) L.push([Math.max(S.clk ? S.clk.at : t0 + S.opts.timer * 1000, t0 + 900, stay), play(true, true)])

@@ -310,7 +310,8 @@ function nextTurn(S) {
   if (S.opts.rounds && S.round > S.opts.rounds) { S.round = S.opts.rounds; return finish(S) }
   S.news = S.news.filter(n => S.round <= n.till)
   if (begin && editors(S).length) { if (S.desk && S.desk.n >= 0) press(S, null, true); else openDesk(S) } // a new round, a new edition
-  S.turn = k; ev(S, 'turn', { who: S.players[k].id }); settle(S)
+  S.turn = k; if (S.players[k].bot) prune(S, t => t.late && t.from === S.players[k].id, true) // a computer takes back what nobody answered when its next turn comes
+  ev(S, 'turn', { who: S.players[k].id }); settle(S)
 }
 function checkOver(S) { if (S.phase === 'play' && alive(S).length < 2) { finish(S); return true } return S.phase === 'over' }
 function finish(S) {
@@ -371,12 +372,17 @@ function side(S, id, s) {
   if (!s.lots.every(i => canTrade(S, id, i))) return 'One of those can\u2019t be traded right now.'
   if (s.stay !== undefined && (!s.stay || typeof s.stay !== 'object' || !Object.keys(s.stay).every(g => GROUPS[g] && whole(s.stay[g]) && s.stay[g] >= 1 && s.stay[g] <= MAXSTAY))) return 'That trade doesn\u2019t add up.'
 }
+// An offer is off for good once one of the cities in it belongs to somebody else. Both sides are told. Being short of money, or a building in the way, can pass, so those stay.
+function prune(S, gone = t => P(S, t.from).out || P(S, t.to).out || t.give.lots.some(i => !S.lots[i] || S.lots[i].o !== t.from) || t.get.lots.some(i => !S.lots[i] || S.lots[i].o !== t.to), back) {
+  if (S.phase === 'play') for (const t of S.trades.filter(gone)) { S.trades = S.trades.filter(q => q !== t); ev(S, 'void', { from: t.from, to: t.to, back }) }
+}
 export function tradeProblem(S, t) {
   const a = P(S, t.from), b = P(S, t.to)
   if (!a || !b || a === b || a.out || b.out) return 'That player isn\u2019t in the game.'
   const e = side(S, t.from, t.give) || side(S, t.to, t.get); if (e) return e
   if (![t.give, t.get].some(s => s.cash || s.lots.length || s.pass || Object.keys(s.stay || {}).length)) return 'Put something in the trade first.'
   for (const [by, m, o] of [[a, t.give, t.get], [b, t.get, t.give]]) for (const g in m.stay || {}) if (!canPromise(S, by.id, m, o).includes(+g)) return `${by.name} wouldn\u2019t own anything in ${GROUPS[g]}.`
+  const x = S.auction; if (x && x.by) for (const [p, m, o] of [[a, t.give, t.get], [b, t.get, t.give]]) if (p.id === x.by && p.cash - m.cash + o.cash < x.bid) return `${p.name} needs that money for the auction.`
 }
 
 export const BOTS = ['Marge', 'Doug', 'Pearl', 'Vern', 'Lois', 'Stan']
@@ -393,7 +399,7 @@ export function addPlayer(S, id, name, bot, want) {
 }
 
 // One move. Returns a sentence when the move isn't allowed, and leaves the state alone in that case.
-export function act(S, id, a, now) { const e = move(S, id, a, now); if (!e && held(S) && !S.desk.ends) S.desk.ends = now + S.evMs + DESK; return e }
+export function act(S, id, a, now) { const e = move(S, id, a, now); if (!e) prune(S); if (!e && held(S) && !S.desk.ends) S.desk.ends = now + S.evMs + DESK; return e }
 function move(S, id, a, now) {
   const p = P(S, id), T = a && a.t
   if (!p) return 'You\u2019re watching this one.'
@@ -437,6 +443,27 @@ function move(S, id, a, now) {
     const c = S.claims.find(c => c.to === id && (a.id === undefined || c.id === a.id)); if (!c) return 'Too late. They\u2019ve gone.'; if (S.auction) return 'Wait for the auction to finish.'
     go(); S.claims = S.claims.filter(q => q !== c); bill(S, c.who, id, c.i, c.n); owe(S, c.who, id, c.n, `rent in ${BOARD[c.i].n}`); settle(S); return
   }
+  // Trades work at any time, also during an auction or while everybody waits for a headline. (The owner: "looks like sometimes trades don't go through". Until version 18 an auction threw every offer away and nobody was told.)
+  if (T === 'offer') {
+    const t = { from: id, to: a.to, give: a.give, get: a.get }, e = tradeProblem(S, t); if (e) return e
+    go(); S.trades = S.trades.filter(q => q.from !== id); const pick = s => ({ cash: s.cash, lots: s.lots.slice(), pass: s.pass || 0, ...(Object.keys(s.stay || {}).length ? { stay: { ...s.stay } } : {}) })
+    S.trades.push({ id: S.tid++, from: id, to: a.to, give: pick(a.give), get: pick(a.get), at: now }); ev(S, 'offer', { who: id, to: a.to }); return
+  }
+  if (T === 'yes' || T === 'no') {
+    const t = S.trades.find(q => q.id === a.id); if (!t) return 'That offer is gone.'
+    if (T === 'no') { if (t.to !== id && t.from !== id) return 'Not yours.'; go(); S.trades = S.trades.filter(q => q !== t); ev(S, ...t.to === id ? ['nope', { who: id, to: t.from }] : ['void', { from: id, to: t.to, back: true }]); return }
+    if (t.to !== id) return 'Not yours.'
+    const e = tradeProblem(S, t); if (e) return e // it stays on the table: whoever is short may have the money again in a minute
+    go(); S.trades = S.trades.filter(q => q !== t)
+    const f = P(S, t.from)
+    f.cash += t.get.cash - t.give.cash; p.cash += t.give.cash - t.get.cash
+    f.passes += t.get.pass - t.give.pass; p.passes += t.give.pass - t.get.pass
+    for (const [L, to, from] of [[t.give.lots, id, f.id], [t.get.lots, f.id, id]]) for (const i of L) { bank(S, i); S.tally.via[i] = { who: to, from, r: S.round, n: 0 }; S.lots[i].o = to }
+    promise(S, f.id, id, t.give.stay); promise(S, id, f.id, t.get.stay); tidy(S)
+    ev(S, 'deal', { who: id, to: f.id, a: t.give, b: t.get }); say(S, `${f.name} and ${p.name} make a trade`, f.id); gotSet(S, p.id, t.give.lots); gotSet(S, f.id, t.get.lots)
+    S.claims = S.claims.filter(c => S.lots[c.i] && S.lots[c.i].o === c.to)
+    return
+  }
   if (S.auction) {
     const x = S.auction
     if (T === 'bid') {
@@ -457,26 +484,6 @@ function move(S, id, a, now) {
     return 'Wait for the auction to finish.'
   }
   if (held(S)) return 'Wait for the headline.'
-
-  if (T === 'offer') {
-    const t = { from: id, to: a.to, give: a.give, get: a.get }, e = tradeProblem(S, t); if (e) return e
-    go(); S.trades = S.trades.filter(q => q.from !== id); const pick = s => ({ cash: s.cash, lots: s.lots.slice(), pass: s.pass || 0, ...(Object.keys(s.stay || {}).length ? { stay: { ...s.stay } } : {}) })
-    S.trades.push({ id: S.tid++, from: id, to: a.to, give: pick(a.give), get: pick(a.get), at: now }); ev(S, 'offer', { who: id, to: a.to }); return
-  }
-  if (T === 'yes' || T === 'no') {
-    const t = S.trades.find(q => q.id === a.id); if (!t) return 'That offer is gone.'
-    if (T === 'no') { if (t.to !== id && t.from !== id) return 'Not yours.'; go(); S.trades = S.trades.filter(q => q !== t); if (t.to === id) ev(S, 'nope', { who: id, to: t.from }); return }
-    if (t.to !== id) return 'Not yours.'
-    const e = tradeProblem(S, t); go(); S.trades = S.trades.filter(q => q !== t); if (e) return 'Things changed, so that offer no longer works.'
-    const f = P(S, t.from)
-    f.cash += t.get.cash - t.give.cash; p.cash += t.give.cash - t.get.cash
-    f.passes += t.get.pass - t.give.pass; p.passes += t.give.pass - t.get.pass
-    for (const [L, to, from] of [[t.give.lots, id, f.id], [t.get.lots, f.id, id]]) for (const i of L) { bank(S, i); S.tally.via[i] = { who: to, from, r: S.round, n: 0 }; S.lots[i].o = to }
-    promise(S, f.id, id, t.give.stay); promise(S, id, f.id, t.get.stay); tidy(S)
-    ev(S, 'deal', { who: id, to: f.id, a: t.give, b: t.get }); say(S, `${f.name} and ${p.name} make a trade`, f.id); gotSet(S, p.id, t.give.lots); gotSet(S, f.id, t.get.lots)
-    S.trades = S.trades.filter(q => !tradeProblem(S, q)); S.claims = S.claims.filter(c => S.lots[c.i] && S.lots[c.i].o === c.to)
-    return
-  }
 
   const due = S.dues[0], short = due && due.who === id
   if (T === 'build' || T === 'sell' || T === 'mort' || T === 'clear') {
@@ -518,7 +525,7 @@ function move(S, id, a, now) {
   if (T === 'buy' || T === 'skip') {
     const i = p.pos; if (S.step !== 'buy') return 'Nothing to buy here.'
     if (T === 'buy') { if (p.cash < BOARD[i].p) return 'You can\u2019t afford that yet.'; go(); sellLot(S, i, id, BOARD[i].p); rest(S) }
-    else { go(); rest(S); if (S.opts.auction && !S.opts.day) { S.trades = []; ev(S, 'auction', { i }); S.auction = { i, bid: 0, by: null, no: [], ends: now + 14000 } } }
+    else { go(); rest(S); if (S.opts.auction && !S.opts.day) { ev(S, 'auction', { i }); S.auction = { i, bid: 0, by: null, no: [], ends: now + 14000 } } }
     return
   }
   if (T === 'end') {
@@ -589,7 +596,7 @@ export function houseMove(S, id, soft) { // soft: only standing in for a person,
   if (m !== undefined) return { t: 'clear', i: m }
   const b = mine.filter(i => canBuild(S, id, i) && cash - buildCost(S, i) > safe + (soft ? 2700 : 0)).sort((x, y) => S.lots[x].l - S.lots[y].l || BOARD[y].p - BOARD[x].p)[0]
   if (b !== undefined) return { t: 'build', i: b }
-  if (!soft && !S.trades.some(t => t.from === id) && S.round >= 3 && (S.bt[id] || 0) <= S.round - 2) { const o = dream(S, id); S.bt[id] = S.round; if (o) return o }
+  if (!soft && !S.trades.some(t => t.from === id && !t.late) && S.round >= 3 && (S.bt[id] || 0) <= S.round - 2) { const o = dream(S, id); S.bt[id] = S.round; if (o) return o }
   return { t: 'end' }
 }
 function dream(S, id) { // look for one trade both sides would like

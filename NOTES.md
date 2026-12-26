@@ -56,6 +56,14 @@ Sets: the two on a side never share a similar colour with each other or with the
 - Either side of a trade can hold "you land in this set free, n times" (`stay: { set: n }`, 1 to 3). `S.stays` keeps the cities it covers: those the giver owns in that set once the trade is done, more of the set as soon as the same person gets it. It goes with the cities when they are sold, is used up by itself, and only when there would have been rent.
 - In the trade screen: "Free stays" under the cash buttons, and a shortcut right where it warns that somebody would own a whole set. Computers offer them when they ask for the last city of a set, and weigh them up (`comfort`).
 
+## Offers (version 19, the owner: "looks like sometimes trades don't go through")
+There were five ways to lose one, all found by reading an offer's whole path, all covered by `tests/trades.mjs` and `tests/trades.py WxH` now:
+- Which offers a phone had already shown was counted per page, not per game, so in a second game without closing the app the first offers never opened. Now `told` in main.js goes by game and offer.
+- An auction threw every open offer away. Now trades work during auctions and while everybody waits for a headline, only not with money that is already bid.
+- "Take it" closed the screen even when the tap was never sent or the table said no. Now it stays until the table has answered (`send`, `settled`).
+- A closed offer couldn't be opened again. Now every unanswered one stays as a bar above the panel, and your own open offer hangs with the news at the top left, where it can be taken back.
+- Computers took theirs back after 15 s. Now it stays open until their next turn. An offer that can't happen any more is called off and both sides hear it (`prune`, event `void`). Being short of money doesn't end an offer.
+
 ## The recap (version 16, my suggestion, the owner liked it)
 - "How it went" on the last screen. Lines in the players' own colours. Blue and purple are close for some eyes, so every line ends in that player's piece and tapping a name picks out one line. Sliding a finger along it shows any round. The city lights under the winner's line are only decoration.
 - Wins between friends are kept on each phone (`cl.games`), and only games in which everybody at the table took part are counted, so all their phones say the same. A friend is recognised by `p.f`, made on the server from their phone's key (`tag` in room.js). The key itself is never sent to anybody.
