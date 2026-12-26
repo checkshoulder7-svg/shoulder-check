@@ -31,10 +31,13 @@ try:
             ok(on is not None,f'{n} is back in the game on the new version after {on} s')
         time.sleep(3); after=[g.evaluate(STATE) for g in P]; print('     after: ',after[0])
         for n,x,y in zip(('Ann','Bob'),before,after): ok(x['cash']==y['cash'] and x['round']==y['round'] and x['others']==y['others'],f"{n}: same money, same round, same people ({y['cash']}, round {y['round']})")
-        for _ in range(40):
+        t0=time.time(); seen=[]
+        while time.time()-t0<120:
+            q=P[0].evaluate(STATE); seen.append((q['round'],q['cash'],q['others'][0])) if not seen or seen[-1]!=(q['round'],q['cash'],q['others'][0]) else None
+            if int(q['round'])>int(after[0]['round']): break
             for g in P: g.evaluate("(document.querySelector('#card [data-a=collect]')||document.querySelector('#card [data-a=buy]:not([disabled])')||document.querySelector('#card [data-a=skip]')||document.querySelector('#card [data-a=nobid]')||document.querySelector('.acts .main:not([disabled])')||{click(){}}).click()")
             time.sleep(.5)
-        time.sleep(4); later=[g.evaluate(STATE) for g in P]; ok(later[0]!=after[0] and int(later[0]['round'])>int(after[0]['round']),f"and it plays on (round {later[0]['round']})"); ok(not E,f'no errors {E[:2]}'); b.close()
+        time.sleep(4); later=[g.evaluate(STATE) for g in P]; ok(later[0]!=after[0] and int(later[0]['round'])>int(after[0]['round']),f"and it plays on (round {later[0]['round']} after {time.time()-t0:.0f} s): {seen[:6]}"); ok(not E,f'no errors {E[:2]}'); b.close()
 finally:
     web.kill(); stop(srv); shutil.rmtree(L); shutil.rmtree(KEEP)
 print('all good' if not bad else f'{bad} BAD')

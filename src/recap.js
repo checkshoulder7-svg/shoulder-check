@@ -6,6 +6,7 @@ export function story(D, nm) { // nm: a player's name, or "You"
   const up = h => h.slice(1).filter(v => v > 0), at = h => up(h).filter(v => v > h[w + 1]).length + 1, me = nm(p), was = me === 'You' ? 'were' : 'was'; let from = H[H.length - 1][0], low = 0
   for (let k = H.length - 1; k > 0 && at(H[k]) === 1; k--) from = H[k][0]
   for (const h of H.slice(0, -1)) if (h[0] >= 3 && up(h).length > 2 && at(h) === up(h).length) low = h[0]
+  if (!low && H[0][0] > 0 && from <= H[1][0]) return '' // a game that was already going when version 16 came: nobody wrote down how it began
   return low ? `${me} ${was} last in round ${low} and still won.` : from <= 3 ? `${me} ${was} in front nearly all the way.` : `${me} took the lead in round ${from} and never gave it back.`
 }
 export function awards(D, nm) { // [title, sentence, whose piece, or which city]
