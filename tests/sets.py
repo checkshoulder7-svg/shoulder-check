@@ -13,7 +13,7 @@ with sync_playwright() as p:
     g.evaluate("__cl.A.peek({dataset:{i:''+__cl.G.at('La Paz')}})"); g.wait_for_timeout(300); t=g.inner_text('#peek'); ok('Needs all 3' in t and 'Build' not in t,'the card says it needs all three'); g.evaluate('__cl.A.unpeek()')
     g.evaluate("__cl.A.build({dataset:{i:''+__cl.G.at('La Paz')}})"); g.wait_for_timeout(300); ok('whole set' in g.inner_text('#toast'),'and the rules refuse it: '+g.inner_text('#toast')); ok(g.evaluate("__cl.link.room.S.lots[__cl.G.at('La Paz')].l")==0,'nothing was built')
     g.click('.acts [data-a=lots]'); g.wait_for_selector('.sheet'); ok(not g.query_selector('.sheet [data-a=build]'),'no Build button in My cities'); n=g.query_selector_all('.sheet [data-a=trade-for]'); ok(len(n)==1 and n[0].inner_text()==f'Offer {who} a trade for Cusco','one tap to trade: '+(n[0].inner_text() if n else 'missing'))
-    n[0].click(); g.wait_for_timeout(300); ok(g.inner_text('.sheet h2')==f'Trade with {who}' and "own all of Thin air" in g.inner_text('.sheet').replace('\u2019',"'"),'the trade opens with Cusco picked')
+    g.wait_for_timeout(420); n[0].click(); g.wait_for_timeout(420); ok(g.inner_text('.sheet h2')==f'Trade with {who}' and "own all of Thin air" in g.inner_text('.sheet').replace('\u2019',"'"),'the trade opens with Cusco picked')
     for _ in range(4): g.evaluate("document.querySelector('[data-a=t-cash][data-k=give][data-n=\"1000\"]').click()")
     g.click('[data-a=t-send]'); seen=set()
     for _ in range(240):
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok(any('You have all of Thin air and can build there now' in s for s in seen) or 'You have all of Thin air' in g.inner_text('#msg'),'everyone is told the set is finished'); ok('Full set!' in seen,'and you get the big words')
     g.wait_for_function('!__cl.busy',timeout=15000); g.wait_for_timeout(400); ok(g.inner_text('.acts .badge')=='3','three things to build')
     g.click('.acts [data-a=lots]'); g.wait_for_selector('.sheet [data-a=build]'); B=lambda: g.evaluate("[...document.querySelectorAll('.sheet [data-a=build]')].map(e=>[__cl.G.BOARD[e.dataset.i].n,!e.disabled])"); ok(B()==[['La Paz',True],['Cusco',True],['Kathmandu',True]],'all three can go up, and Oslo still can\u2019t '+str(B()))
-    g.click('.sheet [data-a=build]'); g.wait_for_timeout(900); ok(B()==[['La Paz',False],['Cusco',True],['Kathmandu',True]],'one step at a time round the set')
+    g.wait_for_timeout(420); g.click('.sheet [data-a=build]'); g.wait_for_timeout(900); ok(B()==[['La Paz',False],['Cusco',True],['Kathmandu',True]],'one step at a time round the set')
     for i in (1,2): g.query_selector_all('.sheet [data-a=build]')[i].click(); g.wait_for_timeout(900)
     ok(g.evaluate("['La Paz','Cusco','Kathmandu'].map(n=>__cl.link.room.S.lots[__cl.G.at(n)].l)")==[1,1,1],'all three are low-rise now'); g.screenshot(path='/tmp/sets.png'); print('errors',errs); b.close()
 sys.exit(1 if bad or errs else 0)
