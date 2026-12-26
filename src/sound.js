@@ -16,6 +16,7 @@ const S = {
     let last = -1, n = 0; for (const [t, j, i] of hits || [[.26, 1, 0], [.31, .95, 1], [.50, .3, 0], [.66, .2, 1]]) { if (n > 4 || j < (n < 2 ? .5 : .13) || t - last < (n < 2 ? .028 : .085)) continue; knock(t, (far ? .15 : .27) * j ** .7, [330, 386, 470][i] * (1 + n * .03)); last = t; n++ }
   },
   fly: () => { note(180, 0, 1.1, .07, 'triangle', 520); note(520, .75, .6, .05, 'triangle', 200) }, coin: () => { note(1180, 0, .09, .05); note(1570, .06, .12, .05) },
+  offer: () => { knock(0, .55, 210); knock(.17, .5, 210) }, // somebody at the door. Not the sound of your turn, or people reach for Roll
   step: k => { tap(0, .2, 700); if (k) note(230 * 1.0595 ** Math.min(14, k), 0, .09, .06, 'triangle') }, get: () => { note(660, 0, .12); note(990, .07, .2) }, lose: () => { note(330, 0, .14, .1); note(247, .08, .22, .1) },
   buy: () => { tap(0, .5, 500); note(392, .02, .25, .1, 'triangle') }, build: () => { tap(0, .5, 700); tap(.09, .5, 900) }, card: () => tap(0, .35, 3200),
   bid: () => note(587, 0, .09, .1, 'triangle'), sold: () => { tap(0, .7, 400); tap(.16, .8, 350) }, tow: () => note(300, 0, .5, .1, 'sawtooth', 110), turn: () => { note(523, 0, .12, .1); note(784, .1, .2, .1) },

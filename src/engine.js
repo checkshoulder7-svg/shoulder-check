@@ -311,6 +311,7 @@ function nextTurn(S) {
   S.news = S.news.filter(n => S.round <= n.till)
   if (begin && editors(S).length) { if (S.desk && S.desk.n >= 0) press(S, null, true); else openDesk(S) } // a new round, a new edition
   S.turn = k; if (S.players[k].bot) prune(S, t => t.late && t.from === S.players[k].id, true) // a computer takes back what nobody answered when its next turn comes
+  else prune(S, t => t.from === S.players[k].id && S.round - (t.r ??= S.round) >= 2, 'late') // and a person's offer runs out after two rounds, or somebody could say yes to one that's long forgotten
   ev(S, 'turn', { who: S.players[k].id }); settle(S)
 }
 function checkOver(S) { if (S.phase === 'play' && alive(S).length < 2) { finish(S); return true } return S.phase === 'over' }
@@ -376,6 +377,7 @@ function side(S, id, s) {
 function prune(S, gone = t => P(S, t.from).out || P(S, t.to).out || t.give.lots.some(i => !S.lots[i] || S.lots[i].o !== t.from) || t.get.lots.some(i => !S.lots[i] || S.lots[i].o !== t.to), back) {
   if (S.phase === 'play') for (const t of S.trades.filter(gone)) { S.trades = S.trades.filter(q => q !== t); ev(S, 'void', { from: t.from, to: t.to, back }) }
 }
+const alike = (x, y) => { const k = s => JSON.stringify([s.cash || 0, [...s.lots].sort((a, b) => a - b), s.pass ? 1 : 0, Object.entries(s.stay || {}).filter(e => e[1]).sort()]); return k(x) === k(y) }
 export function tradeProblem(S, t) {
   const a = P(S, t.from), b = P(S, t.to)
   if (!a || !b || a === b || a.out || b.out) return 'That player isn\u2019t in the game.'
@@ -446,12 +448,14 @@ function move(S, id, a, now) {
   // Trades work at any time, also during an auction or while everybody waits for a headline. (The owner: "looks like sometimes trades don't go through". Until version 18 an auction threw every offer away and nobody was told.)
   if (T === 'offer') {
     const t = { from: id, to: a.to, give: a.give, get: a.get }, e = tradeProblem(S, t); if (e) return e
-    go(); S.trades = S.trades.filter(q => q.from !== id); const pick = s => ({ cash: s.cash, lots: s.lots.slice(), pass: s.pass || 0, ...(Object.keys(s.stay || {}).length ? { stay: { ...s.stay } } : {}) })
-    S.trades.push({ id: S.tid++, from: id, to: a.to, give: pick(a.give), get: pick(a.get), at: now }); ev(S, 'offer', { who: id, to: a.to }); return
+    const twin = [...S.trades, ...(S.nope && now - S.nope.at < 4000 ? [S.nope] : [])].find(q => q.from === a.to && q.to === id && alike(q.give, a.get) && alike(q.get, a.give)); if (twin) return S.trades.includes(twin) ? `${P(S, a.to).name} already offers you exactly that.` : 'You just turned exactly that down.' // nobody means to send somebody's own terms back to them. Phones from before version 23 did it when a thumb tapped twice
+    const re = S.trades.find(q => q.id === a.re && q.from === a.to && q.to === id) // the offer this one answers: it's off the table the moment there's a different one, not before
+    go(); S.trades = S.trades.filter(q => q.from !== id && q !== re); const pick = s => ({ cash: s.cash, lots: s.lots.slice(), pass: s.pass || 0, ...(Object.keys(s.stay || {}).length ? { stay: { ...s.stay } } : {}) })
+    S.trades.push({ id: S.tid++, from: id, to: a.to, give: pick(a.give), get: pick(a.get), at: now, r: S.round, ...(re ? { re: true } : {}) }); ev(S, 'offer', { who: id, to: a.to }); return
   }
   if (T === 'yes' || T === 'no') {
     const t = S.trades.find(q => q.id === a.id); if (!t) return 'That offer is gone.'
-    if (T === 'no') { if (t.to !== id && t.from !== id) return 'Not yours.'; go(); S.trades = S.trades.filter(q => q !== t); ev(S, ...t.to === id ? ['nope', { who: id, to: t.from }] : ['void', { from: id, to: t.to, back: true }]); return }
+    if (T === 'no') { if (t.to !== id && t.from !== id) return 'Not yours.'; go(); S.trades = S.trades.filter(q => q !== t); if (t.to === id) S.nope = { from: t.from, to: id, give: t.give, get: t.get, at: now }; ev(S, ...t.to === id ? ['nope', { who: id, to: t.from }] : ['void', { from: id, to: t.to, back: true }]); return }
     if (t.to !== id) return 'Not yours.'
     const e = tradeProblem(S, t); if (e) return e // it stays on the table: whoever is short may have the money again in a minute
     go(); S.trades = S.trades.filter(q => q !== t)
@@ -644,5 +648,5 @@ function board40(S) {
   const to = OLD36(), T = i => to[i], side = s => ({ ...s, lots: s.lots.map(T) })
   return { ...S, v: 4, news: [], paper: [], lots: Object.fromEntries(Object.entries(S.lots).map(([i, L]) => [T(+i), L])), players: S.players.map(p => ({ ...p, pos: T(p.pos) })), claims: (S.claims || []).map(c => ({ ...c, i: T(c.i) })), auction: S.auction && { ...S.auction, i: T(S.auction.i) }, trades: (S.trades || []).map(t => ({ ...t, give: side(t.give), get: side(t.get) })), ev: [], evMs: 0 }
 }
-export function view(S, pid) { const { rng, deck, bt, paper, ed, hist, tally, ...o } = S; if (S.phase === 'over') Object.assign(o, { hist, tally }); if (o.desk && o.desk.who !== pid) { const { a, n, ...d } = o.desk; o.desk = d } // only the person at the desk sees what's on it
+export function view(S, pid) { const { rng, deck, bt, paper, ed, hist, tally, nope, ...o } = S; if (S.phase === 'over') Object.assign(o, { hist, tally }); if (o.desk && o.desk.who !== pid) { const { a, n, ...d } = o.desk; o.desk = d } // only the person at the desk sees what's on it
   o.claims = S.claims.map(({ id, who, to, i, n }) => ({ id, who, to, i, n })); return o }

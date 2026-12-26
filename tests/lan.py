@@ -13,7 +13,7 @@ with sync_playwright() as p:
     a,c,d=phone('Ana'),phone('Bo'),phone('Cy')
     a.click('[data-a=lan]'); a.click('[data-a=lan-host]'); a.wait_for_selector('[data-a=lan-add]')
     def add(g,slow):
-        a.click('[data-a=lan-add]'); a.wait_for_selector('.qr'); a.wait_for_timeout(300); a.screenshot(path='/tmp/l1.png')
+        a.wait_for_timeout(420); a.click('[data-a=lan-add]'); a.wait_for_selector('.qr'); a.wait_for_timeout(300); a.screenshot(path='/tmp/l1.png')
         k=a.evaluate('__cl.inv.code'); print('code length',len(k),k[-50:])
         see(g,a); g.click('[data-a=lan]'); g.click('[data-a=lan-join]'); g.wait_for_selector('.qr',timeout=9000); g.wait_for_timeout(300); g.screenshot(path='/tmp/l2.png')
         time.sleep(slow); see(a,g); a.click('[data-a=lan-scan]')
@@ -26,7 +26,7 @@ with sync_playwright() as p:
         a.wait_for_timeout(120)
     a.wait_for_timeout(3000); s=[g.evaluate('({seq:__cl.S.seq,c:__cl.S.players.map(p=>p.cash)})') for g in (a,c,d)]; print(s); assert s[0]==s[1]==s[2]
     me=c.evaluate('__cl.you'); c.reload(); a.wait_for_timeout(16000); print('away',a.evaluate('__cl.S.players.map(p=>!!p.away)'))
-    a.evaluate('__cl.A.menu()'); a.click('[data-a=lan-add]'); a.wait_for_selector('.qr'); see(c,a); c.click('[data-a=lan]'); c.click('[data-a=lan-join]'); c.wait_for_selector('.qr'); see(a,c); a.click('[data-a=lan-scan]')
+    a.evaluate('__cl.A.menu()'); a.wait_for_timeout(420); a.click('[data-a=lan-add]'); a.wait_for_selector('.qr'); see(c,a); c.click('[data-a=lan]'); c.click('[data-a=lan-join]'); c.wait_for_selector('.qr'); see(a,c); a.click('[data-a=lan-scan]')
     c.wait_for_selector('#dock',timeout=15000); a.wait_for_selector('#dock',timeout=9000); c.wait_for_timeout(500); print('same seat',c.evaluate('__cl.you')==me, a.evaluate('__cl.S.players.map(p=>!!p.away)'))
     a.reload(); a.wait_for_selector('#dock'); print('host carries on, round',a.evaluate('__cl.S.round'))
     print('errors',errs); b.close()

@@ -15,7 +15,7 @@ with sync_playwright() as p:
         g.click('[data-a=join]'); g.fill('#cd',code); g.click('[data-a=join-go]'); g.wait_for_selector('.seat img >> nth=1')
     a.wait_for_selector('.seat img >> nth=2'); a.screenshot(path='/tmp/m1.png')
     # colour + options reach everyone
-    free=d.locator('[data-a=color]:not([disabled])').last; pick=int(free.get_attribute('data-c')); free.click(); a.click('[data-a=options]'); a.click('[data-a=opt][data-k=rounds][data-v="0"]'); a.wait_for_timeout(200); a.click('.sheet .fixed [data-a=shut]'); d.wait_for_timeout(300)
+    free=d.locator('[data-a=color]:not([disabled])').last; pick=int(free.get_attribute('data-c')); free.click(); a.click('[data-a=options]'); a.wait_for_timeout(420); a.click('[data-a=opt][data-k=rounds][data-v="0"]'); a.wait_for_timeout(200); a.click('.sheet .fixed [data-a=shut]'); d.wait_for_timeout(300)
     assert d.evaluate("__cl.S.opts.rounds")==0 and a.evaluate("__cl.S.players[2].c")==pick and len(set(a.evaluate('__cl.S.players.map(p=>p.tk)')))==3
     a.click('[data-a=start]'); [g.wait_for_selector('#dock') for g in (a,c,d)]
     def play(gs,secs):
@@ -39,21 +39,21 @@ with sync_playwright() as p:
         if a.query_selector('.acts [data-a=trade]:not([disabled])') and not a.query_selector('#card .dc') and not a.evaluate('__cl.busy'): break
         for g in (a,c,d): tapmain(g)
         a.wait_for_timeout(250)
-    a.click('.acts [data-a=trade]'); a.click('[data-a=t-who] >> nth=0'); 
-    a.click('[data-a=t-cash][data-k=give][data-n="1000"]:not([disabled])'); lots=a.query_selector_all('[data-a=t-lot][data-k=get]:not([disabled])')
+    a.click('.acts [data-a=trade]'); a.wait_for_timeout(420); a.click('[data-a=t-who] >> nth=0'); 
+    a.wait_for_timeout(420); a.click('[data-a=t-cash][data-k=give][data-n="1000"]:not([disabled])'); lots=a.query_selector_all('[data-a=t-lot][data-k=get]:not([disabled])')
     if lots: lots[0].click()
     a.screenshot(path='/tmp/m3.png'); a.click('[data-a=t-send]'); a.wait_for_timeout(900)
-    who=[g for g in (c,d) if g.query_selector('[data-a=yes]')]; print('offer reached',len(who)); 
-    if who: who[0].screenshot(path='/tmp/m4.png'); who[0].click('[data-a=yes]'); a.wait_for_timeout(1500); assert len(a.evaluate("__cl.S.trades"))==0
+    who=[g for g in (c,d) if g.query_selector('.pkd.ask')]; print('offer reached',len(who)); assert len(who)==1
+    if who: who[0].evaluate("document.querySelector('.pkd.ask').click()"); a.wait_for_timeout(500); who[0].screenshot(path='/tmp/m4.png'); who[0].evaluate("document.querySelector('.sheet [data-a=yes]').click()"); a.wait_for_timeout(1500); assert len(a.evaluate("__cl.S.trades"))==0
     # Cy's phone goes away; the computer takes over after a wait; Cy comes back in the same seat
     id=d.evaluate('__cl.you'); d.close(); a.wait_for_timeout(700); print('away',st(a)['away'])
     sq=st(a)['seq']; play((a,c),45); print('went on without Cy', st(a)['seq']-sq)
     d=None
-    e=phone('Cy2'); e.click('[data-a=join]'); e.fill('#cd',code); e.click('[data-a=join-go]'); e.wait_for_selector(f'.sheet [data-a=seat-me][data-id={id}]'); e.screenshot(path='/tmp/m5.png'); e.click(f'[data-a=seat-me][data-id={id}]'); e.click('[data-a=sit-me]'); e.wait_for_timeout(700); print('sat',e.evaluate('__cl.you')==id, st(a)['away'])
+    e=phone('Cy2'); e.click('[data-a=join]'); e.fill('#cd',code); e.click('[data-a=join-go]'); e.wait_for_selector(f'.sheet [data-a=seat-me][data-id={id}]'); e.screenshot(path='/tmp/m5.png'); e.wait_for_timeout(420); e.click(f'[data-a=seat-me][data-id={id}]'); e.wait_for_timeout(420); e.click('[data-a=sit-me]'); e.wait_for_timeout(700); print('sat',e.evaluate('__cl.you')==id, st(a)['away'])
     # reload = same seat
     c.reload(); c.wait_for_selector('#dock'); print('back', c.evaluate('__cl.you'))
     # wrong code
     w=phone('Nob'); w.click('[data-a=join]'); w.fill('#cd','ZZZZ'); w.click('[data-a=join-go]'); w.wait_for_timeout(900); print('wrong code:',w.inner_text('#toast'))
     # leave
-    c.evaluate('__cl.A.menu()'); c.click('[data-a=leave]'); c.click('[data-a=leave-now]'); a.wait_for_timeout(600); print('left',st(a)['bot'])
+    c.evaluate('__cl.A.menu()'); c.wait_for_timeout(420); c.click('[data-a=leave]'); c.wait_for_timeout(420); c.click('[data-a=leave-now]'); a.wait_for_timeout(600); print('left',st(a)['bot'])
     print('errors',errs); b.close()

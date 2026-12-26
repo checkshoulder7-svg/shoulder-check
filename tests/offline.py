@@ -5,4 +5,4 @@ with sync_playwright() as p:
     g.goto('http://localhost:8124/'); g.wait_for_function('navigator.serviceWorker.controller'); g.wait_for_timeout(800); c.set_offline(True)
     import subprocess; subprocess.run(['pkill','-f','serve.mjs site 8124'])
     g.reload(); g.fill('#nm','Sam'); g.click('[data-a=solo]'); g.click('[data-a=start]'); g.wait_for_selector('#dock'); print('offline game starts', e)
-    g.click('[data-a=menu]'); g.click('[data-a=leave]'); g.click('[data-a=leave-now]'); g.click('[data-a=new]'); g.wait_for_timeout(1500); print('online while offline:', g.inner_text('#toast')); b.close()
+    g.click('[data-a=menu]'); g.wait_for_timeout(420); g.click('[data-a=leave]'); g.wait_for_timeout(420); g.click('[data-a=leave-now]'); g.click('[data-a=new]'); g.wait_for_timeout(1500); print('online while offline:', g.inner_text('#toast')); b.close()

@@ -74,6 +74,15 @@ There were five ways to lose one, all found by reading an offer's whole path, al
 - "Take it" closed the screen even when the tap was never sent or the table said no. Now it stays until the table has answered (`send`, `settled`).
 - A closed offer couldn't be opened again. Now every unanswered one stays as a bar above the panel, and your own open offer hangs with the news at the top left, where it can be taken back.
 - Computers took theirs back after 15 s. Now it stays open until their next turn. An offer that can't happen any more is called off and both sides hear it (`prune`, event `void`). Being short of money doesn't end an offer.
+- Accidental trades (version 23, the owner: "check if there's a way players are accidentally doing trades"). There was. Offers opened by themselves, and the bottom of that screen lies on the Roll button: the first tap hit "Make a different offer", the second "Send the offer", which sent their own terms back to them, and a computer says yes to that at once. 18 double taps out of 18 ended in a trade nobody had chosen. On the Buy button one tap could accept or refuse. So now:
+  - An offer never opens by itself. It knocks (`offer` in sound.js, not the sound of your turn) and waits in the bar above the buttons.
+  - Yes takes a hold of 0.45 s (`HOLD`, shorter than a phone's own long press), and the hold is off if the terms change meanwhile. Screen readers and keyboards press it as usual.
+  - "Make a different offer" leaves theirs open until a different one is sent (`re`), and the same terms can't be sent back.
+  - A person's offer runs out after two rounds, or somebody could say yes to one that's long forgotten.
+  - For a moment after something opens, closes or turns up (`CALM`, `cardAt`, `mainAt`), taps meant for what was there before do nothing. That covers the Buy card and End turn too.
+  - A computer only waits 4 s for an answer before it plays on (it was 15), because its offer stays open until its next turn anyway.
+  - The table itself refuses what nobody can have meant: an answer within 0.7 s of an offer coming in (`READ` in room.js), and somebody's own terms sent back to them, up to 4 s after turning them down (`twin` in engine.js). That also covers phones still on an older page.
+  - `tests/slip.py` plays the accidents with real touches; it fails on version 22. `tests/oldslip.py OLD_SITE` does it with an older phone at a new table.
 
 ## The recap (version 16, my suggestion, the owner liked it)
 - "How it went" on the last screen. Lines in the players' own colours. Blue and purple are close for some eyes, so every line ends in that player's piece and tapping a name picks out one line. Sliding a finger along it shows any round. The city lights under the winner's line are only decoration.

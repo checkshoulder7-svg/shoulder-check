@@ -3,7 +3,7 @@
 // io = { conns(): [conn], save(data), wake(ms|null) }   conn = { id, send(obj), close(), setId(pid) }
 import * as G from './engine.js'
 
-const GONE = 45000, STEP = 120000, NUDGE = 20000, HALF = 432e5 // how long the table waits on somebody's turn: their connection dropped, or they switched to another app. After NUDGE the others can say "don't wait"
+const READ = 700, GONE = 45000, STEP = 120000, NUDGE = 20000, HALF = 432e5 // how long the table waits on somebody's turn: their connection dropped, or they switched to another app. After NUDGE the others can say "don't wait"
 export const SAYS = ['Nice one', 'Ouch', 'Pay up', 'Deal?', 'No chance', 'Your turn!', 'Lucky!', 'Good game', 'Laughing', 'Crying', 'Angry', 'Cool', 'Fire', 'Watching', 'Hmm', 'Out cold', 'Money', 'Party', 'Thumbs up', 'Thumbs down', 'Love', 'Poop'], FACES = 8 // up to FACES a sentence, after that a face alone. The pictures are in says.js, in the same order. Versions before 12 know only the first six
 
 // Who a friend is from one game to the next, for counting wins: made from their phone's own key, which itself is never shown to anybody
@@ -58,6 +58,7 @@ export class Room {
     if (m.t === 'say') { if (!(m.n >= 0 && m.n < SAYS.length) || now - (c.said || 0) < 700) return; c.said = now; for (const o of this.io.conns()) if (o.hi && (m.n < 6 || o.faces)) o.send({ t: 'say', who: c.id, n: m.n | 0 }); return }
     if (m.t === 'leave') { const pid = c.id; c.setId(null); this.left(pid, now); c.close(); return this.all(now) }
     if (m.t === 'a') {
+      const q = m.a && (m.a.t === 'yes' || m.a.t === 'no') && S.trades.find(t => t.id === m.a.id && t.to === c.id); if (q && now - q.at < READ) return c.send({ t: 'err', x: 'That offer only just came in. Have a look at it first.' }) // nobody reads that fast: it was a tap meant for something else (phones from before version 23 open offers right under the thumb)
       const e = G.act(S, c.id, m.a || {}, now)
       if (e) { c.send({ t: 'err', x: e }); return }
       if (m.a.t === 'kick') for (const o of this.io.conns()) if (o.id === m.a.id) { o.send({ t: 'bye', x: 'You were removed from the game.' }); o.setId(null); o.close() }
@@ -123,8 +124,8 @@ export class Room {
       const play = (soft, late) => () => { const m = late ? G.lateMove(S, w) : G.houseMove(S, w, soft); if (p.away && !p.bot && (!S.opts.day || m && m.t === 'roll')) this.cover(p); if (p.away && !p.bot && m && m.t === 'roll') p.missed = (p.missed || 0) + 1; let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
       const stay = S.claims.length && S.step !== 'buy' && !S.dues.length ? S.free + 350 + (S.seq * 137) % 1300 : 0 // hang around long enough for a landlord to notice
       // a computer player holds off while somebody reads its offer
-      const asked = S.trades.some(t => t.from === w && !t.late && !G.P(S, t.to).bot && !G.P(S, t.to).away) // it waits a while for the answer, then plays on, and the offer stays open until its next turn
-      if (p.bot) L.push([Math.max(stay, t0 + (asked ? 15000 : S.step === 'manage' ? 500 : 900)), () => { for (const t of S.trades) if (t.from === w) t.late = true; play(false)() }])
+      const asked = S.trades.some(t => t.from === w && !t.late && !G.P(S, t.to).bot && !G.P(S, t.to).away) // only for a moment: the offer waits in a bar and stays open until its next turn, so nobody has to hurry and nobody has to wait
+      if (p.bot) L.push([Math.max(stay, t0 + (asked ? 4000 : S.step === 'manage' ? 500 : 900)), () => { for (const t of S.trades) if (t.from === w) t.late = true; play(false)() }])
       else if (S.opts.day) { if (p.skip === this.turnKey()) L.push([Math.max(t0 + 1200, stay), play(true)]) } // nobody is ever hurried
       else if (p.away) L.push([Math.max(p.skip === this.turnKey() ? 0 : Math.min(p.away + (p.min ? STEP : GONE), S.clk ? S.clk.at : 1 / 0), t0 + 1200, stay), play(true)])
       else if (S.opts.timer) L.push([Math.max(S.clk ? S.clk.at : t0 + S.opts.timer * 1000, t0 + 900, stay), play(true, true)])
