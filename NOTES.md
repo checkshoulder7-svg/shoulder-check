@@ -83,7 +83,7 @@ There were five ways to lose one, all found by reading an offer's whole path, al
   - For a moment after something opens, closes or turns up (`CALM`, `cardAt`, `mainAt`), taps meant for what was there before do nothing. That covers the Buy card and End turn too.
   - A computer only waits 4 s for an answer before it plays on (it was 15), because its offer stays open until its next turn anyway.
   - The table itself refuses what nobody can have meant: an answer within 0.7 s of an offer coming in (`READ` in room.js), and somebody's own terms sent back to them, up to 4 s after turning them down (`twin` in engine.js). That also covers phones still on an older page.
-  - `tests/slip.py` plays the accidents with real touches; it fails on version 22. `tests/oldslip.py OLD_SITE` does it with an older phone at a new table.
+  - `tests/slip.py` plays the accidents with real touches; it fails on version 22. `tests/oldslip.py OLD_SITE` does it with an older phone at a new table. `tests/safaritrade.py` (under xvfb) says yes in Safari's engine, with taps and with long presses.
 
 ## The recap (version 16, my suggestion, the owner liked it)
 - "How it went" on the last screen. Lines in the players' own colours. Blue and purple are close for some eyes, so every line ends in that player's piece and tapping a name picks out one line. Sliding a finger along it shows any round. The city lights under the winner's line are only decoration.

@@ -17,6 +17,7 @@ class WK:
     def ajs(s,c,*a): return s.q('POST',s.s+'/execute/async',{'script':c,'args':list(a)})
     def find(s,css): return list(s.q('POST',s.s+'/element',{'using':'css selector','value':css}).values())[0]
     def click(s,css): s.q('POST',s.s+'/element/'+s.find(css)+'/click',{})
+    def actions(s,L): s.q('POST',s.s+'/actions',{'actions':L})
     def type(s,css,t): s.q('POST',s.s+'/element/'+s.find(css)+'/value',{'text':t})
     def shot(s,n): open(n,'wb').write(base64.b64decode(s.q('GET',s.s+'/screenshot')))
     def close(s):
