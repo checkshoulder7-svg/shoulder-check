@@ -51,13 +51,14 @@ const flutter = (L, turns) => { // flaps turn over a few letters before they sto
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const end = L.map(x => x.textContent)
   L.forEach((x, k) => { let n = end[k] ? turns(k) : 0; const turn = () => { x.textContent = n ? FLAPS[Math.random() * FLAPS.length | 0] : end[k]; x.animate && x.animate([{ transform: 'scaleY(.08)' }, { transform: 'none' }], 62); if (n--) setTimeout(turn, 66) }; if (n) turn() })
 }
+const flick = (b = 10) => { play('step'); buzz(b); if (sheet) drawSheet() } // a light switch: heard and felt, unless that's the one you just turned off
 const relabel = (b, t) => { if (!b.classList.contains('dep')) return void (b.textContent = t + '\u2026'); const L = [...b.querySelectorAll('i:not(.p) b')]; L.forEach((x, k) => { x.className = ''; x.textContent = (t[k] || '').toUpperCase().trim() }); flutter(L, k => 2 + k * .5 | 0) }
 const heroes = {}, hero = () => world ? heroes[piece.tk + ':' + piece.c] ||= world.portrait(piece.tk, piece.c, 420) : 'data:,'
-let opened = false
+let opened = false; const city = () => { if (world) { world.pause(false); world.unparty(); world.mode('home'); world.hot(-1); world.clearDice(); world.sync(DEMO, true) } }
 function home() {
   store.set('in', undefined); inAt = 0
   leaveCam(); screen = 'home'; S = D = null; you = null; sheet = null; queue = []; acting = false; note = ''
-  if (world) { world.pause(false); world.unparty(); world.mode('home'); world.hot(-1); world.clearDice(); world.sync(DEMO, true) }
+  city()
   const solo = store.get('solo'), last = store.get('last'), lan = store.get('lan'), ok = g => g && g.S && G.upgrade(g.S).v === G.PROTO && g.S.phase === 'play'
   const again = [last && Date.now() - last.at < 6 * 864e5 && last.v >= 3 ? ['re-online', `Back to ${last.code}`, 'back', `Back to game ${last.code}`] : null, ok(lan) ? ['re-lan', 'Wi-Fi game', 'back', 'Carry on hosting the Wi-Fi game'] : null, ok(solo) ? ['re-solo', 'Carry on', 'back', `Carry on against the computer, round ${solo.S.round}`] : null].filter(Boolean)
   const L = [...again, ['new', 'Play online', 'world'], ['join', 'Enter a code', 'key'], ['lan', 'Same Wi-Fi', 'wifi'], ['solo', 'Vs computer', 'bot', 'Play against the computer']]
@@ -76,6 +77,7 @@ function joinPage(code = '') { // the code goes up on the same board, one letter
   screen = 'join'
   page('Join a game', `${name ? '' : `<label class="plate"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off" autocapitalize="words" spellcheck="false">${icon('pen')}</label>`}<div class="deps"><label class="cflaps">${'<i><b></b></i>'.repeat(4)}<input id="cd" maxlength="4" aria-label="Four-letter code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${code}"></label>${dep(['join-go', 'Join', 'next'], true)}</div>
   <p class="muted" style="line-height:1.4;text-align:center">The four letters are on your friend\u2019s screen.</p>`, 'home', 'city')
+  const cd = $('#cd'), end = () => cd.setSelectionRange(4, 4); cd.addEventListener('click', end); cd.addEventListener('focus', () => setTimeout(end)) // the real field can't be seen, so letters always go on, and come off, at the end
   codeFlaps(); $(code && !name ? '#nm' : '#cd').focus()
 }
 function codeFlaps() { const v = $('#cd').value; $$('.cflaps i').forEach((x, k) => { const b = x.firstChild, c = v[k] || ''; x.className = k === Math.min(v.length, 3) ? 'cur' : ''; if ((b.dataset.c || '') === c) return; b.dataset.c = c; b.className = c === 'W' || c === 'M' ? 'w' : ''; b.textContent = c; if (c) flutter([b], () => 1) }) }
@@ -89,7 +91,10 @@ const on = {
     else if (m.t === 'say') said(m)
     else if (m.t === 'note') tell(m.x)
     else if (m.t === 'missed') tell(m.n > 1 ? `The computer played ${m.n} rolls for you while you were away.` : 'The computer rolled for you while you were away.')
-    else if (m.t === 'none') { quit(); store.set('last', undefined); joinPage(); tell('No game has that code. Check the letters with your friend.') }
+    else if (m.t === 'none') { // a slip in the code keeps its letters, to put right, and doesn't cost you the game you were in
+      const c = link ? link.code : '', l = store.get('last'); quit(); if (l && l.code === c) { store.set('last', undefined); home(); return tell('That game isn\u2019t there any more.') }
+      joinPage(c); tell('No game has that code. Check the letters with your friend.')
+    }
     else if (m.t === 'old') { // the two sides are on different versions of the rules
       const c = link && link.kind === 'online' && link.code; quit(); home()
       if (m.newer && c) { store.set('next', { code: c, at: Date.now(), v: G.PROTO }); tell('There\u2019s a newer version of the game. Getting it now.'); window.clUpdate && window.clUpdate(true) } // the page swaps itself, then goes straight to that game
@@ -109,7 +114,7 @@ async function bell() {
   if (notify.on) { await notify.stop(); if (link) link.send({ t: 'push', s: null }); tell('Notifications are off.') }
   else {
     const l = link, r = await notify.start(SERVER); store.set('asked', true)
-    if (r.on) { if (l && l === link && l.kind === 'online') l.send({ t: 'push', s: r.on }); tell('You\u2019ll hear when it\u2019s your turn.') } else tell(r === 'blocked' ? 'Notifications are blocked. Allow them for Nightopoly in your phone\u2019s settings.' : r === 'failed' ? 'That didn\u2019t work. Check your connection and try again.' : 'No problem. You can turn them on later in the menu.')
+    if (r.on) { if (l && l === link && l.kind === 'online') l.send({ t: 'push', s: r.on }); tell('You\u2019ll hear when it\u2019s your turn.') } else tell(r === 'blocked' ? 'Notifications are blocked. Allow them for Nightopoly in your phone\u2019s settings.' : r === 'failed' ? 'That didn\u2019t work. Check your connection and try again.' : 'No problem. You can turn them on later in the settings.')
   }
   if (sheet && sheet.k === 'bell') shut(); else if (sheet) drawSheet(); if (screen === 'lobby') lobby()
 }
@@ -614,7 +619,7 @@ const A = {
   leave() { if (screen === 'lobby' && link.kind === 'solo') return A['leave-now'](); open({ k: 'sure', t: 'Leave the game?', x: link.kind === 'solo' ? 'It\u2019s saved. You can carry on from the opening screen.' : link.kind === 'lan' && link.room ? 'This phone is hosting, so the game stops for everyone. It\u2019s saved here if you want to carry on.' : screen === 'lobby' ? 'You can come back with the same code.' : link.kind === 'online' ? 'The computer plays your turns until you come back. A friend who comes in late can take over for you, though.' : 'The computer plays your turns from here.', no: 'Stay', yes: 'Leave', a: 'leave-now' }) },
   'leave-now'() { const k = link && link.kind, ph = S && S.phase; if (k === 'online' || k === 'guest') { link.send({ t: 'leave' }); if (ph !== 'play') store.set('last', undefined) } const end = ph !== 'play'; quit(end); if (end && (k === 'solo' || k === 'lan')) store.set(k, undefined); app._h = null; home() },
   player: b => open({ k: 'player', id: b.dataset.id }), lots: () => open({ k: 'lots' }), menu: () => open({ k: 'menu' }), log: () => open({ k: 'log' }), saymenu: () => open({ k: 'say' }), seats: () => open({ k: 'seats' }), sit: b => { link.send({ t: 'sit', id: b.dataset.id, name }); shut() }, 'seat-me': b => open({ k: 'seats', me: b.dataset.id }), 'sit-me': b => { link.send({ t: 'sit', id: b.dataset.id, name, me: true }); shut() },
-  say: b => { link.send({ t: 'say', n: +b.dataset.n }); shut() }, sound: () => { sound.set(!sound.on); drawSheet() }, bell, 'bell-no': () => { store.set('asked', true); shut() }, music: () => { music.set(!music.on); if (sheet) drawSheet() }, buzz: () => { haptic.set(!haptic.on); buzz([30, 40, 30]); drawSheet() }, async tellthem() { const c = G.cur(D), t = `${c.name}, it\u2019s your turn in Nightopoly (game ${link.code}).`; if (navigator.share) { try { await navigator.share({ text: t }); return } catch (e) { if (e.name === 'AbortError') return } } await copy(t); tell('Copied. Paste it to them.') }, nudge: b => { link.send({ t: 'nudge', id: b.dataset.id }); b.disabled = true }, fillup: () => { Promise.resolve(fillUp()).then(() => setTimeout(() => sheet && drawSheet(), 400)) }, update, full: () => { if (!canFull()) return tell('The app always fills the screen.'); const v = !isFull(); store.set('full', v); Promise.resolve(setFull(v)).then(() => setTimeout(() => { if (sheet && sheet.k === 'menu') drawSheet() }, 120)) }, follow: () => { follow = !follow; store.set('follow', follow); drawSheet(); aimCam() }, shut,
+  say: b => { link.send({ t: 'say', n: +b.dataset.n }); shut() }, sound: () => { sound.set(!sound.on); flick() }, bell, 'bell-no': () => { store.set('asked', true); shut() }, music: () => { music.set(!music.on); flick() }, buzz: () => { haptic.set(!haptic.on); flick([30, 40, 30]) }, async tellthem() { const c = G.cur(D), t = `${c.name}, it\u2019s your turn in Nightopoly (game ${link.code}).`; if (navigator.share) { try { await navigator.share({ text: t }); return } catch (e) { if (e.name === 'AbortError') return } } await copy(t); tell('Copied. Paste it to them.') }, nudge: b => { link.send({ t: 'nudge', id: b.dataset.id }); b.disabled = true }, fillup: () => { Promise.resolve(fillUp()).then(() => setTimeout(() => sheet && drawSheet(), 400)) }, update, full: () => { if (!canFull()) return tell('The app always fills the screen.'); const v = !isFull(); store.set('full', v); Promise.resolve(setFull(v)).then(() => setTimeout(() => { if (sheet && sheet.k === 'menu') drawSheet() }, 120)) }, follow: () => { follow = !follow; store.set('follow', follow); flick(); aimCam() }, shut,
   look() { $('#over').innerHTML = `<div class="solo">${btn('standings', 'Back to the standings', 'hot')}</div>`; if (world) { world.unparty(); world.insets(0, 20, 0, 90); world.setTop(false, true); world.mode('play'); world.sync(D, true) } }, standings: () => { $('#over').innerHTML = ''; over() }, again: () => go({ t: 'again' }),
   recap: () => open({ k: 'recap' }), 'r-one': b => { if (!ch) return; ch.one = ch.one === b.dataset.id ? null : b.dataset.id; play('step'); readChart() },
   paper: b => { const n = D.news[+b.dataset.i]; if (n) { play('card'); open({ k: 'paper', n, i: 'n' + b.dataset.i }) } },
@@ -645,7 +650,8 @@ home(); if (!q && !was && mid && Date.now() - mid.at < (mid.k === 'online' && (s
 const to = q || was; if (to && /^[A-Za-z]{4}$/.test(to)) { const c = to.toUpperCase(); if (name) goOnline(c); else joinPage(c) }
 Promise.race([Promise.all(['550 40px "Big Shoulders"', '400 40px "Overpass Variable"'].map(f => document.fonts.load(f))), wait(2500)]).catch(() => {}).then(() => {
   try { world = makeWorld(cv, { tap: tapped, onView }) } catch (e) { console.warn('no 3D here, using the flat board', e); world = makeFlat(cv, { tap: tapped }) }
-  app._h = null; if (screen === 'home') { const v = $('#nm') && $('#nm').value, f = document.activeElement && document.activeElement.id === 'nm'; home(); if (v) $('#nm').value = v; if (f) $('#nm').focus() } else if (screen === 'lobby') { screen = 'wait'; lobby() } else if (screen === 'game') openGame(); else world.pause(true)
+  // the board of choices was already up while the city was being built, so only the piece is missing: it drops onto the board
+  app._h = null; if (screen === 'home') { city(); $('.mypic').classList.add('drop'); $('.mypic img').src = hero(); measure(true); if (sheet) drawSheet() } else if (screen === 'lobby') { screen = 'wait'; lobby() } else if (screen === 'game') openGame(); else world.pause(true)
   requestAnimationFrame(() => requestAnimationFrame(() => cv.classList.add('on')))
 })
 if (window.CL_TEST) window.__said = said, window.__cl = { get D() { return D }, get S() { return S }, get you() { return you }, get link() { return link }, get screen() { return screen }, set(s, o = {}) { S = s; D = clone(s); acting = false; note = o.note || ''; if (world) world.sync(D, true); render(); measure(true); aimCam() }, A, G, get inv() { return inv }, get busy() { return busy }, open, get scan() { return scan }, R, get world() { return world }, get sheet() { return sheet }, step, shut }
