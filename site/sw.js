@@ -1,4 +1,4 @@
-const C = 'corner-lot-05e20b706eae', F = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png']
+const C = 'corner-lot-ff4cbfb7636a', F = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png']
 addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.all(F.map(f => fetch(new Request(f, { cache: 'reload' })).then(r => { if (!r.ok) throw 0; return c.put(f, r) })))).then(() => skipWaiting())))
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('corner-lot-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())))
 addEventListener('fetch', e => {

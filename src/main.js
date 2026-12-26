@@ -442,8 +442,8 @@ function unpark(b) { const id = b && b.dataset && +b.dataset.id; if (!id && !par
 function drawPark() {
   const el = $('#park'); if (!el || !D) return
   if (parked && (D.phase !== 'play' || !picks || !G.P(D, picks.to) || G.P(D, picks.to).out)) parked = null
-  const few = s => [s.cash ? m$(s.cash) : '', ...s.lots.map(i => B[i].n), s.pass ? 'a customs pass' : '', ...Object.keys(s.stay || {}).map(g => `${stays(s.stay[g])} in ${G.GROUPS[g]}`)].filter(Boolean).join(', ') || 'nothing yet'
-  const bar = (o, t, get, give, id) => `<div class="panel pkd${id ? ' ask' : ''}" data-a="unpark"${id ? ` data-id="${id}"` : ''} role="button" aria-label="Bring the trade back"><i class="grab"></i>${img(o)}<span class="n">${t}<small>You get ${few(get)}. You give ${few(give)}.</small></span><button class="iconb flat" data-a="unpark"${id ? ` data-id="${id}"` : ''} aria-label="Bring it back">${icon('up')}</button></div>`
+  const few = s => [s.cash ? m$(s.cash) : '', ...s.lots.map(i => B[i].n), s.pass ? 'a customs pass' : '', ...Object.keys(s.stay || {}).map(g => `${stays(s.stay[g])} in ${G.GROUPS[g]}`)].filter(Boolean).join(', ')
+  const bar = (o, t, get, give, id) => `<div class="panel pkd${id ? ' ask' : ''}" data-a="unpark"${id ? ` data-id="${id}"` : ''} role="button" aria-label="Bring the trade back"><i class="grab"></i>${img(o)}<span class="n">${t}<small>You get ${few(get) || (id ? 'nothing' : 'nothing yet')}. You give ${few(give) || (id ? 'nothing' : 'nothing yet')}.</small></span><button class="iconb flat" data-a="unpark"${id ? ` data-id="${id}"` : ''} aria-label="Bring it back">${icon('up')}</button></div>`
   const L = sheet ? [] : waiting().filter(t => told.has(tkey(t))).slice(-2)
   put(el, L.map(t => { const o = G.P(D, t.from); return bar(o, `${esc(o.name)}\u2019s offer`, t.give, t.get, t.id) }).join('') + (parked && !sheet ? bar(G.P(D, picks.to), `Trade with ${esc(G.P(D, picks.to).name)}`, picks.get, picks.give) : '')); placePeek()
 }
