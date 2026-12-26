@@ -49,6 +49,7 @@ Sets: the two on a side never share a similar colour with each other or with the
 - Whoever is out runs the news. Two headlines are always on their desk (`S.desk`), and they pick one whenever they like. It's printed when the next round starts, or when somebody lands on Late news, whichever comes first. Nobody waits for them, except for up to 14 s (`DESK`) when somebody has just landed there and nothing is picked. Several people take turns. Computers and people who are away never get the desk, and there is none in an all-day game.
 - Only landing on Late news would have been too little: 1 to 4 picks a game, none in a third of three-player games. An edition every round gives about 10. To keep games from dragging on, an edition at the start of a round lasts for that round only (`brief`), the pair on the desk is always one that slows somebody down and one that heats things up (`BRAKE`, `HEAT`), and once two players are left it's all heat. Measured in `tests/desk.mjs`: 33 rounds with it, 32 without.
 - The others' phones never receive what's on the desk (`view`).
+- What's still going on in the news hangs under the players' cards, top left (version 18, the owner asked; it used to be above the panel at the bottom). Sideways that is the right-hand column, because the board fills the left. On short phones it's one row without the time left.
 - Tapping a news item on the screen brings its front page back (the owner asked): `paper` in main.js, the words are kept in `S.news`.
 
 ## Free stays (version 16, my suggestion, the owner liked it)
