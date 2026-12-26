@@ -108,7 +108,7 @@ export const ROUNDS = [15, 25, 40, 0], CASH = [15000, 20000, 30000]
 // Rent has to be asked for. A visitor can't end their turn for this long after landing, so a landlord always has a fair chance.
 export const GRACE = 2800 // how long a landlord always gets to notice, before the visitor may move on
 export const TIMES = [0, 30, 60, 120] // seconds for a whole turn
-export const defaults = () => ({ rounds: 0, /* to the end, unless the host changes it (the owner asked) */ auction: true, pot: false, timer: 0, day: false, /* all day: it waits for everybody, however long they take */ ask: true, cash: START_CASH })
+export const defaults = () => ({ rounds: 0, /* to the end, unless the host changes it (the owner asked) */ auction: true, pot: false, timer: 0, day: false, /* all day: it waits for everybody, however long they take */ ask: true, desk: true, /* whoever is out runs the news (the owner: "make it an option, some people don't like it"). Games from before version 22 don't say, and have it */ cash: START_CASH })
 
 function rnd(S) { // mulberry32, kept in the state so a saved game carries on the same way
   let t = (S.rng = (S.rng + 0x6d2b79f5) | 0)
@@ -254,7 +254,7 @@ function mail(S, p) {
 // there are always two headlines on it, and they pick one whenever they like. It goes to print when the next round starts, or when somebody lands on Late news, whichever comes first.
 // Nobody waits for them, except when somebody has just landed there and nothing is picked yet. Several take turns, whoever went out first begins. In an all-day game the computer does it all.
 const BRAKE = ['dark', 'storm', 'strike', 'grant'], HEAT = ['party', 'check', 'cheap'] // one of each on the desk: slow somebody down, or turn up the heat. Once only two are left it's all heat, or the longest games would get longer still (tests/desk.mjs)
-const editors = S => S.opts.day ? [] : S.players.filter(q => q.out && !q.bot && !q.away).sort((a, b) => b.rank - a.rank)
+const editors = S => S.opts.day || S.opts.desk === false ? [] : S.players.filter(q => q.out && !q.bot && !q.away).sort((a, b) => b.rank - a.rank)
 function openDesk(S) {
   const E = editors(S), d = S.desk; if (d) S.paper.unshift(...d.a.map(o => o.j)); S.desk = null; if (!E.length || S.phase !== 'play') return
   const calm = alive(S).length === 2 ? BRAKE : [], a = draw(S, calm), b = a && (draw(S, calm.length ? [...calm, a.k] : BRAKE.includes(a.k) ? BRAKE : HEAT, [a.j]) || draw(S, [...calm, a.k], [a.j])); if (!b) { if (a) S.paper.push(a.j); return }
@@ -416,7 +416,7 @@ function move(S, id, a, now) {
       if (CASH.includes(o.cash)) S.opts.cash = o.cash
       if (TIMES.includes(o.timer)) { S.opts.timer = o.timer; if (o.timer) S.opts.day = false }
       if (typeof o.day === 'boolean') { S.opts.day = o.day; if (o.day) S.opts.timer = 0 }
-      for (const k of ['auction', 'pot', 'ask']) if (typeof o[k] === 'boolean') S.opts[k] = o[k]
+      for (const k of ['auction', 'pot', 'ask', 'desk']) if (typeof o[k] === 'boolean') S.opts[k] = o[k]
       return
     }
     if (T === 'bot') { if (S.players.length >= MAXP) return 'Six players is the most.'; go(); const free = BOTS.filter(n => !S.players.some(q => q.name === n)); let k = 1; while (P(S, 'b' + k)) k++; return addPlayer(S, 'b' + k, free[0], true) }
