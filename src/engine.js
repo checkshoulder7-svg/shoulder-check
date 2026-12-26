@@ -133,9 +133,11 @@ export const mortValue = i => BOARD[i].p / 2
 export const clearCost = i => Math.ceil(BOARD[i].p * .055) * 10
 export const sellValue = i => BOARD[i].b / 2
 
-// In a last-one-standing game rents climb after round 15 and paydays stop after round 30, so it always gets there.
+// In a last-one-standing game rents climb after round 15, and that is what ends it. Paydays only stop after round 60, for the rare game that won't end.
+// Until version 16 they stopped after round 30. The owner's friends took it for a bug, and in simulations it made no difference: four players finish around round 33 either way.
+export const LASTPAY = 60
 export const climb = S => S.opts && !S.opts.rounds && S.round > 15 ? 1 + .5 * Math.ceil((S.round - 15) / 5) : 1
-export const payday = S => !S.opts.rounds && S.round > 30 ? 0 : PAYDAY
+export const payday = S => !S.opts.rounds && S.round > LASTPAY ? 0 : PAYDAY
 export const newsOn = (S, i) => { const o = S.lots[i] && S.lots[i].o; return (S.news || []).filter(n => n.k === 'strike' ? n.who === o : n.g !== undefined && BOARD[i].g === n.g) } // what's in the news about a city right now
 const swing = (S, i) => newsOn(S, i).reduce((m, n) => n.k === 'party' ? m * 2 : 0, 1)
 export const rent = (S, i, sum) => Math.round(baseRent(S, i, sum) * climb(S) * swing(S, i) / 10) * 10
@@ -304,7 +306,7 @@ function nextTurn(S) {
   S.dbl = 0; S.dice = null; S.step = 'roll'
   let k = S.turn
   let begin = false; do { k++; if (k >= S.players.length) { k = 0; begin = true; mark(S); S.round++ } } while (S.players[k].out)
-  if (k <= S.turn && climb(S) > 1 && S.round % 5 === 1) { say(S, `Everyone\u2019s rents are now \u00d7${climb(S)}`); ev(S, 'climb', { n: Math.round((climb(S) - 1) * 100), stop: S.round === 31 }) }
+  if (k <= S.turn && climb(S) > 1 && S.round % 5 === 1) { say(S, `Everyone\u2019s rents are now \u00d7${climb(S)}`); const stop = S.round === LASTPAY + 1; if (stop) say(S, 'No more paydays from here on'); ev(S, 'climb', { n: Math.round((climb(S) - 1) * 100), stop }) }
   if (S.opts.rounds && S.round > S.opts.rounds) { S.round = S.opts.rounds; return finish(S) }
   S.news = S.news.filter(n => S.round <= n.till)
   if (begin && editors(S).length) { if (S.desk && S.desk.n >= 0) press(S, null, true); else openDesk(S) } // a new round, a new edition
