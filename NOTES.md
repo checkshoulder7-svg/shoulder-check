@@ -30,6 +30,14 @@ Pieces stand still (version 13): one fixed spot and size per square and per numb
 Trades (version 12, the owner asked for something more compact on a phone held upright): what you get and what you give stand next to each other, each city a slim row with a small picture, boxed by set, with one small line for who has the rest of the set (`slim` in main.js). No marker behind a name there means it's for sale.
 Sets: the two on a side never share a similar colour with each other or with the next side. Every list, trade and card uses the set's colour for outlines, and shows who has the rest of the set. Tapping a city opens a small card (owner, what's built, rent, next step, the set) without covering the board.
 
+## The opening screen and the settings (version 20, the owner: "clean up the settings tab and the homepage, they look a little too webpagey. Add a vibration switch to the settings too")
+- Home is a title screen. The choices hang on a departures board, the same split-flap signs people's messages come up on (`dep`, `.deps`): 12 letters a row at most (`COLS`), so a new choice needs a short name, and W and M are squeezed because they don't fit a flap. The first row is lit and is always the likeliest thing: back to your game if there is one, otherwise Play online. Your piece stands on top of the board with your name beside it, not in a form field. Letters flutter and the title's lamps come on once per visit (`opened`), never on the way back from a game.
+- Top row: the version (tap it to look for a new one), Install if it isn't yet, How to play, Settings.
+- Settings are a house at night (`.house`): upstairs every window is a switch, lit when it's on; downstairs are the doors to everything else. The same sheet on the opening screen and in a game, where it also has the game code, what's happened, the link and Leave. It fits without scrolling down to 320x568 and 568x320.
+- Join and Same Wi-Fi are on the same board (`page(..., 'city')`). The four letters of a code sit at the top because the keyboard takes the bottom half; the real field lies over the flaps, invisible.
+- Vibration has its own switch (`haptic` in sound.js, key `cl.buzz`). Until version 19 it silently went with the sounds, so whoever had those off starts with it off. Browsers on iPhones can't vibrate at all, so there is no switch there.
+- `tests/home.py` (eleven sizes with one to three games to go back to, every switch, vibration with and without sounds, the code flaps).
+
 ## Stepping away (version 11, the owner asked: "a lot of games disconnect you when you minimize")
 - A phone says when it is switched away from and when it is back (`away`, `here`). The others see it at once ("stepped away for a moment"). On that person's turn the table waits 2 minutes (45 s if the connection just died), and after 20 s the others get a "Don't wait" button. The person is told if the computer rolled for them.
 - Online: on coming back the line is tested straight away and rebuilt within 2.5 s if it is dead.
@@ -41,7 +49,7 @@ Sets: the two on a side never share a similar colour with each other or with the
 ## Who is in which seat (version 15, the owner: "the take a seat feature is confusing, it should clearly show when the computer is playing for a player so it doesn't look like you're stealing someone's seat")
 - A seat is one of: a person who is here; away (`away`, and `min` if they only switched apps); away with the computer covering (`auto`); left on purpose, computer playing (`bot` and `was`); computer from the start (`bot`).
 - On the table a small robot stands beside the name of everybody the computer is playing for ("for Bob" when it's a person's seat), except against the computer, where that would be everyone. The waiting room uses the same robot. The words are always "the computer", never "the house".
-- Everybody is told, and it goes into "So far": somebody left, the computer starts covering, somebody is back, somebody takes over from the computer (`note`, `cover` in room.js).
+- Everybody is told, and it goes into "What’s happened": somebody left, the computer starts covering, somebody is back, somebody takes over from the computer (`note`, `cover` in room.js).
 - Coming in late (`joinSheet` in main.js): seats the computer plays are free, "Take over". Friends who are only away are listed apart as kept, and "That's me" asks once more. Their own phone always keeps its key to the seat, so nobody can take it for good, and a seat with somebody in it can't be taken at all (`sit` in room.js).
 - `tests/seats.mjs` (every case), `tests/seats.py WxH` (four phones), `tests/mixed.py OLD_SITE` (phones still on the version before; only when `PROTO` stays the same. Otherwise they update themselves in the middle of the game, `tests/moveon.py`).
 
@@ -81,7 +89,7 @@ There were five ways to lose one, all found by reading an offer's whole path, al
 - `tests/push.py` (a stand-in service that opens them with other people's code), `tests/emoji.py WxH`, `tests/pushreal.js` (through Mozilla's real service, from a temporary Worker).
 
 ## Music and host (version 11, the owner asked for both)
-- `music.js`: a slow, soft jazz trio the phone makes up as it goes (electric piano, bass, brushes, a little vibraphone). Original, nothing to download. It starts with the first tap, has its own switch (opening screen and menu, separate from the other sounds), is quiet the moment you switch away. `band(ac, out, rnd)` can also play into an OfflineAudioContext, which is how it was measured. Nobody here has heard it, only measured it.
+- `music.js`: a slow, soft jazz trio the phone makes up as it goes (electric piano, bass, brushes, a little vibraphone). Original, nothing to download. It starts with the first tap, has its own switch (in the settings, separate from the other sounds), is quiet the moment you switch away. `band(ac, out, rnd)` can also play into an OfflineAudioContext, which is how it was measured. Nobody here has heard it, only measured it.
 - Going offline or minimizing never changes who is host. Only leaving on purpose passes it on. `tests/host.mjs`.
 
 ## Updates

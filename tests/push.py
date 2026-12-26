@@ -34,7 +34,7 @@ if __name__=='__main__':
             tap(a,'.two [data-a=bell]'); time.sleep(1.5); ok(a.js("__cl.S.players.find(p=>p.id===__cl.you).bell===true&&!!document.querySelector('.two .on')"),'switched on in the setup screen'); ok('8790' not in z.js("JSON.stringify(__cl.S)"),'nobody else is told the address')
             tap(a,'[data-a=start]'); [x.g.wait_for_selector('#dock') for x in (a,z)]; time.sleep(1.5)
             if day: ok(z.js("!!document.querySelector('.sheet [data-a=bell]')") and not a.js("!!document.querySelector('.sheet')"),'the one without them is asked once, the other is not'); tap(z,'.sheet [data-a=bell]'); time.sleep(1.2); ok(z.js("!document.querySelector('.sheet')&&__cl.S.players.every(p=>p.bell)"),'yes, notify me')
-            else: z.js("__cl.A.menu()"); time.sleep(.3); tap(z,'.sheet [data-a=bell]'); time.sleep(1.2); ok(z.js("document.querySelector('.sheet [data-a=bell]').innerText").endswith('on'),'switched on in the menu'); z.js("__cl.shut()")
+            else: z.js("__cl.A.menu()"); time.sleep(.3); tap(z,'.sheet [data-a=bell]'); time.sleep(1.2); ok(z.js("document.querySelector('.sheet [data-a=bell]').innerText").endswith('On'),'switched on in the settings'); z.js("__cl.shut()")
             ok(not got,'nothing is sent while they are looking'); m,o=(a,z) if a.js("__cl.S.players[__cl.S.turn].id===__cl.you") else (z,a); o.away(); time.sleep(1); ok(not got,'nor for switching away')
             for _ in range(80):
                 if not m.js("__cl.S.players[__cl.S.turn].id===__cl.you"): break

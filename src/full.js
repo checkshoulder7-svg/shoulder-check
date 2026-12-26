@@ -14,7 +14,7 @@ export function keepFull(start, changed) { // start: true or false if the player
   if (typeof start === 'boolean') want = start && !app; told = changed || told
   // a browser only allows this right after a tap, so the first tap does it, and so does the first one after coming back
   let last = 0; const go = e => {
-    if (!want || !canFull() || Date.now() - last < 700 || e.target.closest && e.target.closest('input,[data-a=full]')) return; last = Date.now()
+    if (!want || !canFull() || Date.now() - last < 700 || e.target.closest && e.target.closest('input,label,[data-a=full]')) return; last = Date.now()
     if (!isFull()) fill(); else if (cut() && !tried) { tried = true; fill() } // some phones never hand over the strip by the camera, so ask once each time, not at every tap
   }
   addEventListener('click', go, true); addEventListener('pointerup', e => { if (e.pointerType === 'touch' && e.target.id === 'cv') go(e) }, true) // turning the board with a finger is no click, but it counts

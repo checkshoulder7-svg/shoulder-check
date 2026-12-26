@@ -30,4 +30,7 @@ const S = {
   deal: () => { note(523, 0, .15); note(659, .08, .15); note(784, .16, .25) }, win: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .12, .4, .12, 'triangle')), out: () => { note(294, 0, .3); note(220, .2, .3); note(165, .4, .5) }, say: () => note(880, 0, .06, .06)
 }
 export const play = (n, ...a) => { if (on && S[n]) S[n](...a) }
-export const buzz = p => { if (on && navigator.vibrate) try { navigator.vibrate(p) } catch {} }
+// Vibration has its own switch (the owner asked). Until version 19 it went with the sounds, so whoever had those off keeps it off until they say otherwise. iPhones can't do it at all, and there the switch isn't shown
+let shake = store.get('buzz'); if (shake === undefined) store.set('buzz', shake = on)
+export const haptic = { can: !!navigator.vibrate && matchMedia('(any-pointer:coarse)').matches, get on() { return shake }, set(v) { shake = v; store.set('buzz', v) } }
+export const buzz = p => { if (shake && navigator.vibrate) try { navigator.vibrate(p) } catch {} }

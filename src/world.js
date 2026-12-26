@@ -180,7 +180,7 @@ export function makeWorld(cv, { tap, low, onView } = {}) {
   const aim = () => {
     if (!low3) return; const tall = W.h > W.w, ox = W.w / 2 - (rect.l + (W.w - rect.l - rect.r) / 2), oy = W.h / 2 - (rect.t + (W.h - rect.t - rect.b) / 2), at = (d, f, o) => Object.assign(goal, { x: 0, y: 0, z: 0, w: 0, ox, oy, s: d * Math.tan(f * rad), f }, o)
     if (mode === 'home') { // the skyline stands between the name of the game and the buttons
-      const h = PEAK[1] * SKY, hi = tall ? rect.t + 16 : 18, lo = tall ? W.h - rect.b + 46 : W.h - 6, u = Math.min((lo - hi) / h, (tall ? W.w : W.w - rect.r) / (tall ? 5 : 6.6)), mid = hi + (lo - hi - u * h) * .5 + u * h * .5, f = 42; at(W.h / (2 * u) / Math.tan(f * rad), f, { y: h / 2, p: .15, ox: tall ? 0 : W.w / 2 - (W.w - rect.r) / 2, oy: W.h / 2 - mid }) }
+      const h = PEAK[1] * SKY, hi = tall ? rect.t + 16 : Math.max(18, rect.t - W.h * .06), lo = tall ? W.h - rect.b + 46 : W.h - 6, u = Math.min((lo - hi) / h, (tall ? W.w : W.w - rect.r) / (tall ? 5 : 6.6)), mid = hi + (lo - hi - u * h) * .5 + u * h * .5, f = 42; at(W.h / (2 * u) / Math.tan(f * rad), f, { y: h / 2, p: .15, ox: tall ? 0 : W.w / 2 - (W.w - rect.r) / 2, oy: W.h / 2 - mid }) }
     else if (mode === 'lobby') { const [x, z] = spot(0); at(tall ? 8.8 : 7.4, 30, { x: x + .25, y: .42, z, p: .31, w: -.42 }) }
     else if (mode === 'over') { const fh = W.h - rect.t - rect.b, fw = W.w - rect.l - rect.r; at(3.1 * W.h / (2 * Math.min(fh, fw)) / Math.tan(34 * rad), 34, { x: PEAK[0], y: PEAK[1] + .25, z: PEAK[2], p: .34 }) }
     else if (top || !focus) framed(seat, goal)
