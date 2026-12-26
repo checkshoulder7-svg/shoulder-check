@@ -17,7 +17,7 @@ def talks(me,other,limit):
     while time.time()-t<limit+20:
         try: me.js("__cl.link.send({t:'say',n:1})")
         except Exception: pass
-        if other.js("document.body.innerText.includes('Ouch')"): return round(time.time()-t,1)
+        if other.js("!!document.querySelector('.bub[aria-label=Ouch]')"): return round(time.time()-t,1)
         time.sleep(.2)
 if __name__=='__main__':
     L=[subprocess.Popen([sys.executable,'line.py',str(n)]) for n in (8791,8792)]; time.sleep(.8); line=lambda x,m: open(f'/tmp/line-{x.server[-4:]}','w').write(m)
