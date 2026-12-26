@@ -1,4 +1,5 @@
-// One table: who is sitting where, whose phone has dropped, and when the house has to step in.
+// One table: who is sitting where, whose phone has dropped, and when the computer has to step in.
+// A player is: here, away (away is since when; min: they switched to another app), away with the computer covering for them (auto), or gone, with the computer in their seat (bot, and was: a person sat there before).
 // io = { conns(): [conn], save(data), wake(ms|null) }   conn = { id, send(obj), close(), setId(pid) }
 import * as G from './engine.js'
 
@@ -27,17 +28,22 @@ export class Room {
         const id = 'p' + this.nid, e = G.addPlayer(S, id, m.name, false, m.w)
         if (!e) { this.nid++; pid = this.keys[key] = id }
       }
-      if (pid) this.seat(c, pid)
+      if (pid) { const p = G.P(S, pid), back = S.phase === 'play' && p.was && !p.out; this.seat(c, pid); if (back) this.note(`${p.name} is back and plays on.`, pid) }
       else { c.setId(null); c.send({ ...this.packet(null, now, c.hi), seats: true }) }
       return this.all(now)
     }
     if (!c.hi) return
-    if (m.t === 'sit') { // a friend back on a different phone, or somebody taking over from the computer
-      const p = G.P(S, m.id); if (c.id || !p || p.out || S.phase !== 'play' || this.here(p.id)) return c.send({ t: 'err', x: 'That seat is taken.' })
-      if (p.bot && !p.was) p.name = this.freeName(m.name, p) ; else if (p.was) p.name = this.freeName(m.name, p)
-      for (const k in this.keys) if (this.keys[k] === p.id) delete this.keys[k]
-      delete this.subs[p.id]; delete p.bell
-      this.keys[c.key] = p.id; this.seat(c, p.id); return this.all(now)
+    if (m.t === 'sit') { // somebody who came in later. (The owner: "it should clearly show when the computer is playing for a player so it doesn't look like you're stealing someone's seat")
+      const p = G.P(S, m.id), no = x => c.send({ t: 'err', x }); if (c.id || !p || p.out || S.phase !== 'play') return no('That seat isn\u2019t free any more.')
+      if (p.bot) { // the computer plays here, so it's free for anybody. If a person sat here before, they left it on purpose
+        const was = p.name; for (const k in this.keys) if (this.keys[k] === p.id) delete this.keys[k]
+        delete this.subs[p.id]; delete p.bell; p.name = this.freeName(m.name, p); this.keys[c.key] = p.id; this.seat(c, p.id)
+        this.note(p.name === was ? `A friend takes over ${was} from the computer.` : `${p.name} takes over from the computer, in ${was}\u2019s place.`, p.id)
+      } else { // somebody's own seat, and they are only away: just for themselves, on another phone. Their own phone keeps its key to it, so nobody can take it from them for good
+        if (!p.away) return no(`${p.name} is playing right now.`); if (m.me !== true) return no(`${p.name} is only away. That seat is kept for them.`)
+        this.keys[c.key] = p.id; this.seat(c, p.id)
+      }
+      return this.all(now)
     }
     if (!c.id) return
     if (m.t === 'away') { const p = G.P(S, c.id); if (!p || p.min) return; p.min = true; p.away = now; return this.all(now) } // switched to another app, or locked the phone
@@ -67,10 +73,16 @@ export class Room {
     if (p && !p.bot) d ? tell(w, 'due' + this.turnKey() + d.n, d.to ? `You owe ${G.P(S, d.to).name} ${G.money(d.n)}` : `You owe ${G.money(d.n)}`, 'Open the game to find the money.') : tell(w, 'turn' + this.turnKey(), `It\u2019s your turn, ${p.name}`, S.opts.day ? `Round ${S.round}. Take it whenever you like.` : `Round ${S.round}. The others are waiting.`)
     for (const t of S.trades) { const o = G.P(S, t.to); if (o && !o.bot) tell(t.to, 'trade' + t.id, `${G.P(S, t.from).name} offers you a trade`, 'Open the game to see it.') }
   }
+  note(x, who) { // something happened to a seat. Everybody else is told, and it stays in "So far" for whoever wasn't looking
+    const L = this.S.log; L.push({ x, who }); if (L.length > 60) L.shift(); for (const c of this.io.conns()) if (c.hi && c.id !== who) c.send({ t: 'note', x })
+  }
+  cover(p) { // the computer steps in for somebody who is away
+    if (this.S.opts.day) this.note(`The computer plays this turn for ${p.name}.`, p.id); else if (!p.auto) { p.auto = true; this.note(`The computer plays for ${p.name} until they\u2019re back.`, p.id) }
+  }
   turnKey() { return this.S.round + ':' + this.S.turn }
-  returned(c) { const p = G.P(this.S, c.id); if (!p) return; if (p.missed) { c.send({ t: 'missed', n: p.missed }); delete p.missed } p.away = 0; delete p.min; delete p.skip }
+  returned(c) { const p = G.P(this.S, c.id); if (!p) return; if (p.missed) { c.send({ t: 'missed', n: p.missed }); delete p.missed } p.away = 0; delete p.min; delete p.skip; if (p.auto) { delete p.auto; this.note(`${p.name} is back.`, p.id) } }
   seat(c, pid) {
-    for (const o of this.io.conns()) if (o !== c && o.id === pid) { o.send({ t: 'bye', x: 'You opened this game somewhere else.', quiet: true }); o.setId(null); o.close() }
+    for (const o of this.io.conns()) if (o !== c && o.id === pid) { o.send({ t: 'bye', x: 'This seat is being played on another phone now.', quiet: true }); o.setId(null); o.close() }
     c.setId(pid); const p = G.P(this.S, pid); this.returned(c); if (p.was || p.bot) { p.bot = false; p.was = false }
     const h = G.P(this.S, this.S.host); if (!h || h.bot) this.S.host = pid // being offline doesn't cost anybody the host's seat (the owner asked), only leaving on purpose does
   }
@@ -78,7 +90,7 @@ export class Room {
   left(pid) {
     const S = this.S, p = G.P(S, pid); if (!p) return
     if (S.phase === 'lobby') { S.players = S.players.filter(q => q !== p); delete this.subs[pid]; for (const k in this.keys) if (this.keys[k] === pid) delete this.keys[k] }
-    else { p.bot = true; p.was = true; p.away = 0 }
+    else { p.bot = true; p.was = true; p.away = 0; delete p.auto; delete p.min; if (!p.out && S.phase === 'play') this.note(`${p.name} left. The computer plays for them now.`, pid) }
     this.newHost(pid)
   }
   newHost(pid) { if (this.S.host !== pid) return; const q = this.S.players.find(q => q.id !== pid && !q.bot && this.here(q.id)); if (q) this.S.host = q.id; else if (!G.P(this.S, pid)) this.S.host = null }
@@ -94,7 +106,7 @@ export class Room {
     else if (c.left !== undefined) { c.at = now + S.evMs + Math.max(c.left, 8000); delete c.left; c.seq = S.seq }
     else if (c.seq !== S.seq) { c.at += S.evMs; c.seq = S.seq }
   }
-  // what the house should do next, and when
+  // what the computer should do next, and when
   due(now) {
     const S = this.S
     if (S.phase !== 'play' || !S.opts.day && !this.io.conns().some(c => c.id)) return null // with nobody there it stops, except that computers finish their turns in an all-day game
@@ -105,7 +117,7 @@ export class Room {
     const c = G.spotted(S); if (c) L.push([c.due, () => G.act(S, c.to, { t: 'collect', id: c.id }, this.now)])
     const w = G.waiting(S), p = w && G.P(S, w)
     if (p) {
-      const play = (soft, late) => () => { const m = late ? G.lateMove(S, w) : G.houseMove(S, w, soft); if (p.away && !p.bot && m && m.t === 'roll') p.missed = (p.missed || 0) + 1; let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
+      const play = (soft, late) => () => { const m = late ? G.lateMove(S, w) : G.houseMove(S, w, soft); if (p.away && !p.bot && (!S.opts.day || m && m.t === 'roll')) this.cover(p); if (p.away && !p.bot && m && m.t === 'roll') p.missed = (p.missed || 0) + 1; let e = m && G.act(S, w, m, this.now); if (e) e = G.act(S, w, { t: 'end' }, this.now); if (e && S.dues.length) G.act(S, w, { t: 'fold' }, this.now) }
       const stay = S.claims.length && S.step !== 'buy' && !S.dues.length ? S.free + 350 + (S.seq * 137) % 1300 : 0 // hang around long enough for a landlord to notice
       // a computer player holds off while somebody reads its offer
       const asked = S.trades.some(t => t.from === w && !G.P(S, t.to).bot && !G.P(S, t.to).away)

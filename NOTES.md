@@ -8,7 +8,7 @@ A property trading game for 2 to 6 friends, online or on the same Wi-Fi with no 
 - The files are parked in the `corner-lot` branch of checkshoulder7-svg/shoulder-check because the owner couldn't get into GitHub. They mean to move it to its own project later. Never touch `main` or `gh-pages` for this.
 
 ## Files
-- `src/engine.js` all rules, board, cards, computer players. No screen, no network. Runs on phones and on the server. `src/room.js` who sits where, dropped phones, when the house plays.
+- `src/engine.js` all rules, board, cards, computer players. No screen, no network. Runs on phones and on the server. `src/room.js` who sits where, dropped phones, when the computer plays.
 - `src/net.js` the three kinds of game (online, on this phone, guest of a phone). `src/rtc.js` phone to phone by scanning codes, no server.
 - `src/main.js` screens, `style.css`, `icons.js`, `sound.js`. `server/worker.js` the server.
 - `src/world.js` the 3D table: camera, pieces, dice, touch. `plan.js` where everything stands (spaces, plots, blocks, avenues, how tall the city may get). `city.js` the towers. `models.js` plots and dice. `charms.js` the fourteen silver pieces, and `shade.js` how dark each of their creases is (made by `node art/shade.mjs`; run it again whenever a piece changes shape, or the shading lands on the wrong corners). `geo.js` the mesh builder and the one lighting shader. `faces.js` every flat picture: spaces, streets, badges, postcards. `tumble.js` how the dice fall. In loops that run thousands of times, read rows by number instead of `([y, r, q = r]) =>`: Safari's engine now and then threw on that (about one start in ten, found in version 10). `flat.js` for phones without 3D.
@@ -30,12 +30,19 @@ Trades (version 12, the owner asked for something more compact on a phone held u
 Sets: the two on a side never share a similar colour with each other or with the next side. Every list, trade and card uses the set's colour for outlines, and shows who has the rest of the set. Tapping a city opens a small card (owner, what's built, rent, next step, the set) without covering the board.
 
 ## Stepping away (version 11, the owner asked: "a lot of games disconnect you when you minimize")
-- A phone says when it is switched away from and when it is back (`away`, `here`). The others see it at once ("stepped away for a moment"). On that person's turn the table waits 2 minutes (45 s if the connection just died), and after 20 s the others get a "Don't wait" button. The person is told if the house rolled for them.
+- A phone says when it is switched away from and when it is back (`away`, `here`). The others see it at once ("stepped away for a moment"). On that person's turn the table waits 2 minutes (45 s if the connection just died), and after 20 s the others get a "Don't wait" button. The person is told if the computer rolled for them.
 - Online: on coming back the line is tested straight away and rebuilt within 2.5 s if it is dead.
 - Same Wi-Fi: never hang up on a quiet phone (`attach` in rtc.js). A frozen phone-to-phone link comes back by itself, measured up to 150 s; hanging up after 14 s was what used to force scanning again. If the hosting phone sleeps, every clock is moved on by as long as it slept (`shift`).
 - Against the computer everything stops while you're away.
 - If the phone threw the page away, opening the game within half an hour goes straight back in (`in` in storage).
 - Tests freeze whole browsers solid (`tests/freeze.py`): `mini.py`, `minimore.py`, `minilan.py`, `day.py`.
+
+## Who is in which seat (version 15, the owner: "the take a seat feature is confusing, it should clearly show when the computer is playing for a player so it doesn't look like you're stealing someone's seat")
+- A seat is one of: a person who is here; away (`away`, and `min` if they only switched apps); away with the computer covering (`auto`); left on purpose, computer playing (`bot` and `was`); computer from the start (`bot`).
+- On the table a small robot stands beside the name of everybody the computer is playing for ("for Bob" when it's a person's seat), except against the computer, where that would be everyone. The waiting room uses the same robot. The words are always "the computer", never "the house".
+- Everybody is told, and it goes into "So far": somebody left, the computer starts covering, somebody is back, somebody takes over from the computer (`note`, `cover` in room.js).
+- Coming in late (`joinSheet` in main.js): seats the computer plays are free, "Take over". Friends who are only away are listed apart as kept, and "That's me" asks once more. Their own phone always keeps its key to the seat, so nobody can take it for good, and a seat with somebody in it can't be taken at all (`sit` in room.js).
+- `tests/seats.mjs` (every case), `tests/seats.py WxH` (four phones), `tests/mixed.py OLD_SITE` (phones still on the version before).
 
 ## All-day games (version 11, the owner asked for "a game throughout the day, have it wait")
 - "Pace: All day" on the setup screen, online games only (`opts.day`). Nobody is ever played for; computers go on when everybody has left. Rent pays itself and there are no auctions, since the others may not be there. No timer. Opening the game goes straight back in and lists what happened. "Tell Bob" shares a ready-made message. After 12 hours the others may play on without someone. A game is kept a week after the last move.
@@ -45,6 +52,7 @@ Sets: the two on a side never share a similar colour with each other or with the
 - Sent for: your turn, a bill you can't cover, an offered trade, the end of the game. Only in online games, only to somebody who isn't looking at the game, once each (`ping` in room.js, `S.players[].bell` says who has them on). A phone's address is kept in `subs`, beside the game and never in it, is dropped when they leave, when they switch it off or when the service says it's gone, and with the game a week after the last move.
 - Off until switched on: "Notify me on my turn" on the setup screen, the menu, and one question at the start of an all-day game. iPhones only allow it from the Home Screen icon, and the switch explains that. The Android file can't do it, so the switch isn't shown there.
 - Messages: `SAYS` in room.js has the names, `says.js` the drawings, in the same order: eight sentences with a small picture each, then fourteen faces. Since version 14 they are drawn for this game (little night towers whose lit windows make the face) instead of the phone's own emojis, which looked messy and different on every phone (the owner: "I think they could be more thematic. I like the options though", so the choices stayed the same). `f: 1` in the greeting says a phone knows them all; versions before 12 only know the first six. `node tests/pages.mjs says` makes a page with all of them.
+- What somebody says shows as a little departures board (version 15, the owner: "I don't like the plain white speech bubbles, make them thematic too"): dark flaps that turn until the words are there, hanging from the speaker's card on two rods, standing on your own panel when it's you, on an arm beside the card sideways. Two next to each other hang at different heights. Faces stand there as they are (`said` in main.js, `.bub` in style.css).
 - `tests/push.py` (a stand-in service that opens them with other people's code), `tests/emoji.py WxH`, `tests/pushreal.js` (through Mozilla's real service, from a temporary Worker).
 
 ## Music and host (version 11, the owner asked for both)

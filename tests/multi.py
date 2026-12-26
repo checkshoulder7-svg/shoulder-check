@@ -45,11 +45,11 @@ with sync_playwright() as p:
     a.screenshot(path='/tmp/m3.png'); a.click('[data-a=t-send]'); a.wait_for_timeout(900)
     who=[g for g in (c,d) if g.query_selector('[data-a=yes]')]; print('offer reached',len(who)); 
     if who: who[0].screenshot(path='/tmp/m4.png'); who[0].click('[data-a=yes]'); a.wait_for_timeout(1500); assert len(a.evaluate("__cl.S.trades"))==0
-    # Cy's phone goes away; the house takes over after a wait; Cy comes back in the same seat
+    # Cy's phone goes away; the computer takes over after a wait; Cy comes back in the same seat
     id=d.evaluate('__cl.you'); d.close(); a.wait_for_timeout(700); print('away',st(a)['away'])
     sq=st(a)['seq']; play((a,c),45); print('went on without Cy', st(a)['seq']-sq)
     d=None
-    e=phone('Cy2'); e.click('[data-a=join]'); e.fill('#cd',code); e.click('[data-a=join-go]'); e.wait_for_selector('[data-a=seats]'); e.click('[data-a=seats]'); e.screenshot(path='/tmp/m5.png'); e.click(f'[data-a=sit][data-id={id}]'); e.wait_for_timeout(700); print('sat',e.evaluate('__cl.you')==id, st(a)['away'])
+    e=phone('Cy2'); e.click('[data-a=join]'); e.fill('#cd',code); e.click('[data-a=join-go]'); e.wait_for_selector(f'.sheet [data-a=seat-me][data-id={id}]'); e.screenshot(path='/tmp/m5.png'); e.click(f'[data-a=seat-me][data-id={id}]'); e.click('[data-a=sit-me]'); e.wait_for_timeout(700); print('sat',e.evaluate('__cl.you')==id, st(a)['away'])
     # reload = same seat
     c.reload(); c.wait_for_selector('#dock'); print('back', c.evaluate('__cl.you'))
     # wrong code

@@ -466,7 +466,7 @@ const rest = S => { S.step = S.dbl > 0 && !cur(S).held ? 'roll' : 'manage' }
 export const again = S => S.dbl > 0 && !cur(S).held
 export function tick(S, now) { if (S.phase === 'play' && S.auction && now >= S.auction.ends) { S.ev = []; S.evMs = 0; S.seq++; S.actAt = now; hammer(S); return true } return false }
 
-// ---- computer players ("the house" also uses this when somebody's phone drops) ----
+// ---- computer players (also used when somebody's phone drops) ----
 const bonus = (S, id, i) => { const c = countIn(S, id, i), f = family(i), sum = f.reduce((n, j) => n + BOARD[j].p, 0); return f.length < 2 ? 0 : c === f.length ? sum * (BOARD[i].k === 'lot' ? .9 : .5) : c === f.length - 1 && f.length > 2 ? sum * .15 : 0 }
 function hold(S, id) { // what a player's lots are worth to them
   let w = 0; const seen = new Set()
@@ -548,7 +548,7 @@ export function answers(S, now) { // computer players' replies to offers and auc
   for (const t of S.trades) { const p = P(S, t.to); if (p.bot) return [p.id, { t: gain(S, t, p.id) > 130 && p.cash + t.give.cash - t.get.cash > 500 && !tradeProblem(S, t) ? 'yes' : 'no', id: t.id }, 1600] }
   return null
 }
-// Rent that a computer player spots, or that the house collects for somebody whose phone has dropped
+// Rent that a computer player spots, or that is collected for somebody whose phone has dropped
 export const spotted = S => S.phase === 'play' && !S.auction ? S.claims.filter(c => { const o = P(S, c.to); return o.away && !o.bot || o.bot && !c.miss }).sort((a, b) => a.due - b.due)[0] || null : null
 // What everybody is allowed to see
 // A saved game from the board before this one (36 spaces, up to version 12) carries on: everything keeps its place, by name.
