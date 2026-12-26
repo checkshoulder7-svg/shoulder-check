@@ -112,7 +112,7 @@ export function makeWorld(cv, { tap, low, onView } = {}) {
       if (now) { o.mv++; o.show = undefined; o.y = 0; g.set(X, TOPY, Z); return } const u = g.x, v = g.z, L = Math.hypot(X - u, Z - v); if (L + Math.abs(S - c) < .002) return
       const id = ++o.mv, far = L > .9 ? Math.min(1.6, .5 + L * .14) : 0; tw(far ? 460 : 240, t => { if (o.mv !== id) return; g.x = u + (X - u) * t; g.z = v + (Z - v) * t; if (far) o.y = Math.sin(Math.PI * t) * far; o.show = t < 1 ? c + (S - c) * t : undefined }, ease.io) }) }
   const settle = (who = state && state.players, now) => { if (mode === 'over' || !who) return; const at = new Set(); for (const p of who) if (!p.out) { const o = sync(p); if (o.busy) o.fix = p.pos; else o.at = p.pos; at.add(p.pos) } for (const i of at) arrange(i, now) }
-  const GOES = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1], round = a => a - Math.round(a / 6.28318531) * 6.28318531 // the ones with a front, which point where they're going: taxi, boat, plane, knight, boot
+  const GOES = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1], round = a => a - Math.round(a / 6.28318531) * 6.28318531 // the ones with a front, which point where they're going: taxi, boat, plane, knight, boot, tractor
 
   // ---- dice, coins, confetti ----
   const dg = dieShape(), pairOf = (home, size) => [0, 1].map(() => { const m = new Mesh(dg, solid({ key: .30 })), s = blob(size), e = new Mesh(rimOf('die', dg), pale); e.frustumCulled = false; e.renderOrder = 40; m.renderOrder = 41; m.add(e); m.visible = s.visible = false; home.add(s, m); return { m, s } })
