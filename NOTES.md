@@ -9,6 +9,7 @@ A property trading game for 2 to 6 friends, online or on the same Wi-Fi with no 
 
 ## Files
 - `src/engine.js` all rules, board, cards, computer players. No screen, no network. Runs on phones and on the server. `src/room.js` who sits where, dropped phones, when the computer plays.
+- `src/recap.js` the end of the game: the chart, the sentence, the awards. Draws from `S.hist` and `S.tally`, which the rules fill in as they go and which phones only get once the game is over.
 - `src/net.js` the three kinds of game (online, on this phone, guest of a phone). `src/rtc.js` phone to phone by scanning codes, no server.
 - `src/main.js` screens, `style.css`, `icons.js`, `sound.js`. `server/worker.js` the server.
 - `src/world.js` the 3D table: camera, pieces, dice, touch. `plan.js` where everything stands (spaces, plots, blocks, avenues, how tall the city may get). `city.js` the towers. `models.js` plots and dice. `charms.js` the fourteen silver pieces, and `shade.js` how dark each of their creases is (made by `node art/shade.mjs`; run it again whenever a piece changes shape, or the shading lands on the wrong corners). `geo.js` the mesh builder and the one lighting shader. `faces.js` every flat picture: spaces, streets, badges, postcards. `tumble.js` how the dice fall. In loops that run thousands of times, read rows by number instead of `([y, r, q = r]) =>`: Safari's engine now and then threw on that (about one start in ten, found in version 10). `flat.js` for phones without 3D.
@@ -42,7 +43,22 @@ Sets: the two on a side never share a similar colour with each other or with the
 - On the table a small robot stands beside the name of everybody the computer is playing for ("for Bob" when it's a person's seat), except against the computer, where that would be everyone. The waiting room uses the same robot. The words are always "the computer", never "the house".
 - Everybody is told, and it goes into "So far": somebody left, the computer starts covering, somebody is back, somebody takes over from the computer (`note`, `cover` in room.js).
 - Coming in late (`joinSheet` in main.js): seats the computer plays are free, "Take over". Friends who are only away are listed apart as kept, and "That's me" asks once more. Their own phone always keeps its key to the seat, so nobody can take it for good, and a seat with somebody in it can't be taken at all (`sit` in room.js).
-- `tests/seats.mjs` (every case), `tests/seats.py WxH` (four phones), `tests/mixed.py OLD_SITE` (phones still on the version before).
+- `tests/seats.mjs` (every case), `tests/seats.py WxH` (four phones), `tests/mixed.py OLD_SITE` (phones still on the version before; only when `PROTO` stays the same. Otherwise they update themselves in the middle of the game, `tests/moveon.py`).
+
+## Once you're out, the news desk (version 16; asked what to add, this was my first suggestion and the owner liked it)
+- Whoever is out runs the news. Two headlines are always on their desk (`S.desk`), and they pick one whenever they like. It's printed when the next round starts, or when somebody lands on Late news, whichever comes first. Nobody waits for them, except for up to 14 s (`DESK`) when somebody has just landed there and nothing is picked. Several people take turns. Computers and people who are away never get the desk, and there is none in an all-day game.
+- Only landing on Late news would have been too little: 1 to 4 picks a game, none in a third of three-player games. An edition every round gives about 10. To keep games from dragging on, an edition at the start of a round lasts for that round only (`brief`), the pair on the desk is always one that slows somebody down and one that heats things up (`BRAKE`, `HEAT`), and once two players are left it's all heat. Measured in `tests/desk.mjs`: 33 rounds with it, 32 without.
+- The others' phones never receive what's on the desk (`view`).
+- Tapping a news item on the screen brings its front page back (the owner asked): `paper` in main.js, the words are kept in `S.news`.
+
+## Free stays (version 16, my suggestion, the owner liked it)
+- Either side of a trade can hold "you land in this set free, n times" (`stay: { set: n }`, 1 to 3). `S.stays` keeps the cities it covers: those the giver owns in that set once the trade is done, more of the set as soon as the same person gets it. It goes with the cities when they are sold, is used up by itself, and only when there would have been rent.
+- In the trade screen: "Free stays" under the cash buttons, and a shortcut right where it warns that somebody would own a whole set. Computers offer them when they ask for the last city of a set, and weigh them up (`comfort`).
+
+## The recap (version 16, my suggestion, the owner liked it)
+- "How it went" on the last screen. Lines in the players' own colours. Blue and purple are close for some eyes, so every line ends in that player's piece and tapping a name picks out one line. Sliding a finger along it shows any round. The city lights under the winner's line are only decoration.
+- Wins between friends are kept on each phone (`cl.games`), and only games in which everybody at the table took part are counted, so all their phones say the same. A friend is recognised by `p.f`, made on the server from their phone's key (`tag` in room.js). The key itself is never sent to anybody.
+- `tests/out.py WxH` (three phones: a trade with free stays, going broke, the desk, the recap, the count).
 
 ## All-day games (version 11, the owner asked for "a game throughout the day, have it wait")
 - "Pace: All day" on the setup screen, online games only (`opts.day`). Nobody is ever played for; computers go on when everybody has left. Rent pays itself and there are no auctions, since the others may not be there. No timer. Opening the game goes straight back in and lists what happened. "Tell Bob" shares a ready-made message. After 12 hours the others may play on without someone. A game is kept a week after the last move.

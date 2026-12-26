@@ -37,7 +37,7 @@ export function local(kind, name, on, saved) {
     save: d => { if (!dead) store.set(kind, d) },
     wake: ms => { clearTimeout(timer); if (ms !== null && !dead && !paused) timer = setTimeout(() => { slept(); room.tick(Date.now()) }, ms) }
   }, saved, crypto.getRandomValues(new Int32Array(1))[0])
-  if (saved) { room.S.actAt = Date.now(); room.S.free = 0; for (const c of room.S.claims || []) c.due = Date.now() + 1500; if (room.S.auction) room.S.auction.ends = Date.now() + 10000; for (const p of room.S.players) if (!p.bot) p.away = Date.now() }
+  if (saved) { room.S.actAt = Date.now(); room.S.free = 0; for (const c of room.S.claims || []) c.due = Date.now() + 1500; if (room.S.auction) room.S.auction.ends = Date.now() + 10000; if (room.S.desk && room.S.desk.ends) room.S.desk.ends = Date.now() + 10000; for (const p of room.S.players) if (!p.bot) p.away = Date.now() }
   const me = mk(m => queueMicrotask(() => { if (!dead) on.msg(JSON.parse(JSON.stringify(m))) }))
   queueMicrotask(() => { on.up(); room.message(me, hi(name), Date.now()) })
   // against the computer the whole game stops while you're away; when hosting, the others are told
