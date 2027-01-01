@@ -1,0 +1,7 @@
+/* keeps the whole app on the device, so it opens without the internet. Progress and videos always go to the network */
+const V='guitar-d6928f8ee8',FILES=["/", "/a/abalone.726b4a5d8e.webp", "/a/app.c81d2c620c.js", "/a/besley.b82bc7d9b8.woff2", "/a/cabin.f5e42bab47.woff2", "/a/ebony.304e09e3ec.webp", "/a/mahogany.39fd032249.webp", "/a/maple.071615f6cf.webp", "/a/pearl.18fef00328.webp", "/a/rosewood-h.b33afbc81d.webp", "/a/rosewood.d196c3fe39.webp", "/a/signs.8e3aee1e9d.woff2", "/a/spruce.712b5a5547.webp", "/a/strings.dcb21d6195.webp", "/a/style.2ed83389fa.css", "/a/tortoise.e4c4dc9d75.webp", "/manifest.webmanifest", "/i/icon-192.png"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('guitar-')&&x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin||/^\/(api|\.well-known)\//.test(u.pathname))return;
+  if(e.request.mode=='navigate')return e.respondWith(Promise.race([fetch('/',{cache:'no-cache'}).then(r=>r.ok?r:Promise.reject()),new Promise((a,b)=>setTimeout(b,4000))]).catch(()=>caches.match('/').then(r=>r||fetch('/'))));
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});

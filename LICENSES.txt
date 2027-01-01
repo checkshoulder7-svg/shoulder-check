@@ -1,0 +1,2 @@
+Besley and Cabin: see licenses/.
+Bravura notation glyph outlines (src/glyphs.json): Copyright (c) 2021, Steinberg Media Technologies GmbH, with Reserved Font Name "Bravura". SIL Open Font License, Version 1.1.

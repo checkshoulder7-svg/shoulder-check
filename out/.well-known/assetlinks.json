@@ -1,0 +1,1 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "app.guitarpath.study", "sha256_cert_fingerprints": ["CC:C1:A6:D1:09:DB:73:6F:D1:26:55:50:CA:25:73:D0:C6:0E:BF:24:24:D8:C5:6E:E9:C8:BF:92:53:61:89:96"]}}]

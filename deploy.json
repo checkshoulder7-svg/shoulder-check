@@ -1,0 +1,187 @@
+{
+ "version": "d6928f8ee8",
+ "files": [
+  {
+   "name": "/.well-known/assetlinks.json",
+   "src": "out/.well-known/assetlinks.json",
+   "type": "application/json",
+   "h": "f32f8ce470569d603331e2e454170e5c",
+   "size": 271
+  },
+  {
+   "name": "/Guitar-path.apk",
+   "src": "out/Guitar-path.apk",
+   "type": "application/vnd.android.package-archive",
+   "h": "c7bd01d35eb55ee6a24d3f8614e3814e",
+   "size": 369655
+  },
+  {
+   "name": "/a/abalone.726b4a5d8e.webp",
+   "src": "out/a/abalone.726b4a5d8e.webp",
+   "type": "image/webp",
+   "h": "726b4a5d8e0e8949333d12ba0168fef9",
+   "size": 3674
+  },
+  {
+   "name": "/a/app.c81d2c620c.js",
+   "src": "out/a/app.c81d2c620c.js",
+   "type": "text/javascript; charset=utf-8",
+   "h": "c81d2c620c3f2737a4db52d1b8feaea9",
+   "size": 184214
+  },
+  {
+   "name": "/a/besley.b82bc7d9b8.woff2",
+   "src": "out/a/besley.b82bc7d9b8.woff2",
+   "type": "font/woff2",
+   "h": "b82bc7d9b8c3cee1240371e95e99b03d",
+   "size": 37260
+  },
+  {
+   "name": "/a/cabin.f5e42bab47.woff2",
+   "src": "out/a/cabin.f5e42bab47.woff2",
+   "type": "font/woff2",
+   "h": "f5e42bab474e258de4d4e8f5a99960c4",
+   "size": 29504
+  },
+  {
+   "name": "/a/ebony.304e09e3ec.webp",
+   "src": "out/a/ebony.304e09e3ec.webp",
+   "type": "image/webp",
+   "h": "304e09e3ec45d16ef4ea5a33ec2067c7",
+   "size": 3362
+  },
+  {
+   "name": "/a/mahogany.39fd032249.webp",
+   "src": "out/a/mahogany.39fd032249.webp",
+   "type": "image/webp",
+   "h": "39fd032249fd6f6576791bb384ac6894",
+   "size": 16716
+  },
+  {
+   "name": "/a/maple.071615f6cf.webp",
+   "src": "out/a/maple.071615f6cf.webp",
+   "type": "image/webp",
+   "h": "071615f6cf234264270bb29488c25708",
+   "size": 4040
+  },
+  {
+   "name": "/a/pearl.18fef00328.webp",
+   "src": "out/a/pearl.18fef00328.webp",
+   "type": "image/webp",
+   "h": "18fef00328b0d8225096cb9f54057121",
+   "size": 2430
+  },
+  {
+   "name": "/a/rosewood-h.b33afbc81d.webp",
+   "src": "out/a/rosewood-h.b33afbc81d.webp",
+   "type": "image/webp",
+   "h": "b33afbc81d88de128e9e8047e78e38de",
+   "size": 8038
+  },
+  {
+   "name": "/a/rosewood.d196c3fe39.webp",
+   "src": "out/a/rosewood.d196c3fe39.webp",
+   "type": "image/webp",
+   "h": "d196c3fe39a2474a8f526240be60ace8",
+   "size": 23720
+  },
+  {
+   "name": "/a/signs.8e3aee1e9d.woff2",
+   "src": "out/a/signs.8e3aee1e9d.woff2",
+   "type": "font/woff2",
+   "h": "8e3aee1e9d6e737ff5adbb078cc9805a",
+   "size": 900
+  },
+  {
+   "name": "/a/spruce.712b5a5547.webp",
+   "src": "out/a/spruce.712b5a5547.webp",
+   "type": "image/webp",
+   "h": "712b5a55478c00449857b8a360ac2286",
+   "size": 18470
+  },
+  {
+   "name": "/a/strings.dcb21d6195.webp",
+   "src": "out/a/strings.dcb21d6195.webp",
+   "type": "image/webp",
+   "h": "dcb21d619550ac03841a089f6b2d52b9",
+   "size": 5958
+  },
+  {
+   "name": "/a/style.2ed83389fa.css",
+   "src": "out/a/style.2ed83389fa.css",
+   "type": "text/css; charset=utf-8",
+   "h": "2ed83389facae4c96e73520f310e4267",
+   "size": 32141
+  },
+  {
+   "name": "/a/tortoise.e4c4dc9d75.webp",
+   "src": "out/a/tortoise.e4c4dc9d75.webp",
+   "type": "image/webp",
+   "h": "e4c4dc9d755ac3392fe571285cb54c1b",
+   "size": 8884
+  },
+  {
+   "name": "/i/icon-180.png",
+   "src": "out/i/icon-180.png",
+   "type": "image/png",
+   "h": "ffad1d3a437fa7b1a62e98d9e34ad45a",
+   "size": 23753
+  },
+  {
+   "name": "/i/icon-192.png",
+   "src": "out/i/icon-192.png",
+   "type": "image/png",
+   "h": "05b31482d52073974a5872c52131395d",
+   "size": 13090
+  },
+  {
+   "name": "/i/icon-512.png",
+   "src": "out/i/icon-512.png",
+   "type": "image/png",
+   "h": "e38c3ca2f6a89686e2703490398dcb86",
+   "size": 50168
+  },
+  {
+   "name": "/i/mask-512.png",
+   "src": "out/i/mask-512.png",
+   "type": "image/png",
+   "h": "da0713a8c96aafaa6b9c19fad6be2b0e",
+   "size": 141915
+  },
+  {
+   "name": "/index.html",
+   "src": "out/index.html",
+   "type": "text/html; charset=utf-8",
+   "h": "5713317e14f7268bb88aeefb174085f7",
+   "size": 3245
+  },
+  {
+   "name": "/manifest.webmanifest",
+   "src": "out/manifest.webmanifest",
+   "type": "application/manifest+json",
+   "h": "63089fc20c63e04ed5d0fc68b4e9a380",
+   "size": 424
+  },
+  {
+   "name": "/sw.js",
+   "src": "out/sw.js",
+   "type": "text/javascript; charset=utf-8",
+   "h": "5d6703a0c556b4183769e4c598216d7e",
+   "size": 1457
+  },
+  {
+   "name": "headers.txt",
+   "src": "server/headers.txt",
+   "type": "text/plain",
+   "h": "3b9ff91fda06cd831e23e5b67ccc79c5",
+   "size": 711
+  },
+  {
+   "name": "worker.js",
+   "src": "server/guitar.js",
+   "type": "text/javascript; charset=utf-8",
+   "h": "dca127a3a56133b8824f3443bf3ff8a7",
+   "size": 6618
+  }
+ ]
+}

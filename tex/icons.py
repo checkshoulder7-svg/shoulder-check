@@ -1,0 +1,17 @@
+# the icon: looking straight at the soundhole, six strings running over it
+from playwright.sync_api import sync_playwright
+import re,os
+B=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; draw=open(B+'src/draw.js',encoding='utf-8').read(); html=open(B+'src/index.html',encoding='utf-8').read(); defs=re.search(r'<svg class="defs".*?</svg>',html,re.S)[0].replace('href="/t/','href="file://'+B+'site/t/').replace('class="defs"','style="position:absolute;width:0;height:0"')
+def art(r,bg=1,round_=0,dots=1):   # a 400 x 400 picture, hole radius r
+    xs=[200+(i-2.5)*r*.33 for i in range(6)]; w=[r*.075,r*.064,r*.054,r*.045,r*.034,r*.028]
+    ring=lambda k,f:f'<circle cx="200" cy="200" r="{r*k}" fill="{f}"/>'
+    s=''.join(ring(k,f) for k,f in[(1.44,'#1a0d07'),(1.40,'#f0e2bd'),(1.355,'#1a0d07'),(1.32,'url(#ab)'),(1.13,'#1a0d07'),(1.095,'#f0e2bd'),(1.05,'#1a0d07'),(1.0,'url(#ho)')])
+    st=''.join(f'<path d="M{x+r*.045} -5V405" stroke="#000" stroke-opacity=".45" stroke-width="{t}"/><path d="M{x} -5V405" stroke="{"#7d4d25" if i<4 else "#7f878b"}" stroke-width="{t}"/><path d="M{x} -5V405" stroke="{"#f0c892" if i<4 else "#fff"}" stroke-width="{t*(.72 if i<4 else .5)}"{f" stroke-dasharray=\"{r*.024} {r*.017}\"" if i<4 else ""}/>' for i,(x,t) in enumerate(zip(xs,w)))
+    return f'<svg viewBox="0 0 400 400" style="position:absolute;inset:0;width:100%;height:100%;{f"border-radius:{round_}%" if round_ else ""}">'+('<rect width="400" height="400" fill="url(#sp)"/><rect width="400" height="400" fill="url(#vg)"/>' if bg else '')+(s+st if r>1 else '')+'</svg>'
+VG='<svg style="position:absolute;width:0;height:0"><defs><radialGradient id="vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#8a4a14" stop-opacity="0"/><stop offset="1" stop-color="#7a3c0e" stop-opacity=".55"/></radialGradient></defs></svg>'
+J=[('site/i/icon-512.png',512,art(118,1,22)),('site/i/icon-192.png',192,art(118,1,22)),('site/i/icon-180.png',180,art(118)),('site/i/mask-512.png',512,art(98)),('apk/icons/bg.png',432,art(0.1)),('apk/icons/fg.png',432,art(80,0))]+[(f'apk/icons/legacy-{d}.png',z,art(118,1,22)) for d,z in[('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--allow-file-access-from-files']); open('/tmp/ic.html','w').write('x')
+    for f,z,a in J:
+        g=b.new_page(viewport={'width':z,'height':z}); open('/tmp/ic.html','w').write(f'<meta charset=utf8><body style="margin:0;background:transparent">{defs}{VG}{a}'); g.goto('file:///tmp/ic.html'); g.wait_for_timeout(250); g.screenshot(path=B+f,omit_background=True); g.close()
+    g=b.new_page(viewport={'width':900,'height':260}); open('/tmp/ic.html','w').write('<body style="margin:0;background:#ccd;display:flex;gap:16px;padding:16px">'+f'<img src="file://{B}site/i/icon-512.png" width=200><img src="file://{B}site/i/mask-512.png" width=200 style="border-radius:50%"><div style="width:200px;height:200px;border-radius:50%;overflow:hidden;position:relative;background:url(file://{B}apk/icons/bg.png) center/300px"><img src="file://{B}apk/icons/fg.png" width=300 style="position:absolute;left:-50px;top:-50px"></div><img src="file://{B}apk/icons/legacy-xhdpi.png" width=48 height=48><img src="file://{B}site/i/icon-192.png" width=72 height=72>'); g.goto('file:///tmp/ic.html'); g.wait_for_timeout(300); g.screenshot(path='/tmp/icons.png'); b.close()

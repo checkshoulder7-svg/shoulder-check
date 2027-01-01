@@ -1,0 +1,1 @@
+{ "name": "guitar-study-path", "private": true, "devDependencies": { "esbuild": "^0.28.2", "miniflare": "^4.20260730.0", "tonal": "^6.4.2" } }
