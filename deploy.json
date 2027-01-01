@@ -131,15 +131,15 @@
    "name": "/i/icon-192.png",
    "src": "out/i/icon-192.png",
    "type": "image/png",
-   "h": "05b31482d52073974a5872c52131395d",
-   "size": 13090
+   "h": "0c44b4ef650a330ee7b53d08f2bf912e",
+   "size": 48816
   },
   {
    "name": "/i/icon-512.png",
    "src": "out/i/icon-512.png",
    "type": "image/png",
-   "h": "e38c3ca2f6a89686e2703490398dcb86",
-   "size": 50168
+   "h": "278c7929abb6ee56abb87e74081bdd7e",
+   "size": 204874
   },
   {
    "name": "/i/mask-512.png",
